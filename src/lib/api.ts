@@ -1,18 +1,32 @@
+import { supabase } from './supabase'; // Import supabase client
+
 const N8N_BASE_URL = import.meta.env.VITE_N8N_URL || 'http://localhost:5678'; // Fallback for development
 
 export async function generateLeads(industry: string, count: number) {
-  console.log(`Simulating API call to generate ${count} leads for ${industry}.`);
-  // In a real application, you would make a fetch call here:
-  // const response = await fetch(`${N8N_BASE_URL}/webhook/sales/generate-leads`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ industry, count })
-  // });
-  // if (!response.ok) {
-  //   throw new Error(`API error: ${response.statusText}`);
-  // }
-  // return response.json();
-  return { success: true, message: `${count} leads generated.` };
+  console.log(`Generating ${count} leads for ${industry} using Supabase.`);
+  
+  // Simulate lead generation and then insert into Supabase
+  const newLeads = Array.from({ length: count }).map((_, i) => ({
+    company_name: `Generated Company ${Date.now() + i}`,
+    contact_name: `Contact ${Date.now() + i}`,
+    email: `contact${Date.now() + i}@example.com`,
+    status: 'new',
+    lead_score: Math.floor(Math.random() * 50) + 50, // Score between 50-99
+    industry: industry,
+    created_at: new Date().toISOString(),
+  }));
+
+  const { data, error } = await supabase
+    .from('sales_leads')
+    .insert(newLeads)
+    .select();
+
+  if (error) {
+    console.error("Supabase error generating leads:", error);
+    throw new Error(`Failed to generate leads: ${error.message}`);
+  }
+  
+  return { success: true, message: `${count} leads generated.`, data };
 }
 
 export async function generateContent(topic: string, type: string) {

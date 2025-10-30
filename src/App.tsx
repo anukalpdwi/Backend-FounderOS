@@ -12,31 +12,41 @@ import HRAgent from "./pages/HRAgent";
 import CEOAgent from "./pages/CEOAgent";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import { useAppStore } from "./lib/store"; // Import useAppStore
+import React from "react"; // Import React for useEffect
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/ceo" element={<CEOAgent />} />
-            <Route path="/sales" element={<SalesAgent />} />
-            <Route path="/cmo" element={<CMOAgent />} />
-            <Route path="/cfo" element={<CFOAgent />} />
-            <Route path="/hr" element={<HRAgent />} />
-            <Route path="/settings" element={<Settings />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Layout>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+
+  React.useEffect(() => {
+    fetchInitialData();
+  }, [fetchInitialData]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/ceo" element={<CEOAgent />} />
+              <Route path="/sales" element={<SalesAgent />} />
+              <Route path="/cmo" element={<CMOAgent />} />
+              <Route path="/cfo" element={<CFOAgent />} />
+              <Route path="/hr" element={<HRAgent />} />
+              <Route path="/settings" element={<Settings />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Layout>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
