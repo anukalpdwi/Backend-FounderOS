@@ -29,7 +29,10 @@ const Sidebar: React.FC = () => {
     const beforeAgents = sidebarNav.slice(0, dashboardIndex + 1);
     const afterAgents = sidebarNav.slice(settingsIndex);
 
-    return [...beforeAgents, ...agentNavItems, ...afterAgents];
+    const finalNavItems = [...beforeAgents, ...agentNavItems, ...afterAgents];
+    console.log("Sidebar - agentStatuses:", agentStatuses);
+    console.log("Sidebar - fullNavItems:", finalNavItems);
+    return finalNavItems;
   }, [agentStatuses]);
 
 
