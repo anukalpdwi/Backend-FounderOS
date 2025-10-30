@@ -2,10 +2,9 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bell, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
-import ThemeToggle from './ThemeToggle'; // Import the new ThemeToggle component
+import ThemeToggle from './ThemeToggle';
+import { UserButton } from '@clerk/clerk-react'; // Import UserButton
 
 const TopBar: React.FC = () => {
   const location = useLocation();
@@ -58,24 +57,8 @@ const TopBar: React.FC = () => {
         {/* Theme Toggle */}
         <ThemeToggle />
 
-        {/* User Avatar Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger className="focus:outline-none">
-            <Avatar className="h-8 w-8 cursor-pointer border-2 border-transparent hover:border-fos-blue transition-colors">
-              <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-              <AvatarFallback>JD</AvatarFallback>
-            </Avatar>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56 bg-gray-800 border-gray-700 text-white rounded-lg shadow-lg">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-gray-700" />
-            <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">Profile</DropdownMenuItem>
-            <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">Billing</DropdownMenuItem>
-            <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">Settings</DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-gray-700" />
-            <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer text-red-400">Log out</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {/* User Avatar Dropdown (Clerk UserButton) */}
+        <UserButton afterSignOutUrl="/sign-in" />
       </div>
     </header>
   );

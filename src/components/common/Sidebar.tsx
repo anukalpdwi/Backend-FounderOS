@@ -5,7 +5,8 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
-import { AgentStatus } from '@/types'; // Import AgentStatus type
+import { AgentStatus } from '@/types';
+import { useUser } from '@clerk/clerk-react'; // Import useUser from Clerk
 
 // Map icon_name string to LucideIcon component
 const iconMap: { [key: string]: React.ElementType } = {
@@ -15,6 +16,7 @@ const iconMap: { [key: string]: React.ElementType } = {
 const Sidebar: React.FC = () => {
   const location = useLocation();
   const { sidebarOpen, agentStatuses } = useAppStore();
+  const { user } = useUser(); // Get user data from Clerk
 
   // Combine static nav items with dynamic agent statuses
   const navItems: (Omit<AgentStatus, 'icon'> & { icon: React.ElementType, path: string })[] = [
@@ -76,12 +78,12 @@ const Sidebar: React.FC = () => {
       <div className="mt-auto pt-6 border-t border-gray-700">
         <div className="flex items-center gap-3 mb-4">
           <Avatar>
-            <AvatarImage src="https://github.com/shadcn.png" alt="@shadcn" />
-            <AvatarFallback>JD</AvatarFallback>
+            <AvatarImage src={user?.imageUrl || "https://github.com/shadcn.png"} alt={user?.fullName || "User Avatar"} />
+            <AvatarFallback>{user?.firstName?.charAt(0) || 'J'}{user?.lastName?.charAt(0) || 'D'}</AvatarFallback>
           </Avatar>
           <div>
-            <p className="font-medium text-white">John Doe</p>
-            <p className="text-sm text-gray-400">Founder</p>
+            <p className="font-medium text-white">{user?.fullName || "Guest User"}</p>
+            <p className="text-sm text-gray-400">{user?.primaryEmailAddress?.emailAddress || "No Email"}</p>
           </div>
         </div>
         <Button className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">

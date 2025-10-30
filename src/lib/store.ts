@@ -42,6 +42,7 @@ interface AppState {
   addCEOReport: (report: Omit<CEOReport, 'id' | 'created_at'>) => Promise<void>;
   addReport: (report: Omit<Report, 'id' | 'created_at'>) => Promise<void>; // New action to add reports
   fetchInitialData: () => Promise<void>;
+  clearAllState: () => void; // New action to clear all state
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -341,4 +342,24 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ isLoading: false }); // End loading
     }
   },
+
+  clearAllState: () => set({
+    metrics: [],
+    leads: [],
+    activities: [],
+    chatMessages: [],
+    agentStatuses: [],
+    content: [],
+    financials: [],
+    jobPostings: [],
+    applications: [],
+    ceoReports: [],
+    reports: [],
+    // Keep UI states as they might be needed for redirect or initial load
+    // sidebarOpen: true,
+    // chatOpen: false,
+    // currentAgent: null,
+    // isLoading: true,
+    // hasError: false,
+  }),
 }));

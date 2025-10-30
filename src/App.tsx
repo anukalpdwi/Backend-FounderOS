@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import Layout from "./components/common/Layout";
 import Dashboard from "./pages/Dashboard";
 import SalesAgent from "./pages/SalesAgent";
@@ -12,15 +12,28 @@ import HRAgent from "./pages/HRAgent";
 import CEOAgent from "./pages/CEOAgent";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
-import { useAppStore } from "./lib/store"; // Import useAppStore
-import React from "react"; // Import React for useEffect
+import { useAppStore } from "./lib/store";
+import React from "react";
+import ThemeProvider from "./components/common/ThemeProvider"; // Import ThemeProvider
+
+// Clerk imports
+import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
+import SignInPage from "./pages/SignInPage";
+import SignUpPage from "./pages/SignUpPage";
+import SSOCallback from "./pages/SSOCallback";
 
 const queryClient = new QueryClient();
 
-const App = () => {
+// Ensure Clerk environment variable is set
+if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY environment variable.");
+}
+
+const ClerkWithRoutes = () => {
+  const navigate = useNavigate();
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);
-  const isLoading = useAppStore((state) => state.isLoading); // Get isLoading state
-  const hasError = useAppStore((state) => state.hasError);   // Get hasError state
+  const isLoading = useAppStore((state) => state.isLoading);
+  const hasError = useAppStore((state) => state.hasError);
 
   React.useEffect(() => {
     fetchInitialData();
@@ -43,24 +56,52 @@ const App = () => {
   }
 
   return (
+    <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY} navigate={(to) => navigate(to)}>
+      <Routes>
+        <Route path="/sign-in/*" element={<SignInPage />} />
+        <Route path="/sign-up/*" element={<SignUpPage />} />
+        <Route path="/sso-callback" element={<SSOCallback />} />
+
+        <Route
+          path="/*"
+          element={
+            <>
+              <SignedIn>
+                <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+                  <Layout>
+                    <Routes>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/ceoagent" element={<CEOAgent />} />
+                      <Route path="/salesagent" element={<SalesAgent />} />
+                      <Route path="/cmoagent" element={<CMOAgent />} />
+                      <Route path="/cfoagent" element={<CFOAgent />} />
+                      <Route path="/hragent" element={<HRAgent />} />
+                      <Route path="/settings" element={<Settings />} />
+                      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Layout>
+                </ThemeProvider>
+              </SignedIn>
+              <SignedOut>
+                <RedirectToSignIn />
+              </SignedOut>
+            </>
+          }
+        />
+      </Routes>
+    </ClerkProvider>
+  );
+};
+
+const App = () => {
+  return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Layout>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/ceo" element={<CEOAgent />} />
-              <Route path="/sales" element={<SalesAgent />} />
-              <Route path="/cmo" element={<CMOAgent />} />
-              <Route path="/cfo" element={<CFOAgent />} />
-              <Route path="/hr" element={<HRAgent />} />
-              <Route path="/settings" element={<Settings />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Layout>
+          <ClerkWithRoutes />
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
