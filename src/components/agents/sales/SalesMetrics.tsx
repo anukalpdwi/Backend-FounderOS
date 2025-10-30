@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight, CalendarDays, LineChart, Users } from 'lucide-react';
-import { SparklineChart } from '@/components/ui/chart';
+import SparklineChart from '@/components/charts/SparklineChart'; // Updated import path
 import { useAppStore } from '@/lib/store';
 import { Metric } from '@/types'; // Import Metric type
 
@@ -45,7 +45,7 @@ const SalesMetricCard: React.FC<SalesMetricCardProps> = ({ label, value, change,
               data={data}
               index="name"
               categories={['value']}
-              colors={[trend === 'up' ? 'green' : 'red']}
+              colors={[trend === 'up' ? '#10b981' : '#ef4444']} {/* Use Tailwind colors */}
               className="h-full w-full"
             />
           </div>

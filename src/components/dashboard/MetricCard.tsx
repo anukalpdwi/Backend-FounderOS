@@ -3,7 +3,7 @@ import { Metric } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { SparklineChart } from '@/components/ui/chart'; // Assuming shadcn/ui chart component or similar
+import SparklineChart from '@/components/charts/SparklineChart'; // Updated import path
 
 interface MetricCardProps {
   metric: Metric;
@@ -38,7 +38,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
               data={metric.sparkline_data}
               index="name"
               categories={['value']}
-              colors={[metric.trend === 'up' ? 'green' : 'red']}
+              colors={[metric.trend === 'up' ? '#10b981' : '#ef4444']} {/* Use Tailwind colors */}
               className="h-full w-full"
             />
           </div>
