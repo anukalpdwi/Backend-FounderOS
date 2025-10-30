@@ -15,6 +15,7 @@ import NotFound from "./pages/NotFound";
 import { useAppStore } from "./lib/store";
 import React from "react";
 import ThemeProvider from "./components/common/ThemeProvider"; // Import ThemeProvider
+import { seedAllData } from "./lib/seedData"; // Import seedAllData
 
 // Clerk imports
 import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
@@ -37,7 +38,13 @@ const ClerkWithRoutes = () => {
   const hasError = useAppStore((state) => state.hasError);
 
   React.useEffect(() => {
-    fetchInitialData();
+    const initializeData = async () => {
+      if (import.meta.env.DEV) { // Only seed in development
+        await seedAllData();
+      }
+      fetchInitialData();
+    };
+    initializeData();
   }, [fetchInitialData]);
 
   if (isLoading) {
