@@ -19,7 +19,11 @@ import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const LeadsTable: React.FC = () => {
+interface LeadsTableProps {
+  onViewDetails: (lead: Lead) => void;
+}
+
+const LeadsTable: React.FC<LeadsTableProps> = ({ onViewDetails }) => {
   const { leads } = useAppStore();
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filterStatus, setFilterStatus] = React.useState('all');
@@ -149,9 +153,9 @@ const LeadsTable: React.FC = () => {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="bg-gray-800 border-gray-700 text-white">
+                        <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer" onClick={() => onViewDetails(lead)}>View Details</DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">Send Email</DropdownMenuItem>
                         <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">Book Meeting</DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-gray-700 cursor-pointer">View Details</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

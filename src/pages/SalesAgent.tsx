@@ -11,12 +11,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateLeads } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
+import { Lead } from '@/types'; // Import Lead type
+import LeadDetailsModal from '@/components/agents/sales/LeadDetailsModal'; // Import new component
+import { Card } from '@/components/ui/card'; // Import Card for the actions panel
 
 const SalesAgent: React.FC = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);
   const [isGenerateLeadsModalOpen, setIsGenerateLeadsModalOpen] = React.useState(false);
   const [leadIndustry, setLeadIndustry] = React.useState('SaaS');
   const [leadCount, setLeadCount] = React.useState(20);
+
+  const [isLeadDetailsModalOpen, setIsLeadDetailsModalOpen] = React.useState(false);
+  const [selectedLead, setSelectedLead] = React.useState<Lead | null>(null);
 
   const handleGenerateLeads = async () => {
     const toastId = showLoading("Generating leads...");
@@ -35,6 +41,11 @@ const SalesAgent: React.FC = () => {
     }
   };
 
+  const handleViewLeadDetails = (lead: Lead) => {
+    setSelectedLead(lead);
+    setIsLeadDetailsModalOpen(true);
+  };
+
   return (
     <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">Sales Agent</h1>
@@ -44,7 +55,7 @@ const SalesAgent: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="lg:col-span-2">
-          <LeadsTable />
+          <LeadsTable onViewDetails={handleViewLeadDetails} />
         </div>
         <div className="flex flex-col space-y-6">
           <PipelineVisualizer />
@@ -117,6 +128,12 @@ const SalesAgent: React.FC = () => {
           </Button>
         </div>
       </Modal>
+
+      <LeadDetailsModal
+        isOpen={isLeadDetailsModalOpen}
+        onClose={() => setIsLeadDetailsModalOpen(false)}
+        lead={selectedLead}
+      />
     </div>
   );
 };
