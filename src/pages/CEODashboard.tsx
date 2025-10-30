@@ -15,7 +15,6 @@ import {
   CEOQuickActionsPanel,
   UpcomingEventsWidget,
   IndustryNewsFeed,
-  MarketInsightsWidget,
   AIRecommendations,
   FounderResources,
   WeeklyReportSummary,
@@ -112,7 +111,7 @@ const CEODashboard: React.FC = () => {
         {/* MIDDLE COLUMN (35%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
           <IndustryNewsFeed news={news} onReadMore={handleReadNewsArticle} onSave={saveNews} onShare={handleShareNewsArticle} />
-          <MarketInsightsWidget />
+          {/* MarketInsightsWidget removed */}
         </div>
 
         {/* RIGHT COLUMN (25%) */}

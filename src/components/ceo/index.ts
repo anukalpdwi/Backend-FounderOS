@@ -4,7 +4,6 @@ export { default as TodaysFocusPanel } from './TodaysFocusPanel';
 export { default as CEOQuickActionsPanel } from './CEOQuickActionsPanel';
 export { default as UpcomingEventsWidget } from './UpcomingEventsWidget';
 export { default as IndustryNewsFeed } from './IndustryNewsFeed';
-export { default as MarketInsightsWidget } from './MarketInsightsWidget';
 export { default as AIRecommendations } from './AIRecommendations';
 export { default as FounderResources } from './FounderResources';
 export { default as WeeklyReportSummary } from './WeeklyReportSummary';
