@@ -2,6 +2,13 @@
 
 import { LucideIcon } from "lucide-react";
 
+export interface Action {
+  label: string;
+  onClick: () => void;
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+  icon?: LucideIcon; // Optional icon for actions
+}
+
 export interface Metric {
   label: string;
   value: string | number;
@@ -143,13 +150,13 @@ export interface CEOMetric {
   path?: string; // Path to navigate to on click
 }
 
-export interface PriorityItem {
+export interface Priority { // Renamed from PriorityItem to Priority to match store
   id: string;
   level: 'urgent' | 'important' | 'opportunity';
   title: string;
-  suggestedActions: string[];
-  buttonText: string;
-  buttonAction: () => void; // Function to execute on button click
+  description: string; // Added description
+  actions: Action[]; // Changed from suggestedActions to actions, using new Action interface
+  isDismissed?: boolean; // For dismissible feature
 }
 
 export interface UpcomingEvent {
@@ -161,15 +168,17 @@ export interface UpcomingEvent {
   joinUrl?: string;
 }
 
-export interface NewsItem {
+export interface NewsItem { // Refined NewsItem
   id: string;
   title: string;
   source: string;
   category: 'startup' | 'tech' | 'funding' | 'ai' | 'market' | 'your_industry';
   summary: string;
+  fullContent?: string; // Optional full content for modal
   url: string;
   publishedAt: Date;
   relevance: number; // How relevant to user's industry
+  isSaved?: boolean; // For save feature
 }
 
 export interface MarketInsight {
@@ -202,7 +211,7 @@ export interface WeeklyReportHighlight {
   text: string;
 }
 
-export interface Goal {
+export interface Goal { // Refined Goal
   id: string;
   name: string;
   target: number;

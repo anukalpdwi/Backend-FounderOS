@@ -1,4 +1,4 @@
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight } from "lucide-react";
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare } from "lucide-react";
 
 // Map icon_name string to LucideIcon component
 export const iconMap: { [key: string]: React.ElementType } = {
@@ -22,4 +22,9 @@ export const iconMap: { [key: string]: React.ElementType } = {
   Clock, // For pending status
   XCircle, // For failed status
   ChevronRight, // For quick action buttons
+  AlertTriangle, // For important priorities
+  Book, // For articles/resources
+  Podcast, // For podcasts
+  Wrench, // For tools/templates
+  MessageSquare, // For chat widget
 };

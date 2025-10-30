@@ -4,6 +4,5 @@ export { default as AgentStatusCard } from './AgentStatusCard';
 export { default as AgentStatusGrid } from './AgentStatusGrid';
 export { default as ActivityItem } from './ActivityItem';
 export { default as QuickActionsPanel } from './QuickActionsPanel';
-export { default as AgentCard } from './AgentCard'; // New export
-export { default as ActivityFeed } from './ActivityFeed'; // New export
-export { default as QuickStatsBar } from './QuickStatsBar'; // New export
+export { default as AgentCard } from './AgentCard';
+export { default as QuickStatsBar } from './QuickStatsBar';

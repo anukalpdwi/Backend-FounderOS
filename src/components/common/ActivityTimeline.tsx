@@ -5,14 +5,26 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/lib/store';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { format, isToday, isThisWeek, isPast } from 'date-fns';
+import { format, isToday, isThisWeek, isYesterday, isPast, subDays } from 'date-fns';
 import { CheckCircle, Clock, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const ActivityFeed: React.FC = () => {
-  const { activities, agentActionCards, startActivityRefresh } = useAppStore();
-  const [filterAgent, setFilterAgent] = React.useState('all');
-  const [filterTime, setFilterTime] = React.useState('all');
+interface ActivityTimelineProps {
+  activities: Activity[];
+  filterAgent?: string;
+  filterTime?: string;
+  onActivityClick?: (activity: Activity) => void;
+}
+
+const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
+  activities,
+  filterAgent: propFilterAgent = 'all',
+  filterTime: propFilterTime = 'all',
+  onActivityClick,
+}) => {
+  const { agentActionCards, startActivityRefresh } = useAppStore();
+  const [localFilterAgent, setLocalFilterAgent] = React.useState(propFilterAgent);
+  const [localFilterTime, setLocalFilterTime] = React.useState(propFilterTime);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -25,22 +37,48 @@ const ActivityFeed: React.FC = () => {
   const filteredActivities = React.useMemo(() => {
     let tempActivities = activities;
 
-    if (filterAgent !== 'all') {
-      tempActivities = tempActivities.filter(activity => activity.agent === filterAgent);
+    if (localFilterAgent !== 'all') {
+      tempActivities = tempActivities.filter(activity => activity.agent === localFilterAgent);
     }
 
-    if (filterTime !== 'all') {
+    if (localFilterTime !== 'all') {
       const now = new Date();
       tempActivities = tempActivities.filter(activity => {
-        if (filterTime === 'today') return isToday(activity.timestamp);
-        if (filterTime === 'this_week') return isThisWeek(activity.timestamp, { weekStartsOn: 1 }); // Monday as start of week
-        if (filterTime === 'past_week') return isPast(activity.timestamp, { refDate: new Date(now.setDate(now.getDate() - 7)) });
+        if (localFilterTime === 'today') return isToday(activity.timestamp);
+        if (localFilterTime === 'yesterday') return isYesterday(activity.timestamp);
+        if (localFilterTime === 'this_week') return isThisWeek(activity.timestamp, { weekStartsOn: 1 }); // Monday as start of week
+        if (localFilterTime === 'earlier') return isPast(activity.timestamp, { refDate: subDays(now, 7) }); // Activities older than a week
         return true;
       });
     }
 
     return tempActivities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
-  }, [activities, filterAgent, filterTime]);
+  }, [activities, localFilterAgent, localFilterTime]);
+
+  // Group activities by date category
+  const groupedActivities = React.useMemo(() => {
+    const groups: { [key: string]: Activity[] } = {
+      'Today': [],
+      'Yesterday': [],
+      'This Week': [],
+      'Earlier': [],
+    };
+    const now = new Date();
+
+    filteredActivities.forEach(activity => {
+      if (isToday(activity.timestamp)) {
+        groups['Today'].push(activity);
+      } else if (isYesterday(activity.timestamp)) {
+        groups['Yesterday'].push(activity);
+      } else if (isThisWeek(activity.timestamp, { weekStartsOn: 1 })) {
+        groups['This Week'].push(activity);
+      } else {
+        groups['Earlier'].push(activity);
+      }
+    });
+
+    return groups;
+  }, [filteredActivities]);
 
   // Calculate activity statistics
   const totalTasksToday = activities.filter(activity => isToday(activity.timestamp)).length;
@@ -56,7 +94,7 @@ const ActivityFeed: React.FC = () => {
           Recent Activity <span className="text-gray-400">📋</span>
         </CardTitle>
         <div className="flex items-center space-x-2">
-          <Select value={filterAgent} onValueChange={setFilterAgent}>
+          <Select value={localFilterAgent} onValueChange={setLocalFilterAgent}>
             <SelectTrigger className="w-[140px] bg-white/5 border-gray-600 text-white">
               <SelectValue placeholder="All Agents" />
             </SelectTrigger>
@@ -67,15 +105,16 @@ const ActivityFeed: React.FC = () => {
               ))}
             </SelectContent>
           </Select>
-          <Select value={filterTime} onValueChange={setFilterTime}>
+          <Select value={localFilterTime} onValueChange={setLocalFilterTime}>
             <SelectTrigger className="w-[140px] bg-white/5 border-gray-600 text-white">
               <SelectValue placeholder="All Time" />
             </SelectTrigger>
             <SelectContent className="bg-gray-800 border-gray-700 text-white">
               <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="today">Today</SelectItem>
+              <SelectItem value="yesterday">Yesterday</SelectItem>
               <SelectItem value="this_week">This Week</SelectItem>
-              <SelectItem value="past_week">Past Week</SelectItem>
+              <SelectItem value="earlier">Earlier</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -104,8 +143,17 @@ const ActivityFeed: React.FC = () => {
             </div>
           ) : (
             <div className="relative pl-2">
-              {filteredActivities.map((activity) => (
-                <ActivityItem key={activity.id} activity={activity} />
+              {Object.entries(groupedActivities).map(([groupName, groupActivities]) => (
+                groupActivities.length > 0 && (
+                  <div key={groupName} className="mb-6">
+                    <h3 className="text-lg font-semibold text-white mb-3 sticky top-0 bg-gradient-to-b from-gray-900 to-transparent z-10 py-2">
+                      {groupName}
+                    </h3>
+                    {groupActivities.map((activity) => (
+                      <ActivityItem key={activity.id} activity={activity} onActionClick={onActivityClick} />
+                    ))}
+                  </div>
+                )
               ))}
             </div>
           )}
@@ -115,4 +163,4 @@ const ActivityFeed: React.FC = () => {
   );
 };
 
-export default ActivityFeed;
+export default ActivityTimeline;

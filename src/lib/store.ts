@@ -1,8 +1,10 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
-import { mockActivities, mockAgentActionCards, mockQuickStats } from '@/config/mockData'; // Import mock data
+import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
+import { toast } from 'sonner'; // Import toast for real-time simulation
+import { isToday, isThisWeek, isYesterday, subDays } from 'date-fns';
 
 interface AppState {
   // UI state
@@ -13,7 +15,12 @@ interface AppState {
   hasError: boolean; // New state
   
   // Data
-  metrics: Metric[];
+  metrics: { // Updated to object
+    runway: number;
+    mrr: number;
+    tasksCompleted: number;
+    growthScore: number;
+  };
   leads: Lead[];
   activities: Activity[];
   chatMessages: Message[];
@@ -26,13 +33,18 @@ interface AppState {
   reports: Report[]; // New state for general reports
   agentActionCards: AgentActionCard[]; // New state for homepage agent cards
   quickStats: QuickStat[]; // New state for homepage quick stats
+  news: NewsItem[]; // New state
+  savedNews: NewsItem[]; // New state
+  priorities: Priority[]; // New state
+  goals: Goal[]; // New state
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
   setChatOpen: (open: boolean) => void;
   setCurrentAgent: (agent: string) => void;
-  updateMetrics: (metrics: Metric[]) => void;
-  addActivity: (activity: Omit<Activity, 'id' | 'agentIcon' | 'agentColor'>) => Promise<void>; // Modified to omit icon/color
+  updateMetrics: (newMetrics: Partial<AppState['metrics']>) => void; // Modified to update partial metrics object
+  addActivity: (activity: Activity) => Promise<void>; // Changed signature
+  filterActivities: (filter: string) => Activity[]; // New action
   addChatMessage: (message: Message) => Promise<void>;
   clearChatMessages: () => Promise<void>;
   addContent: (content: Content) => void; // Now expects full Content object
@@ -42,6 +54,17 @@ interface AppState {
   fetchInitialData: () => Promise<void>;
   clearAllState: () => void; // New action to clear all state
   startActivityRefresh: () => void; // New action to start activity refresh
+
+  // News actions
+  fetchNews: () => Promise<void>; // New action
+  saveNews: (newsId: string) => void; // New action
+
+  // Priorities actions
+  dismissPriority: (id: string) => void; // New action
+
+  // Goals actions
+  addGoal: (goal: Omit<Goal, 'id' | 'current' | 'status'>) => void; // New action, simplified for adding
+  updateGoalProgress: (id: string, current: number, status?: Goal['status']) => void; // New action
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -52,7 +75,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   currentAgent: null,
   isLoading: true, // Default to true
   hasError: false, // Default to false
-  metrics: [], // Initialize as empty, will be populated by fetchInitialData
+  
+  metrics: { // Initialize as object
+    runway: 8.5,
+    mrr: 12450,
+    tasksCompleted: 142,
+    growthScore: 78,
+  },
   leads: [],
   activities: [],
   chatMessages: [],
@@ -65,29 +94,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   reports: [], // Initialize new reports state
   agentActionCards: mockAgentActionCards, // Initialize with mock data
   quickStats: mockQuickStats, // Initialize with mock data
+  news: [], // Initialize new news state
+  savedNews: [], // Initialize new savedNews state
+  priorities: [], // Initialize new priorities state
+  goals: [], // Initialize new goals state
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
   setCurrentAgent: (agent) => set({ currentAgent: agent }),
-  updateMetrics: (metrics) => set({ metrics }),
+  updateMetrics: (newMetrics) => set((state) => ({
+    metrics: { ...state.metrics, ...newMetrics }
+  })),
 
   addActivity: async (activity) => {
-    // Determine icon and color based on agent name for consistency
-    const agentCard = mockAgentActionCards.find(card => card.agent === activity.agent);
-    const agentIcon = agentCard?.icon || iconMap.Home; // Fallback icon
-    const agentColor = agentCard?.gradient.split(' ')[0].replace('from-', 'bg-') || 'bg-gray-500'; // Extract base color from gradient
-
-    const newActivity: Activity = {
-      ...activity,
-      id: Date.now().toString(),
-      agentIcon,
-      agentColor,
-    };
-
     set((state) => ({
-      activities: [newActivity, ...state.activities] // Add with a new local ID
+      activities: [activity, ...state.activities] // Add directly
     }));
-
+    toast.success(`${activity.agent} completed: ${activity.action}`);
     // Optional: If you want to persist activities to Supabase
     // const { data, error } = await supabase
     //   .from('agent_activity')
@@ -107,6 +130,18 @@ export const useAppStore = create<AppState>((set, get) => ({
     //     activities: [{ ...activity, id: data[0].id }, ...state.activities] // Add with Supabase ID
     //   }));
     // }
+  },
+
+  filterActivities: (filter) => {
+    const activities = get().activities;
+    const now = new Date();
+    switch (filter) {
+      case 'today': return activities.filter(a => isToday(a.timestamp));
+      case 'yesterday': return activities.filter(a => isYesterday(a.timestamp));
+      case 'this_week': return activities.filter(a => isThisWeek(a.timestamp, { weekStartsOn: 1 }));
+      case 'earlier': return activities.filter(a => isPast(a.timestamp, { refDate: subDays(now, 7) }));
+      default: return activities;
+    }
   },
 
   addChatMessage: async (message) => {
@@ -166,6 +201,58 @@ export const useAppStore = create<AppState>((set, get) => ({
     }));
   },
 
+  fetchNews: async () => {
+    // In a real app, fetch from Supabase or an external API
+    const mockNewsData = generateMockNews(20); // Generate 20 mock news items
+    set({ news: mockNewsData, savedNews: mockNewsData.filter(n => n.isSaved) });
+  },
+
+  saveNews: (newsId) => {
+    set((state) => {
+      const newsItem = state.news.find(n => n.id === newsId);
+      if (newsItem) {
+        const updatedNews = state.news.map(n => n.id === newsId ? { ...n, isSaved: !n.isSaved } : n);
+        const updatedSavedNews = updatedNews.filter(n => n.isSaved);
+        toast.info(newsItem.isSaved ? `Removed "${newsItem.title}" from saved.` : `Saved "${newsItem.title}"!`);
+        return { news: updatedNews, savedNews: updatedSavedNews };
+      }
+      return state;
+    });
+  },
+
+  dismissPriority: (id) => {
+    set((state) => ({
+      priorities: state.priorities.map(p => p.id === id ? { ...p, isDismissed: true } : p)
+    }));
+    toast.info("Priority dismissed!");
+  },
+
+  addGoal: (newGoal) => {
+    const goalWithDefaults: Goal = {
+      ...newGoal,
+      id: `goal-${Date.now()}`,
+      current: 0,
+      status: 'on_track', // Default status
+    };
+    set((state) => ({
+      goals: [...state.goals, goalWithDefaults]
+    }));
+  },
+
+  updateGoalProgress: (id, current, status) => {
+    set((state) => ({
+      goals: state.goals.map(goal =>
+        goal.id === id
+          ? {
+              ...goal,
+              current,
+              status: status || (current >= goal.target ? 'on_track' : (current / goal.target > 0.7 ? 'at_risk' : 'behind')),
+            }
+          : goal
+      )
+    }));
+  },
+
   fetchInitialData: async () => {
     set({ isLoading: true, hasError: false }); // Start loading
     try {
@@ -178,11 +265,19 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Error fetching metrics:", metricsError);
         throw metricsError; // Re-throw to be caught by outer try/catch
       }
-      set({ metrics: metricsData?.map(metric => ({
-        ...metric,
-        icon: iconMap[metric.icon_name] || iconMap.Home, // Map string name to LucideIcon component
-        sparkline_data: metric.sparkline_data || [], // Ensure sparkline_data is an array
-      })) || [] });
+      // Update metrics object in store
+      if (metricsData && metricsData.length > 0) {
+        const latestMetrics = metricsData[0];
+        set((state) => ({
+          metrics: {
+            ...state.metrics,
+            runway: parseFloat(latestMetrics.value.includes('months') ? latestMetrics.value.replace(' months', '') : state.metrics.runway.toString()),
+            mrr: parseFloat(latestMetrics.value.includes('$') ? latestMetrics.value.replace('$', '').replace(/,/g, '') : state.metrics.mrr.toString()),
+            // tasksCompleted and growthScore would need specific metric labels to map
+          }
+        }));
+      }
+
 
       // Fetch Leads
       const { data: leadsData, error: leadsError } = await supabase
@@ -195,19 +290,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
 
-      // Fetch Activities (now from mock data, or could be from Supabase if desired)
-      // For now, we'll use mock data for the new homepage activity feed
-      // If you want to persist activities, you'd fetch from 'agent_activity' table
-      // const { data: activitiesData, error: activitiesError } = await supabase
-      //   .from('agent_activity')
-      //   .select('*')
-      //   .order('timestamp', { ascending: false });
-      // if (activitiesError) {
-      //   console.error("Error fetching activities:", activitiesError);
-      //   throw activitiesError;
-      // }
-      // set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
-      set({ activities: mockActivities }); // Use mock data for activities
+      // Initialize Activities with mock data
+      set({ activities: generateMockActivities(50) }); // Generate 50 mock activities
 
       // Fetch Chat Messages
       const { data: chatMessagesData, error: chatMessagesError } = await supabase
@@ -304,6 +388,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ reports: reportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
 
+      // Initialize News, Priorities, Goals with mock data
+      set({
+        news: generateMockNews(20),
+        savedNews: generateMockNews(20).filter(n => n.isSaved), // Filter saved news from generated
+        priorities: generateMockPriorities(5),
+        goals: generateMockGoals(4),
+      });
+
     } catch (e) {
       console.error("Failed to fetch initial data:", e);
       set({ hasError: true });
@@ -318,7 +410,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       activityRefreshInterval = null;
     }
     set({
-      metrics: [],
+      metrics: { runway: 0, mrr: 0, tasksCompleted: 0, growthScore: 0 }, // Reset metrics
       leads: [],
       activities: [],
       chatMessages: [],
@@ -331,12 +423,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       reports: [],
       agentActionCards: mockAgentActionCards, // Reset to initial mock data
       quickStats: mockQuickStats, // Reset to initial mock data
-      // Keep UI states as they might be needed for redirect or initial load
-      // sidebarOpen: true,
-      // chatOpen: false,
-      // currentAgent: null,
-      // isLoading: true,
-      // hasError: false,
+      news: [],
+      savedNews: [],
+      priorities: [],
+      goals: [],
     });
   },
 
@@ -345,14 +435,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       clearInterval(activityRefreshInterval);
     }
     activityRefreshInterval = setInterval(() => {
-      const newActivity: Omit<Activity, 'id' | 'agentIcon' | 'agentColor'> = {
-        agent: "Social Media Agent",
-        action: "Posted a new update to Twitter",
-        details: `AI-generated tweet about "Founder Productivity"`,
-        timestamp: new Date(),
-        status: 'success',
-        actionType: 'post',
-      };
+      const newActivity = generateMockActivities(1)[0]; // Generate one new activity
       get().addActivity(newActivity);
     }, 30000); // Add a new activity every 30 seconds
   },

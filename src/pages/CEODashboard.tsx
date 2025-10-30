@@ -9,34 +9,31 @@ import { Plus } from 'lucide-react';
 import { showSuccess } from '@/utils/toast';
 
 // Import new CEO Dashboard components
-import CEOMetricCard from '@/components/ceo/CEOMetricCard';
-import TodaysFocusPanel from '@/components/ceo/TodaysFocusPanel';
-import CEOQuickActionsPanel from '@/components/ceo/CEOQuickActionsPanel';
-import UpcomingEventsWidget from '@/components/ceo/UpcomingEventsWidget';
-import IndustryNewsFeed from '@/components/ceo/IndustryNewsFeed';
-import MarketInsightsWidget from '@/components/ceo/MarketInsightsWidget';
-import AIRecommendations from '@/components/ceo/AIRecommendations';
-import FounderResources from '@/components/ceo/FounderResources';
-import WeeklyReportSummary from '@/components/ceo/WeeklyReportSummary';
+import {
+  CEOMetricCard,
+  TodaysFocusPanel,
+  CEOQuickActionsPanel,
+  UpcomingEventsWidget,
+  IndustryNewsFeed,
+  MarketInsightsWidget,
+  AIRecommendations,
+  FounderResources,
+  WeeklyReportSummary,
+  TeamActivityTab,
+  GoalTrackerTab,
+  CompetitorWatchTab,
+  FounderCommunityTab,
+  NewsArticleModal,
+  GoalSettingModal,
+} from '@/components/ceo';
 
-// Import tab content components
-import TeamActivityTab from '@/components/ceo/TeamActivityTab';
-import GoalTrackerTab from '@/components/ceo/GoalTrackerTab';
-import CompetitorWatchTab from '@/components/ceo/CompetitorWatchTab';
-import FounderCommunityTab from '@/components/ceo/FounderCommunityTab';
-
-// Import modals
-import WeeklyPlannerModal from '@/components/ceo/WeeklyPlannerModal';
-import FinancialDeepDiveModal from '@/components/ceo/FinancialDeepDiveModal';
-import NewsArticleModal from '@/components/ceo/NewsArticleModal';
-import GoalSettingModal from '@/components/ceo/GoalSettingModal';
-
-// Import mock data
-import { mockCEOMetrics, mockNews, mockGoals } from '@/config/ceoMockData';
+// Import mock data (only for initial structure, actual data from store)
+import { mockCEOMetrics } from '@/config/mockData'; // Use mockCEOMetrics for structure
 import { NewsItem, Goal } from '@/types';
 
 const CEODashboard: React.FC = () => {
   const { user } = useUser();
+  const { metrics, priorities, news, goals, addGoal, dismissPriority, saveNews } = useAppStore();
   const userName = user?.firstName || user?.username || "Founder";
   const currentDate = format(new Date(), 'EEEE, MMMM dd, yyyy');
 
@@ -47,12 +44,41 @@ const CEODashboard: React.FC = () => {
   const [selectedNewsArticle, setSelectedNewsArticle] = React.useState<NewsItem | null>(null);
   const [isGoalSettingModalOpen, setIsGoalSettingModalOpen] = React.useState(false);
 
-  // Mock function for saving a new goal (would interact with Zustand/Supabase in real app)
+  // Mock function for saving a new goal (now uses store action)
   const handleSaveNewGoal = (newGoal: Omit<Goal, 'id' | 'current' | 'status'>) => {
-    console.log("Saving new goal:", newGoal);
-    // In a real app, you'd add this to your Zustand store and/or Supabase
-    showSuccess(`Goal "${newGoal.name}" created!`);
+    addGoal(newGoal);
   };
+
+  const handleReadNewsArticle = (article: NewsItem) => {
+    setSelectedNewsArticle(article);
+    setIsNewsArticleModalOpen(true);
+  };
+
+  const handleShareNewsArticle = (article: NewsItem) => {
+    // Implement actual share logic here
+    console.log("Sharing news article:", article.title);
+    showSuccess(`Shared "${article.title}"!`);
+  };
+
+  // Map store metrics to CEOMetricCard format
+  const dashboardMetrics = React.useMemo(() => {
+    return mockCEOMetrics.map(mockMetric => {
+      if (mockMetric.label === "Runway") {
+        return { ...mockMetric, value: `${metrics.runway} months` };
+      }
+      if (mockMetric.label === "MRR") {
+        return { ...mockMetric, value: `$${metrics.mrr.toLocaleString()}` };
+      }
+      if (mockMetric.label === "Team Productivity") {
+        return { ...mockMetric, value: `${metrics.tasksCompleted} tasks completed` };
+      }
+      if (mockMetric.label === "Growth Score") {
+        return { ...mockMetric, value: `${metrics.growthScore}/100` };
+      }
+      return mockMetric;
+    });
+  }, [metrics]);
+
 
   return (
     <div className="min-h-full p-4">
@@ -67,7 +93,7 @@ const CEODashboard: React.FC = () => {
 
       {/* TOP SECTION - Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {mockCEOMetrics.map((metric) => (
+        {dashboardMetrics.map((metric) => (
           <CEOMetricCard key={metric.label} metric={metric} />
         ))}
       </div>
@@ -76,14 +102,14 @@ const CEODashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* LEFT COLUMN (40%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
-          <TodaysFocusPanel />
+          <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} /> {/* Pass priorities and dismiss action */}
           <CEOQuickActionsPanel />
           <UpcomingEventsWidget />
         </div>
 
         {/* MIDDLE COLUMN (35%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
-          <IndustryNewsFeed />
+          <IndustryNewsFeed news={news} onReadMore={handleReadNewsArticle} onSave={saveNews} onShare={handleShareNewsArticle} /> {/* Pass news and actions */}
           <MarketInsightsWidget />
         </div>
 
@@ -112,7 +138,7 @@ const CEODashboard: React.FC = () => {
             <TeamActivityTab />
           </TabsContent>
           <TabsContent value="goal-tracker" className="mt-6">
-            <GoalTrackerTab />
+            <GoalTrackerTab goals={goals} onAddGoal={() => setIsGoalSettingModalOpen(true)} /> {/* Pass goals and addGoal action */}
           </TabsContent>
           <TabsContent value="competitor-watch" className="mt-6">
             <CompetitorWatchTab />

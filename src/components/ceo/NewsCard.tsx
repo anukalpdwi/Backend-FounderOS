@@ -1,19 +1,22 @@
 import React from 'react';
-import { NewsItem as NewsItemType } from '@/types';
+import { NewsItem } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Bookmark, Share2, ExternalLink } from 'lucide-react';
+import { Bookmark, Share2, ExternalLink, Sparkles } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { showSuccess } from '@/utils/toast';
 
-interface NewsItemProps {
-  news: NewsItemType;
-  onReadMore: (news: NewsItemType) => void;
+interface NewsCardProps {
+  news: NewsItem;
+  onReadMore: (news: NewsItem) => void;
+  onSave: (newsId: string) => void;
+  onShare: (news: NewsItem) => void;
+  isSaved?: boolean;
 }
 
-const NewsItem: React.FC<NewsItemProps> = ({ news, onReadMore }) => {
-  const getCategoryBadgeClass = (category: NewsItemType['category']) => {
+const NewsCard: React.FC<NewsCardProps> = ({ news, onReadMore, onSave, onShare, isSaved = false }) => {
+  const getCategoryBadgeClass = (category: NewsItem['category']) => {
     switch (category) {
       case 'startup': return 'bg-purple-500/20 text-purple-300';
       case 'tech': return 'bg-blue-500/20 text-blue-300';
@@ -25,8 +28,10 @@ const NewsItem: React.FC<NewsItemProps> = ({ news, onReadMore }) => {
     }
   };
 
-  const handleSave = () => showSuccess("News item saved!");
-  const handleShare = () => showSuccess("News item shared!");
+  const handleShareClick = () => {
+    onShare(news);
+    showSuccess("News item shared!");
+  };
 
   return (
     <div className="p-4 border border-gray-700 rounded-lg bg-white/5 space-y-2">
@@ -45,10 +50,10 @@ const NewsItem: React.FC<NewsItemProps> = ({ news, onReadMore }) => {
           Read More <ExternalLink className="h-3 w-3 ml-1" />
         </Button>
         <div className="flex space-x-2">
-          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleSave}>
+          <Button variant="ghost" size="icon" className={cn("text-gray-400 hover:text-white", isSaved && "text-fos-blue")} onClick={() => onSave(news.id)}>
             <Bookmark className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleShare}>
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleShareClick}>
             <Share2 className="h-4 w-4" />
           </Button>
         </div>
@@ -57,4 +62,4 @@ const NewsItem: React.FC<NewsItemProps> = ({ news, onReadMore }) => {
   );
 };
 
-export default NewsItem;
+export default NewsCard;

@@ -2,7 +2,8 @@ import React from 'react';
 import { useAppStore } from '@/lib/store';
 import { format } from 'date-fns';
 import { useUser } from '@clerk/clerk-react';
-import { AgentCard, ActivityFeed, QuickStatsBar } from '@/components/dashboard';
+import { AgentCard, QuickStatsBar } from '@/components/dashboard';
+import { ActivityTimeline } from '@/components/common'; // Import ActivityTimeline
 import { MadeWithDyad } from '@/components/made-with-dyad';
 import { Rocket } from 'lucide-react'; // For the logo
 import { Skeleton } from '@/components/ui/skeleton'; // Import Skeleton component
@@ -91,7 +92,7 @@ const Index: React.FC = () => {
               </div>
             </div>
           ) : (
-            <ActivityFeed />
+            <ActivityTimeline activities={activities} /> {/* Use ActivityTimeline */}
           )}
         </div>
       </div>

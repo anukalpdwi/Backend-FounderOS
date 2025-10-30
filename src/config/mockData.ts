@@ -1,6 +1,7 @@
-import { Activity, AgentActionCard, QuickStat } from "@/types";
+import { Activity, AgentActionCard, QuickStat, NewsItem, Priority, Goal, Competitor } from "@/types";
 import { addMinutes, addHours, addDays, subDays, format } from 'date-fns';
 import { iconMap } from './iconMap'; // Import iconMap
+import { toast } from 'sonner'; // Import toast for real-time simulation
 
 // Helper to get a random date within the last few days
 const getRandomRecentDate = (daysAgo: number = 7) => {
@@ -8,6 +9,224 @@ const getRandomRecentDate = (daysAgo: number = 7) => {
   const randomOffset = Math.random() * daysAgo * 24 * 60 * 60 * 1000;
   return new Date(now.getTime() - randomOffset);
 };
+
+// Helper functions for activity generation
+const getAgentIcon = (agentName: string) => {
+  switch (agentName) {
+    case 'Social': return iconMap.Megaphone;
+    case 'Sales': return iconMap.Target;
+    case 'HR': return iconMap.Users;
+    case 'CEO': return iconMap.CalendarDays;
+    case 'Creative': return iconMap.Sparkles;
+    case 'Finance': return iconMap.DollarSign;
+    default: return iconMap.Home;
+  }
+};
+
+const getAgentColor = (agentName: string) => {
+  switch (agentName) {
+    case 'Social': return 'bg-purple-500';
+    case 'Sales': return 'bg-blue-500';
+    case 'HR': return 'bg-orange-500';
+    case 'CEO': return 'bg-green-500';
+    case 'Creative': return 'bg-pink-500';
+    case 'Finance': return 'bg-teal-500';
+    default: return 'bg-gray-500';
+  }
+};
+
+const generateDetails = (agent: string, action: string): string | undefined => {
+  if (agent === 'Sales' && action.includes('leads')) return 'Healthcare industry • Average score: 76';
+  if (agent === 'Social' && action.includes('Twitter')) return '"5 AI Tools Every Founder Needs" - 847 impressions';
+  if (agent === 'Finance' && action.includes('invoice')) return 'Total: $12,450 • Payment reminders scheduled';
+  return undefined;
+};
+
+const getActionType = (action: string): Activity['actionType'] => {
+  if (action.includes('post') || action.includes('Published') || action.includes('thread')) return 'post';
+  if (action.includes('leads') || action.includes('phone calls')) return 'lead_gen';
+  if (action.includes('email')) return 'email';
+  if (action.includes('job') || action.includes('resumes') || action.includes('interview') || action.includes('offer')) return 'job_post';
+  if (action.includes('meeting') || action.includes('reminder') || action.includes('calendar') || action.includes('focus time')) return 'meeting';
+  if (action.includes('design') || action.includes('banner') || action.includes('image') || action.includes('thumbnail')) return 'design';
+  if (action.includes('invoice') || action.includes('expenses') || action.includes('runway') || action.includes('subscription')) return 'finance';
+  return 'other';
+};
+
+// --- Mock Data Generators ---
+
+export const generateMockActivities = (count: number): Activity[] => {
+  const agents = ['Social', 'Sales', 'HR', 'CEO', 'Creative', 'Finance'];
+  const actionsMap = {
+    Social: ['Posted to Twitter', 'Published on LinkedIn', 'Scheduled Instagram post', 'Created thread'],
+    Sales: ['Generated leads', 'Sent email campaign', 'Made phone calls', 'Booked meeting'],
+    HR: ['Posted job listing', 'Screened resumes', 'Scheduled interview', 'Sent offer letter'],
+    CEO: ['Scheduled meeting', 'Set reminder', 'Blocked focus time', 'Updated calendar'],
+    Creative: ['Generated ad designs', 'Created banner', 'Designed social image', 'Made video thumbnail'],
+    Finance: ['Sent invoice', 'Tracked expenses', 'Updated runway', 'Cut subscription']
+  };
+
+  const activities: Activity[] = [];
+  for (let i = 0; i < count; i++) {
+    const agentKey = agents[Math.floor(Math.random() * agents.length)];
+    const agentName = `${agentKey} Agent`;
+    const agentActions = actionsMap[agentKey as keyof typeof actionsMap];
+    const action = agentActions[Math.floor(Math.random() * agentActions.length)];
+
+    activities.push({
+      id: `activity-${i}-${Date.now()}`,
+      agent: agentName,
+      agentIcon: getAgentIcon(agentKey),
+      agentColor: getAgentColor(agentKey),
+      action,
+      details: generateDetails(agentKey, action),
+      timestamp: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000), // Last 7 days
+      status: Math.random() > 0.1 ? 'success' : 'pending', // 90% success, 10% pending
+      actionType: getActionType(action)
+    });
+  }
+
+  return activities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
+};
+
+export const generateMockNews = (count: number): NewsItem[] => {
+  const categories = ['startup', 'tech', 'funding', 'ai', 'market', 'your_industry'];
+  const sources = ['TechCrunch', 'VentureBeat', 'The Verge', 'Hacker News', 'Forbes', 'Industry Insider'];
+  const headlines = [
+    'OpenAI announces GPT-5 with breakthrough capabilities',
+    'Series A funding down 40% year-over-year',
+    'New AI regulations approved in European Union',
+    'Startup valuations continue to normalize',
+    'Remote work trend reverses as offices reopen',
+    'Your Industry: Key Player X launches new product line',
+    'Google DeepMind achieves new AI milestone',
+    'Seed funding remains resilient despite market shifts',
+    'The rise of no-code platforms for founders',
+    'Cybersecurity threats on the rise for startups',
+    'E-commerce growth slows, focus shifts to retention',
+    'Biotech innovations attracting record investments',
+    'Future of work: hybrid models dominate discussion',
+    'Decentralized finance (DeFi) gains mainstream traction',
+    'Impact of global supply chain issues on tech manufacturing',
+    'New report highlights mental health challenges for founders',
+    'Sustainable tech solutions gain investor interest',
+    'The evolving landscape of venture debt',
+    'AI ethics and responsible development in focus',
+    'Consumer spending habits post-pandemic',
+  ];
+
+  const newsItems: NewsItem[] = [];
+  for (let i = 0; i < count; i++) {
+    const title = headlines[i % headlines.length]; // Cycle through headlines if count > headlines.length
+    const category = categories[Math.floor(Math.random() * categories.length)] as NewsItem['category'];
+    const source = sources[Math.floor(Math.random() * sources.length)];
+    const publishedAt = new Date(Date.now() - Math.random() * 3 * 24 * 60 * 60 * 1000); // Last 3 days
+
+    newsItems.push({
+      id: `news-${i}-${Date.now()}`,
+      title,
+      source,
+      category,
+      summary: `A brief summary of the article "${title}". It discusses recent developments in the ${category} sector and its implications for businesses.`,
+      url: `https://example.com/article-${i}`,
+      publishedAt,
+      relevance: Math.floor(Math.random() * 100),
+      isSaved: Math.random() > 0.8, // 20% chance of being saved
+    });
+  }
+  return newsItems.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+};
+
+export const generateMockPriorities = (count: number): Priority[] => {
+  const levels: Priority['level'][] = ['urgent', 'important', 'opportunity'];
+  const titles = [
+    "Your runway is below 9 months",
+    "3 hot leads haven't been followed up",
+    "Your last post got 2x engagement",
+    "Critical security update required for backend",
+    "Team morale survey results are in",
+    "New competitor launched a similar product",
+    "Opportunity to speak at industry conference",
+    "High-value client expressing dissatisfaction",
+  ];
+  const descriptions = [
+    "Immediate action needed to extend cash runway and ensure business continuity.",
+    "These leads are highly qualified and require prompt attention to convert.",
+    "Leverage this success by creating more content on similar topics or platforms.",
+    "Failure to update could lead to vulnerabilities. Schedule maintenance ASAP.",
+    "Review feedback to address concerns and improve team satisfaction.",
+    "Analyze their offering and strategize a response to maintain market share.",
+    "This could significantly boost brand visibility and attract new customers.",
+    "Address their concerns proactively to prevent churn and maintain reputation.",
+  ];
+
+  const priorities: Priority[] = [];
+  for (let i = 0; i < count; i++) {
+    const level = levels[Math.floor(Math.random() * levels.length)];
+    const title = titles[i % titles.length];
+    const description = descriptions[i % descriptions.length];
+
+    const actions = [];
+    if (level === 'urgent') {
+      actions.push({ label: "Take Action", onClick: () => console.log("Urgent action!"), variant: 'destructive' });
+    } else if (level === 'important') {
+      actions.push({ label: "Review Now", onClick: () => console.log("Important review!") });
+    } else {
+      actions.push({ label: "Explore", onClick: () => console.log("Explore opportunity!") });
+    }
+    actions.push({ label: "Delegate", onClick: () => console.log("Delegate task!"), variant: 'outline' });
+
+    priorities.push({
+      id: `priority-${i}-${Date.now()}`,
+      level,
+      title,
+      description,
+      actions,
+      isDismissed: Math.random() > 0.9, // 10% chance of being dismissed
+    });
+  }
+  return priorities;
+};
+
+export const generateMockGoals = (count: number): Goal[] => {
+  const statuses: Goal['status'][] = ['on_track', 'behind', 'at_risk'];
+  const units = ['$', 'leads', 'tasks', 'hires', 'progress'];
+  const names = [
+    "Achieve $15,000 MRR",
+    "Hire 2 Senior Engineers",
+    "Launch new feature X",
+    "Increase website traffic by 20%",
+    "Reduce monthly burn by 10%",
+    "Secure 5 strategic partnerships",
+    "Improve customer satisfaction score to 90%",
+  ];
+
+  const goals: Goal[] = [];
+  for (let i = 0; i < count; i++) {
+    const name = names[i % names.length];
+    const unit = units[Math.floor(Math.random() * units.length)];
+    const target = unit === '$' ? Math.floor(Math.random() * 10000) + 10000 :
+                   unit === 'leads' ? Math.floor(Math.random() * 50) + 100 :
+                   unit === 'tasks' ? Math.floor(Math.random() * 100) + 200 :
+                   unit === 'hires' ? Math.floor(Math.random() * 2) + 1 :
+                   100; // progress
+    const current = Math.floor(Math.random() * target * 0.8) + (target * 0.2); // 20-80% of target
+    const status = statuses[Math.floor(Math.random() * statuses.length)];
+    const deadline = addDays(new Date(), Math.floor(Math.random() * 60) + 10); // 10-70 days from now
+
+    goals.push({
+      id: `goal-${i}-${Date.now()}`,
+      name,
+      target,
+      current,
+      unit,
+      status,
+      deadline,
+    });
+  }
+  return goals;
+};
+
 
 // --- Agent Action Cards ---
 export const mockAgentActionCards: AgentActionCard[] = [
@@ -89,556 +308,186 @@ export const mockQuickStats: QuickStat[] = [
   { label: "Unpaid Invoices", value: 5, icon: iconMap.DollarSign, path: "/cfoagent" },
 ];
 
-// --- Activities ---
-export const mockActivities: Activity[] = [
+// --- CEO Dashboard Mock Data (updated to use new types) ---
+export const mockCEOMetrics = [
   {
-    id: "act1",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Posted to Twitter and LinkedIn",
-    details: '"5 AI Tools Every Founder Needs" - 847 impressions',
-    timestamp: addMinutes(new Date(), -5),
-    status: 'success',
-    actionType: 'post',
+    label: "Runway",
+    value: "8.5 months",
+    trendText: "↓ 0.5 months from last month",
+    trendColor: "text-fos-yellow",
+    chartData: Array.from({ length: 7 }).map((_, i) => ({ name: `W${i + 1}`, value: parseFloat((Math.random() * 2 + 8).toFixed(1)) })),
+    chartColor: "#f59e0b", // fos-yellow
+    path: "/cfoagent",
   },
   {
-    id: "act2",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Target,
-    agentColor: "bg-blue-500",
-    action: "Generated 20 qualified leads",
-    details: 'Healthcare industry • Average score: 76',
-    timestamp: addHours(new Date(), -1),
-    status: 'success',
-    actionType: 'lead_gen',
+    label: "MRR",
+    value: "$12,450",
+    trendText: "↑ 12% from last month",
+    trendColor: "text-fos-green",
+    chartData: Array.from({ length: 7 }).map((_, i) => ({ name: `W${i + 1}`, value: Math.floor(Math.random() * 2000) + 10000 })),
+    chartColor: "#10b981", // fos-green
+    path: "/cfoagent",
   },
   {
-    id: "act3",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Mail,
-    agentColor: "bg-blue-500",
-    action: "Sent cold email campaign",
-    details: '20 emails sent • 8 opened • 2 replied',
-    timestamp: addHours(new Date(), -2),
-    status: 'success',
-    actionType: 'email',
+    label: "Team Productivity",
+    value: "142 tasks completed",
+    trendText: "This week by AI agents",
+    trendColor: "text-fos-blue",
+    chartData: [
+      { name: 'Sales', value: 40 },
+      { name: 'CMO', value: 55 },
+      { name: 'HR', value: 20 },
+      { name: 'CEO', value: 27 },
+    ],
+    chartColor: "#3b82f6", // fos-blue
+    path: "/", // Link to dashboard activity feed
   },
   {
-    id: "act4",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Screened 5 new applications",
-    details: 'For: Full Stack Developer position',
-    timestamp: addHours(new Date(), -3),
-    status: 'success',
-    actionType: 'job_post',
+    label: "Growth Score",
+    value: "78/100",
+    trendText: "Based on key metrics",
+    trendColor: "text-purple-500",
+    chartData: Array.from({ length: 7 }).map((_, i) => ({ name: `W${i + 1}`, value: Math.floor(Math.random() * 10) + 70 })),
+    chartColor: "#a855f7", // purple-500
+    path: "/ceodashboard",
+  },
+];
+
+export const mockUpcomingEvents = [
+  {
+    id: "e1",
+    time: "10:00 AM",
+    title: "Team Standup",
+    participants: ["Alice", "Bob", "Charlie"],
+    isVideoCall: true,
+    joinUrl: "#",
   },
   {
-    id: "act5",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Scheduled meeting with John Doe",
-    details: 'Tomorrow at 2:00 PM • Product Demo',
-    timestamp: addHours(new Date(), -4),
-    status: 'success',
-    actionType: 'meeting',
+    id: "e2",
+    time: "02:00 PM",
+    title: "Investor Update Call",
+    participants: ["Investor A", "Investor B"],
+    isVideoCall: true,
+    joinUrl: "#",
   },
   {
-    id: "act6",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated 3 ad design variations",
-    details: 'For: New Product Launch Campaign',
-    timestamp: addHours(new Date(), -5),
-    status: 'success',
-    actionType: 'design',
+    id: "e3",
+    time: "04:30 PM",
+    title: "Product Brainstorm Session",
+    participants: ["Dev Team", "Design Team"],
+    isVideoCall: false,
+  },
+];
+
+export const mockMarketInsights = [
+  {
+    id: "mi1",
+    title: "Average Startup Runway",
+    description: "Your industry's average cash runway is 10.2 months.",
+    chartData: [
+      { name: 'Q1', value: 11 },
+      { name: 'Q2', value: 10.5 },
+      { name: 'Q3', value: 10.2 },
+    ],
+    chartColor: "#3b82f6",
+    source: "Based on 1,247 similar startups",
   },
   {
-    id: "act7",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Phone,
-    agentColor: "bg-blue-500",
-    action: "Made 10 AI phone calls",
-    details: '3 interested • 2 callbacks scheduled',
-    timestamp: subDays(addHours(new Date(), -4), 1), // Yesterday
-    status: 'success',
-    actionType: 'lead_gen',
+    id: "mi2",
+    title: "Typical MRR Growth Rates",
+    description: "Median MRR growth for similar startups is 8% per month.",
+    chartData: [
+      { name: 'Jan', value: 7 },
+      { name: 'Feb', value: 8 },
+      { name: 'Mar', value: 8.5 },
+    ],
+    chartColor: "#10b981",
+    source: "Based on 1,247 similar startups",
+  },
+];
+
+export const mockRecommendations = [
+  {
+    id: "rec1",
+    title: "Post on LinkedIn this week",
+    why: "Your last LinkedIn post got 3x engagement compared to other platforms.",
+    buttonText: "Generate Post",
+    buttonAction: () => console.log("Generate LinkedIn post"),
   },
   {
-    id: "act8",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Sent 5 invoices",
-    details: 'Total: $12,450 • Payment reminders scheduled',
-    timestamp: subDays(addHours(new Date(), -2), 1), // Yesterday
-    status: 'success',
-    actionType: 'finance',
+    id: "rec2",
+    title: "Follow up with warm leads",
+    why: "5 leads opened your email but didn't reply. A quick nudge could convert them.",
+    buttonText: "Send Follow-ups",
+    buttonAction: () => console.log("Send follow-up emails"),
   },
   {
-    id: "act9",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Scheduled Instagram Story",
-    details: 'Promoting upcoming webinar',
-    timestamp: addHours(new Date(), -7),
-    status: 'pending',
-    actionType: 'post',
+    id: "rec3",
+    title: "Review your SaaS subscriptions",
+    why: "You're spending $1,200/mo on tools. There might be opportunities to consolidate or cut costs.",
+    buttonText: "Audit Tools",
+    buttonAction: () => console.log("Audit SaaS tools"),
+  },
+];
+
+export const mockFounderResources = [
+  {
+    id: "res1",
+    title: "YC Startup Library: How to Build a Product",
+    description: "Essential guide from Y Combinator on product development.",
+    url: "https://www.ycombinator.com/library/4-how-to-build-a-product",
+    category: "article",
   },
   {
-    id: "act10",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Interviewed candidate for Marketing Lead",
-    details: 'Candidate feedback submitted',
-    timestamp: addHours(new Date(), -8),
-    status: 'success',
-    actionType: 'job_post',
+    id: "res2",
+    title: "Acquired Podcast: Stripe",
+    description: "Deep dive into the history and strategy of Stripe.",
+    url: "https://www.acquired.fm/episodes/stripe",
+    category: "podcast",
   },
   {
-    id: "act11",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Target,
-    agentColor: "bg-blue-500",
-    action: "Followed up with 15 cold leads",
-    details: 'Using automated sequence',
-    timestamp: addHours(new Date(), -9),
-    status: 'success',
-    actionType: 'email',
+    id: "res3",
+    title: "Notion Startup OS Template",
+    description: "A comprehensive Notion template for managing your startup.",
+    url: "#",
+    category: "template",
   },
   {
-    id: "act12",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Prepared weekly performance summary",
-    details: 'Key metrics for the past 7 days',
-    timestamp: addHours(new Date(), -10),
-    status: 'success',
-    actionType: 'meeting',
+    id: "res4",
+    title: "Indie Hackers Community",
+    description: "Connect with other bootstrapped founders.",
+    url: "https://www.indiehackers.com/",
+    category: "community",
+  },
+];
+
+export const mockWeeklyReportHighlights = [
+  { id: "wh1", text: "Generated 87 new leads" },
+  { id: "wh2", text: "Published 12 pieces of content" },
+  { id: "wh3", text: "Booked 3 demo calls" },
+  { id: "wh4", text: "Saved $450 in expenses" },
+];
+
+export const mockCompetitors = [
+  {
+    id: "c1",
+    name: "Competitor A",
+    logoUrl: "/placeholder.svg",
+    recentActivity: "Raised $10M Series B funding",
+    lastUpdated: subDays(new Date(), 3),
   },
   {
-    id: "act13",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated blog post header image",
-    details: 'For "The Future of AI in Business"',
-    timestamp: addHours(new Date(), -11),
-    status: 'success',
-    actionType: 'design',
+    id: "c2",
+    name: "Competitor B",
+    logoUrl: "/placeholder.svg",
+    recentActivity: "Launched new AI-powered analytics feature",
+    lastUpdated: subDays(new Date(), 1),
   },
   {
-    id: "act14",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Reconciled bank statement",
-    details: 'All transactions matched',
-    timestamp: addHours(new Date(), -12),
-    status: 'success',
-    actionType: 'finance',
-  },
-  {
-    id: "act15",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Failed to post to Facebook",
-    details: 'API error: Invalid access token. Retrying...',
-    timestamp: addHours(new Date(), -13),
-    status: 'failed',
-    actionType: 'post',
-  },
-  {
-    id: "act16",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Target,
-    agentColor: "bg-blue-500",
-    action: "Identified 10 new high-potential leads",
-    details: 'From E-commerce industry',
-    timestamp: addHours(new Date(), -14),
-    status: 'success',
-    actionType: 'lead_gen',
-  },
-  {
-    id: "act17",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Updated employee handbook",
-    details: 'Added new remote work policy',
-    timestamp: addHours(new Date(), -15),
-    status: 'success',
-    actionType: 'other',
-  },
-  {
-    id: "act18",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Rescheduled investor call",
-    details: 'Moved to next Tuesday at 10 AM',
-    timestamp: addHours(new Date(), -16),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act19",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated social media carousel images",
-    details: 'For "Productivity Hacks" series',
-    timestamp: addHours(new Date(), -17),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act20",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Processed payroll for 5 employees",
-    details: 'Direct deposits initiated',
-    timestamp: addHours(new Date(), -18),
-    status: 'success',
-    actionType: 'finance',
-  },
-  {
-    id: "act21",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Drafted 3 blog post ideas",
-    details: 'Topics: AI in Marketing, Future of Work, Solopreneur Growth',
-    timestamp: addHours(new Date(), -19),
-    status: 'success',
-    actionType: 'post',
-  },
-  {
-    id: "act22",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Mail,
-    agentColor: "bg-blue-500",
-    action: "Responded to 5 inbound inquiries",
-    details: 'Sent personalized follow-ups',
-    timestamp: addHours(new Date(), -20),
-    status: 'success',
-    actionType: 'email',
-  },
-  {
-    id: "act23",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Created new onboarding checklist",
-    details: 'For new hires starting next month',
-    timestamp: addHours(new Date(), -21),
-    status: 'success',
-    actionType: 'other',
-  },
-  {
-    id: "act24",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Set up project management board",
-    details: 'For Q4 initiatives in Asana',
-    timestamp: addHours(new Date(), -22),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act25",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated product feature infographic",
-    details: 'Highlighting key benefits of new update',
-    timestamp: addHours(new Date(), -23),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act26",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Analyzed monthly subscription revenue",
-    details: 'Identified 3% growth month-over-month',
-    timestamp: subDays(addHours(new Date(), -1), 2), // 2 days ago
-    status: 'success',
-    actionType: 'finance',
-  },
-  {
-    id: "act27",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Rescheduled Twitter thread",
-    details: 'Due to breaking news, moved to tomorrow',
-    timestamp: subDays(addHours(new Date(), -2), 2),
-    status: 'pending',
-    actionType: 'post',
-  },
-  {
-    id: "act28",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Target,
-    agentColor: "bg-blue-500",
-    action: "Updated CRM with new lead scores",
-    details: 'Based on recent engagement data',
-    timestamp: subDays(addHours(new Date(), -3), 2),
-    status: 'success',
-    actionType: 'lead_gen',
-  },
-  {
-    id: "act29",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Drafted new job description",
-    details: 'For "Junior Data Analyst" position',
-    timestamp: subDays(addHours(new Date(), -4), 2),
-    status: 'success',
-    actionType: 'job_post',
-  },
-  {
-    id: "act30",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Reviewed Q3 financial report",
-    details: 'Approved for distribution',
-    timestamp: subDays(addHours(new Date(), -5), 2),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act31",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated 5 variations of email banner",
-    details: 'For holiday marketing campaign',
-    timestamp: subDays(addHours(new Date(), -6), 2),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act32",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Flagged unusual expense",
-    details: 'Uncategorized payment of $500. Investigating...',
-    timestamp: subDays(addHours(new Date(), -7), 2),
-    status: 'pending',
-    actionType: 'finance',
-  },
-  {
-    id: "act33",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Analyzed competitor social strategy",
-    details: 'Identified key content themes and engagement tactics',
-    timestamp: subDays(addHours(new Date(), -8), 3), // 3 days ago
-    status: 'success',
-    actionType: 'post',
-  },
-  {
-    id: "act34",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Phone,
-    agentColor: "bg-blue-500",
-    action: "Attempted AI call to unqualified lead",
-    details: 'Lead score too low, call terminated',
-    timestamp: subDays(addHours(new Date(), -9), 3),
-    status: 'failed',
-    actionType: 'lead_gen',
-  },
-  {
-    id: "act35",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Reviewed performance review templates",
-    details: 'Updated for clarity and fairness',
-    timestamp: subDays(addHours(new Date(), -10), 3),
-    status: 'success',
-    actionType: 'other',
-  },
-  {
-    id: "act36",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Organized shared drive folders",
-    details: 'Ensured all documents are categorized correctly',
-    timestamp: subDays(addHours(new Date(), -11), 3),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act37",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Generated new brand guidelines document",
-    details: 'Incorporating updated logo and color palette',
-    timestamp: subDays(addHours(new Date(), -12), 3),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act38",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Prepared tax documentation",
-    details: 'For upcoming quarterly filing',
-    timestamp: subDays(addHours(new Date(), -13), 3),
-    status: 'success',
-    actionType: 'finance',
-  },
-  {
-    id: "act39",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    action: "Drafted LinkedIn article",
-    details: '"Leveraging AI for Small Business Growth"',
-    timestamp: subDays(addHours(new Date(), -14), 4), // 4 days ago
-    status: 'success',
-    actionType: 'post',
-  },
-  {
-    id: "act40",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Target,
-    agentColor: "bg-blue-500",
-    action: "Identified 5 potential partnership opportunities",
-    details: 'In the SaaS ecosystem',
-    timestamp: subDays(addHours(new Date(), -15), 4),
-    status: 'success',
-    actionType: 'lead_gen',
-  },
-  {
-    id: "act41",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Conducted employee satisfaction survey",
-    details: 'Results to be analyzed next week',
-    timestamp: subDays(addHours(new Date(), -16), 4),
-    status: 'success',
-    actionType: 'other',
-  },
-  {
-    id: "act42",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Researched market trends",
-    details: 'Focus on emerging AI technologies',
-    timestamp: subDays(addHours(new Date(), -17), 4),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act43",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Designed new website landing page layout",
-    details: 'For upcoming product launch',
-    timestamp: subDays(addHours(new Date(), -18), 4),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act44",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Updated expense tracking categories",
-    details: 'Added "Software Subscriptions" category',
-    timestamp: subDays(addHours(new Date(), -19), 4),
-    status: 'success',
-    actionType: 'finance',
-  },
-  {
-    id: "act45",
-    agent: "Social Media Agent",
-    agentIcon: iconMap.Megaphone,
-    agentColor: "bg-purple-500",
-    details: `"What's your biggest challenge as a solopreneur?"`,
-    action: "Created Twitter poll",
-    timestamp: subDays(addHours(new Date(), -20), 5), // 5 days ago
-    status: 'success',
-    actionType: 'post',
-  },
-  {
-    id: "act46",
-    agent: "Sales Agent",
-    agentIcon: iconMap.Mail,
-    agentColor: "bg-blue-500",
-    action: "Drafted follow-up email sequence",
-    details: 'For leads who opened but didn\'t reply',
-    timestamp: subDays(addHours(new Date(), -21), 5),
-    status: 'success',
-    actionType: 'email',
-  },
-  {
-    id: "act47",
-    agent: "HR Agent",
-    agentIcon: iconMap.Users,
-    agentColor: "bg-orange-500",
-    action: "Researched new benefits packages",
-    details: 'Focus on remote-friendly options',
-    timestamp: subDays(addHours(new Date(), -22), 5),
-    status: 'success',
-    actionType: 'other',
-  },
-  {
-    id: "act48",
-    agent: "CEO Assistant",
-    agentIcon: iconMap.CalendarDays,
-    agentColor: "bg-green-500",
-    action: "Prepared agenda for weekly team sync",
-    details: 'Covering project updates and blockers',
-    timestamp: subDays(addHours(new Date(), -23), 5),
-    status: 'success',
-    actionType: 'meeting',
-  },
-  {
-    id: "act49",
-    agent: "Creative Agent",
-    agentIcon: iconMap.Sparkles,
-    agentColor: "bg-pink-500",
-    action: "Finalized social media content calendar",
-    details: 'For the next two weeks',
-    timestamp: subDays(addHours(new Date(), -24), 5),
-    status: 'success',
-    actionType: 'design',
-  },
-  {
-    id: "act50",
-    agent: "Finance Agent",
-    agentIcon: iconMap.DollarSign,
-    agentColor: "bg-teal-500",
-    action: "Generated monthly financial summary",
-    details: 'Overview of income and expenditure',
-    timestamp: subDays(addHours(new Date(), -25), 6), // 6 days ago
-    status: 'success',
-    actionType: 'finance',
+    id: "c3",
+    name: "Competitor C",
+    logoUrl: "/placeholder.svg",
+    recentActivity: "Hired new Head of Marketing",
+    lastUpdated: subDays(new Date(), 7),
   },
 ];

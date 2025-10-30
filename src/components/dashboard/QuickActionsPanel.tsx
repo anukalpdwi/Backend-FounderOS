@@ -1,27 +1,30 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Briefcase, DollarSign, Megaphone, Target, Plus } from 'lucide-react';
+import { Briefcase, DollarSign, Megaphone, Target } from 'lucide-react';
 import Modal from '@/components/common/Modal';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { showSuccess, showError, showLoading, dismissToast } from '@/utils/toast';
+import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateLeads, generateContent } from '@/lib/api'; // Assuming these API functions exist
 import { useAppStore } from '@/lib/store';
 import { Content } from '@/types';
+import QuickActionButton from '@/components/common/QuickActionButton'; // Import new component
 
 interface QuickAction {
   label: string;
   icon: React.ElementType;
   actionType: 'generateLeads' | 'createContent' | 'checkFinances' | 'postJob';
+  description?: string;
+  colorClass?: string;
+  shadowClass?: string;
 }
 
 const quickActions: QuickAction[] = [
-  { label: "Generate Leads", icon: Target, actionType: 'generateLeads' },
-  { label: "Create Content", icon: Megaphone, actionType: 'createContent' },
-  { label: "Check Finances", icon: DollarSign, actionType: 'checkFinances' },
-  { label: "Post Job", icon: Briefcase, actionType: 'postJob' },
+  { label: "Generate Leads", icon: Target, actionType: 'generateLeads', description: "Find new prospects", colorClass: 'text-fos-blue', shadowClass: 'shadow-glow-blue' },
+  { label: "Create Content", icon: Megaphone, actionType: 'createContent', description: "Draft social posts, blogs", colorClass: 'text-purple-500', shadowClass: 'shadow-glow-blue' },
+  { label: "Check Finances", icon: DollarSign, actionType: 'checkFinances', description: "Review budget & runway", colorClass: 'text-fos-green', shadowClass: 'shadow-glow-green' },
+  { label: "Post Job", icon: Briefcase, actionType: 'postJob', description: "Hire new team members", colorClass: 'text-orange-500', shadowClass: 'shadow-glow-yellow' },
 ];
 
 const QuickActionsPanel: React.FC = () => {
@@ -31,8 +34,10 @@ const QuickActionsPanel: React.FC = () => {
   const [leadCount, setLeadCount] = React.useState(20);
   const [contentTopic, setContentTopic] = React.useState('');
   const [contentType, setContentType] = React.useState<Content['content_type']>('blog');
+  const [isLoadingAction, setIsLoadingAction] = React.useState(false);
 
   const handleGenerateLeads = async () => {
+    setIsLoadingAction(true);
     const toastId = showLoading("Generating leads...");
     try {
       const result = await generateLeads(leadIndustry, leadCount); // This is already integrated with Supabase
@@ -46,10 +51,13 @@ const QuickActionsPanel: React.FC = () => {
     } catch (error) {
       showError("Failed to generate leads.", toastId);
       console.error("Lead generation error:", error);
+    } finally {
+      setIsLoadingAction(false);
     }
   };
 
   const handleCreateContent = async () => {
+    setIsLoadingAction(true);
     const toastId = showLoading("Creating content...");
     try {
       const result = await generateContent(contentTopic, contentType);
@@ -68,6 +76,8 @@ const QuickActionsPanel: React.FC = () => {
     } catch (error) {
       showError("Failed to create content.", toastId);
       console.error("Content creation error:", error);
+    } finally {
+      setIsLoadingAction(false);
     }
   };
 
@@ -81,7 +91,7 @@ const QuickActionsPanel: React.FC = () => {
                 <Label htmlFor="industry" className="text-right">
                   Industry
                 </Label>
-                <Select value={leadIndustry} onValueChange={(value) => setLeadIndustry(value)}>
+                <Select value={leadIndustry} onValueChange={(value) => setLeadIndustry(value)} disabled={isLoadingAction}>
                   <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                     <SelectValue placeholder="Select an industry" />
                   </SelectTrigger>
@@ -103,10 +113,11 @@ const QuickActionsPanel: React.FC = () => {
                   value={leadCount}
                   onChange={(e) => setLeadCount(Number(e.target.value))}
                   className="col-span-3 bg-white/5 border-gray-600 text-white"
+                  disabled={isLoadingAction}
                 />
               </div>
             </div>
-            <Button onClick={handleGenerateLeads} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            <Button onClick={handleGenerateLeads} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue" disabled={isLoadingAction}>
               Generate Leads
             </Button>
           </div>
@@ -124,13 +135,14 @@ const QuickActionsPanel: React.FC = () => {
                   value={contentTopic}
                   onChange={(e) => setContentTopic(e.target.value)}
                   className="col-span-3 bg-white/5 border-gray-600 text-white"
+                  disabled={isLoadingAction}
                 />
               </div>
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="type" className="text-right">
                   Type
                 </Label>
-                <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])}>
+                <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])} disabled={isLoadingAction}>
                   <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                     <SelectValue placeholder="Select content type" />
                   </SelectTrigger>
@@ -142,7 +154,7 @@ const QuickActionsPanel: React.FC = () => {
                 </Select>
               </div>
             </div>
-            <Button onClick={handleCreateContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            <Button onClick={handleCreateContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue" disabled={isLoadingAction}>
               Create Content
             </Button>
           </div>
@@ -178,20 +190,18 @@ const QuickActionsPanel: React.FC = () => {
         <CardTitle className="text-xl font-semibold">Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col justify-center space-y-4 p-6">
-        {quickActions.map((action) => {
-          const ActionIcon = action.icon;
-          return (
-            <Button
-              key={action.label}
-              className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg shadow-md hover:shadow-glow-blue transition-all duration-200"
-              onClick={() => setOpenModal(action.actionType)}
-            >
-              <ActionIcon className="h-6 w-6 text-fos-blue" />
-              {action.label}
-              <Plus className="ml-auto h-5 w-5 text-gray-400" />
-            </Button>
-          );
-        })}
+        {quickActions.map((action) => (
+          <QuickActionButton
+            key={action.label}
+            icon={action.icon}
+            label={action.label}
+            description={action.description}
+            onClick={() => setOpenModal(action.actionType)}
+            loading={isLoadingAction && openModal === action.actionType}
+            colorClass={action.colorClass}
+            shadowClass={action.shadowClass}
+          />
+        ))}
       </CardContent>
 
       <Modal

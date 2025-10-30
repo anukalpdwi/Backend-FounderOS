@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { formatDistanceToNow } from 'date-fns';
 import { showSuccess } from '@/utils/toast';
+import { useAppStore } from '@/lib/store'; // Import useAppStore
 
 interface NewsArticleModalProps {
   isOpen: boolean;
@@ -15,9 +16,13 @@ interface NewsArticleModalProps {
 }
 
 const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ isOpen, onClose, article }) => {
+  const { saveNews } = useAppStore(); // Get saveNews action
+
   if (!article) return null;
 
-  const handleSave = () => showSuccess("Article saved!");
+  const handleSave = () => {
+    saveNews(article.id);
+  };
   const handleShare = () => showSuccess("Article shared!");
 
   return (
@@ -35,7 +40,7 @@ const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ isOpen, onClose, ar
         <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-invert max-w-none text-gray-200">
           {`
 **AI Summary (TL;DR):**
-- Key takeaway 1: The article discusses ${article.title.toLowerCase().substring(0, 50)}...
+- Key takeaway 1: The article discusses ${article.title.toLowerCase().substring(0, Math.min(article.title.length, 50))}...
 - Key takeaway 2: It highlights trends in the ${article.category} sector.
 - Key takeaway 3: Published by ${article.source}, offering insights into current market dynamics.
 
@@ -49,7 +54,7 @@ Proin eget tortor risus. Curabitur non nulla sit amet nisl tempus convallis quis
         </ReactMarkdown>
         <div className="flex justify-end space-x-2 mt-4">
           <Button variant="outline" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15" onClick={handleSave}>
-            <Bookmark className="h-4 w-4 mr-2" /> Save
+            <Bookmark className="h-4 w-4 mr-2" /> {article.isSaved ? 'Unsave' : 'Save'}
           </Button>
           <Button variant="outline" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15" onClick={handleShare}>
             <Share2 className="h-4 w-4 mr-2" /> Share

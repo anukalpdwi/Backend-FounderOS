@@ -1,6 +1,7 @@
 import { supabase } from './supabase'; // Import supabase client
 import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
+import { Activity } from '@/types'; // Import Activity type for N8n integration example
 
 const N8N_BASE_URL = import.meta.env.VITE_N8N_URL || 'http://localhost:5678'; // Fallback for development
 
@@ -166,15 +167,35 @@ export async function generateSocialMediaPost(topic: string, platform: string, t
 
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to n8n: "${query}".`);
-  const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query })
-  });
-  if (!response.ok) {
-    throw new Error(`API error: ${response.statusText}`);
+  // This is an example of how an N8n workflow could post back an activity
+  // POST /api/activity
+  // Example N8n workflow output to trigger a new activity:
+  /*
+  {
+    "agent": "CEO Assistant",
+    "action": "Responded to query: 'What's my MRR?'",
+    "details": "Current MRR is $12,450 with 12% growth.",
+    "status": "success",
+    "actionType": "other"
   }
-  return response.json();
+  */
+  try {
+    const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query })
+    });
+    if (!response.ok) {
+      throw new Error(`API error: ${response.statusText}`);
+    }
+    return response.json();
+  } catch (error) {
+    console.error("Error sending AI query to N8n:", error);
+    // Fallback for local development if N8n is not running
+    return {
+      response: `(Simulated) I received your query: "${query}". In a real scenario, I would process this and provide a detailed answer.`,
+    };
+  }
 }
 
 export async function clearAllSupabaseData() {
