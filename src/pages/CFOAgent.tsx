@@ -21,14 +21,16 @@ const CFOAgent: React.FC = () => {
   const handleGenerateReport = async () => {
     const toastId = showLoading("Generating financial report...");
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await generateReport(reportType, reportPeriod);
-      showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
-      setIsGenerateReportModalOpen(false);
-      fetchInitialData(); // Re-fetch financials if reports affect them
+      const result = await generateReport(reportType, reportPeriod);
+      if (result.success) {
+        showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
+        setIsGenerateReportModalOpen(false);
+        fetchInitialData(); // Re-fetch financials if reports affect them
+      } else {
+        showError("Failed to generate report.", toastId);
+      }
     } catch (error) {
-      showError("Failed to generate report.", toastId);
+      showError("Failed to generate report. Please try again.", toastId);
       console.error("Report generation error:", error);
     }
   };
