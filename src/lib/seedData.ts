@@ -1,0 +1,400 @@
+import { supabase } from './supabase';
+import { format } from 'date-fns';
+
+// Helper to generate random dates within a range
+const getRandomDate = (start: Date, end: Date) => {
+  const diff = end.getTime() - start.getTime();
+  const newDate = new Date(start.getTime() + Math.random() * diff);
+  return newDate.toISOString();
+};
+
+// Mock data for Metrics
+const seedMetrics = async () => {
+  const { data: existingMetrics } = await supabase.from('metrics').select('id');
+  if (existingMetrics && existingMetrics.length > 0) {
+    console.log('Metrics already exist, skipping seed.');
+    return;
+  }
+
+  const metrics = [
+    {
+      label: "Total Revenue",
+      value: "$1.2M",
+      change: 12.5,
+      trend: "up",
+      icon_name: "DollarSign",
+      sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 100000) + 500000 })),
+    },
+    {
+      label: "New Customers",
+      value: "345",
+      change: 5.2,
+      trend: "up",
+      icon_name: "Users",
+      sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 50) + 100 })),
+    },
+    {
+      label: "Active Projects",
+      value: "18",
+      change: 1.1,
+      trend: "up",
+      icon_name: "Briefcase",
+      sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 5) + 10 })),
+    },
+    {
+      label: "Customer Churn",
+      value: "2.1%",
+      change: 0.3,
+      trend: "down",
+      icon_name: "Target",
+      sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: parseFloat((Math.random() * 1 + 1.5).toFixed(1)) })),
+    },
+  ];
+
+  const { error } = await supabase.from('metrics').insert(metrics.map(m => ({
+    ...m,
+    updated_at: new Date().toISOString(),
+    value: String(m.value), // Ensure value is stored as string
+  })));
+  if (error) console.error('Error seeding metrics:', error);
+  else console.log('Metrics seeded successfully.');
+};
+
+// Mock data for Agent Statuses
+const seedAgentStatuses = async () => {
+  const { data: existingStatuses } = await supabase.from('agent_statuses').select('id');
+  if (existingStatuses && existingStatuses.length > 0) {
+    console.log('Agent statuses already exist, skipping seed.');
+    return;
+  }
+
+  const statuses = [
+    { name: "CEO Agent", status: "active", last_action: "Generated quarterly report", last_action_time: "5 mins ago", tasks_today: 3, icon_name: "Home" },
+    { name: "Sales Agent", status: "idle", last_action: "Awaiting new leads", last_action_time: "1 hour ago", tasks_today: 12, icon_name: "Target" },
+    { name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: "20 mins ago", tasks_today: 8, icon_name: "Megaphone" },
+    { name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: "30 mins ago", tasks_today: 5, icon_name: "DollarSign" },
+    { name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: "15 mins ago", tasks_today: 4, icon_name: "Users" },
+  ];
+
+  const { error } = await supabase.from('agent_statuses').insert(statuses);
+  if (error) console.error('Error seeding agent statuses:', error);
+  else console.log('Agent statuses seeded successfully.');
+};
+
+// Mock data for Agent Activity
+const seedAgentActivity = async () => {
+  const { data: existingActivity } = await supabase.from('agent_activity').select('id');
+  if (existingActivity && existingActivity.length > 0) {
+    console.log('Agent activity already exists, skipping seed.');
+    return;
+  }
+
+  const activities = [
+    { agent: "CEO Agent", action: "Generated Q3 Financial Report", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Report covers revenue, expenses, and profit margins." },
+    { agent: "Sales Agent", action: "Generated 50 new leads for SaaS industry", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Leads sourced from LinkedIn Sales Navigator." },
+    { agent: "CMO Agent", action: "Scheduled 'Winter Campaign' on Instagram", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "pending", details: "Awaiting final asset approval from design team." },
+    { agent: "CFO Agent", action: "Attempted to reconcile Stripe payments", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "failed", details: "API connection error with Stripe. Retrying in 10 minutes." },
+    { agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Job posted on LinkedIn and company website." },
+    { agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Sent personalized email sequences." },
+    { agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Identified top 3 performing articles for promotion." },
+  ];
+
+  const { error } = await supabase.from('agent_activity').insert(activities);
+  if (error) console.error('Error seeding agent activity:', error);
+  else console.log('Agent activity seeded successfully.');
+};
+
+// Mock data for Sales Leads
+const seedSalesLeads = async () => {
+  const { data: existingLeads } = await supabase.from('sales_leads').select('id');
+  if (existingLeads && existingLeads.length > 0) {
+    console.log('Sales leads already exist, skipping seed.');
+    return;
+  }
+
+  const leads = [
+    { company_name: "InnovateCorp", contact_name: "Alice Smith", email: "alice@innovatecorp.com", status: "new", lead_score: 75, industry: "SaaS", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Fintech", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "HealthBridge", contact_name: "Carol White", email: "carol@healthbridge.com", status: "qualified", lead_score: 90, industry: "Healthcare", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "EcomSolutions", contact_name: "David Green", email: "david@ecomsolutions.com", status: "meeting_booked", lead_score: 88, industry: "E-commerce", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "FutureAI", contact_name: "Eve Black", email: "eve@futureai.com", status: "new", lead_score: 65, industry: "AI", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "DataDriven Inc.", contact_name: "Frank Blue", email: "frank@datadriven.com", status: "contacted", lead_score: 78, industry: "SaaS", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+  ];
+
+  const { error } = await supabase.from('sales_leads').insert(leads);
+  if (error) console.error('Error seeding sales leads:', error);
+  else console.log('Sales leads seeded successfully.');
+};
+
+// Mock data for Content Queue
+const seedContentQueue = async () => {
+  const { data: existingContent } = await supabase.from('content_queue').select('id');
+  if (existingContent && existingContent.length > 0) {
+    console.log('Content queue already exists, skipping seed.');
+    return;
+  }
+
+  const content = [
+    {
+      title: "The Future of AI in Business",
+      content_type: "blog",
+      status: "published",
+      platform: "Website",
+      scheduled_date: getRandomDate(new Date(2024, 8, 1), new Date(2024, 8, 30)),
+      performance_metrics: { views: 1500, clicks: 120, engagement: 0.08 },
+    },
+    {
+      title: "Boost Your Productivity with FounderOS",
+      content_type: "social",
+      status: "scheduled",
+      platform: "LinkedIn",
+      scheduled_date: getRandomDate(new Date(2024, 9, 28), new Date(2024, 9, 30)),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+    },
+    {
+      title: "Q4 Marketing Strategy Overview",
+      content_type: "email",
+      status: "draft",
+      platform: "Mailchimp",
+      scheduled_date: getRandomDate(new Date(2024, 9, 25), new Date(2024, 9, 27)),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+    },
+    {
+      title: "Understanding SaaS Metrics",
+      content_type: "blog",
+      status: "published",
+      platform: "Website",
+      scheduled_date: getRandomDate(new Date(2024, 9, 1), new Date(2024, 9, 15)),
+      performance_metrics: { views: 800, clicks: 70, engagement: 0.09 },
+    },
+    {
+      title: "New Feature Announcement!",
+      content_type: "social",
+      status: "published",
+      platform: "Twitter",
+      scheduled_date: getRandomDate(new Date(2024, 9, 10), new Date(2024, 9, 20)),
+      performance_metrics: { views: 2000, clicks: 250, engagement: 0.12 },
+    },
+  ];
+
+  const { error } = await supabase.from('content_queue').insert(content);
+  if (error) console.error('Error seeding content queue:', error);
+  else console.log('Content queue seeded successfully.');
+};
+
+// Mock data for Financials
+const seedFinancials = async () => {
+  const { data: existingFinancials } = await supabase.from('financials').select('id');
+  if (existingFinancials && existingFinancials.length > 0) {
+    console.log('Financials already exist, skipping seed.');
+    return;
+  }
+
+  const financials = [
+    {
+      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      current_balance: 1250000,
+      monthly_burn_rate: 80000,
+      mrr_growth: 5.2,
+      expenses: [
+        { category: "Salaries", amount: 50000 },
+        { category: "Marketing", amount: 15000 },
+        { category: "Software", amount: 10000 },
+        { category: "Office Rent", amount: 5000 },
+      ],
+      transactions: [
+        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Software Subscription Renewal", category: "Software", amount: -1200 },
+        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Client Payment - Project Alpha", category: "Revenue", amount: 25000 },
+        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Marketing Campaign Spend", category: "Marketing", amount: -3000 },
+        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Employee Salary - Jane Doe", category: "Salaries", amount: -5000 },
+        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Office Supplies", category: "Office", amount: -300 },
+      ],
+    },
+  ];
+
+  const { error } = await supabase.from('financials').insert(financials);
+  if (error) console.error('Error seeding financials:', error);
+  else console.log('Financials seeded successfully.');
+};
+
+// Mock data for Job Postings
+const seedJobPostings = async () => {
+  const { data: existingPostings } = await supabase.from('job_postings').select('id');
+  if (existingPostings && existingPostings.length > 0) {
+    console.log('Job postings already exist, skipping seed.');
+    return;
+  }
+
+  const postings = [
+    {
+      title: "Senior Software Engineer",
+      department: "Engineering",
+      location: "Remote",
+      status: "open",
+      applications_count: 15,
+      posted_date: getRandomDate(new Date(2024, 8, 1), new Date()),
+      platforms: ["LinkedIn", "Website"],
+      description: "We are looking for a talented Senior Software Engineer...",
+      experience_level: "senior",
+    },
+    {
+      title: "Product Manager",
+      department: "Product",
+      location: "New York",
+      status: "open",
+      applications_count: 8,
+      posted_date: getRandomDate(new Date(2024, 8, 15), new Date()),
+      platforms: ["LinkedIn"],
+      description: "Join our product team to shape the future of our platform...",
+      experience_level: "mid",
+    },
+    {
+      title: "UI/UX Designer",
+      department: "Design",
+      location: "Remote",
+      status: "draft",
+      applications_count: 0,
+      posted_date: getRandomDate(new Date(2024, 9, 1), new Date()),
+      platforms: [],
+      description: "Help us create intuitive and beautiful user experiences...",
+      experience_level: "junior",
+    },
+  ];
+
+  const { error } = await supabase.from('job_postings').insert(postings);
+  if (error) console.error('Error seeding job postings:', error);
+  else console.log('Job postings seeded successfully.');
+};
+
+// Mock data for Applications
+const seedApplications = async () => {
+  const { data: existingApplications } = await supabase.from('applications').select('id');
+  if (existingApplications && existingApplications.length > 0) {
+    console.log('Applications already exist, skipping seed.');
+    return;
+  }
+
+  // Fetch job_ids to link applications
+  const { data: jobPostings } = await supabase.from('job_postings').select('id, title');
+  const seniorSWEJobId = jobPostings?.find(job => job.title === "Senior Software Engineer")?.id;
+  const productManagerJobId = jobPostings?.find(job => job.title === "Product Manager")?.id;
+
+  const applications = [
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate One", status: "new", applied_date: getRandomDate(new Date(2024, 9, 20), new Date()), score: 85 },
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Two", status: "reviewed", applied_date: getRandomDate(new Date(2024, 9, 15), new Date()), score: 78 },
+    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Three", status: "interview", applied_date: getRandomDate(new Date(2024, 9, 10), new Date()), score: 92 },
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Four", status: "rejected", applied_date: getRandomDate(new Date(2024, 9, 5), new Date()), score: 60 },
+    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Five", status: "hired", applied_date: getRandomDate(new Date(2024, 9, 1), new Date()), score: 95 },
+  ];
+
+  const { error } = await supabase.from('applications').insert(applications);
+  if (error) console.error('Error seeding applications:', error);
+  else console.log('Applications seeded successfully.');
+};
+
+// Mock data for CEO Reports
+const seedCEOReports = async () => {
+  const { data: existingReports } = await supabase.from('ceo_reports').select('id');
+  if (existingReports && existingReports.length > 0) {
+    console.log('CEO reports already exist, skipping seed.');
+    return;
+  }
+
+  const reports = [
+    {
+      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      summary: "The company experienced strong growth in Q3, driven by new product launches and effective marketing campaigns. Revenue exceeded targets by 12%.",
+      key_insights: [
+        "Product-market fit for new features is excellent.",
+        "Customer acquisition cost decreased by 8% this quarter.",
+        "Operational efficiency improved, leading to higher profit margins.",
+      ],
+      action_items: [
+        "Expand into new international markets.",
+        "Invest further in AI-driven automation for customer support.",
+        "Recruit 5 senior engineers by end of Q4.",
+      ],
+    },
+    {
+      created_at: getRandomDate(new Date(2024, 8, 1), new Date(2024, 8, 30)),
+      summary: "Q2 performance showed steady progress, with key initiatives in product development nearing completion. Market feedback remains positive.",
+      key_insights: [
+        "Beta testing for upcoming features received positive feedback.",
+        "Competitor analysis indicates a strong market position.",
+      ],
+      action_items: [
+        "Finalize Q3 product roadmap.",
+        "Initiate partnership discussions with key industry players.",
+      ],
+    },
+  ];
+
+  const { error } = await supabase.from('ceo_reports').insert(reports);
+  if (error) console.error('Error seeding CEO reports:', error);
+  else console.log('CEO reports seeded successfully.');
+};
+
+// Mock data for General Reports
+const seedReports = async () => {
+  const { data: existingReports } = await supabase.from('reports').select('id');
+  if (existingReports && existingReports.length > 0) {
+    console.log('General reports already exist, skipping seed.');
+    return;
+  }
+
+  const reports = [
+    {
+      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      report_type: "Financial",
+      report_period: "Monthly - October 2024",
+      content: "This report details the financial performance for October 2024, including revenue, expenses, and cash flow. Key highlights include a 10% increase in subscription revenue and a 5% reduction in operational costs.",
+    },
+    {
+      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      report_type: "Marketing",
+      report_period: "Weekly - Week 42",
+      content: "Weekly marketing report for Week 42. Social media engagement saw a 15% increase, and our latest blog post garnered 500 new unique visitors. Next steps involve A/B testing ad creatives.",
+    },
+  ];
+
+  const { error } = await supabase.from('reports').insert(reports);
+  if (error) console.error('Error seeding general reports:', error);
+  else console.log('General reports seeded successfully.');
+};
+
+// Mock data for Chat Messages (optional, can be empty)
+const seedChatMessages = async () => {
+  const { data: existingMessages } = await supabase.from('chat_messages').select('id');
+  if (existingMessages && existingMessages.length > 0) {
+    console.log('Chat messages already exist, skipping seed.');
+    return;
+  }
+
+  const messages = [
+    { role: "user", content: "Hello Jarvis, what's the current MRR?", timestamp: getRandomDate(new Date(2024, 9, 25), new Date()) },
+    { role: "assistant", content: "Our current Monthly Recurring Revenue (MRR) is $150,000, representing a 5.2% growth this month.", timestamp: getRandomDate(new Date(2024, 9, 25), new Date()) },
+    { role: "user", content: "Can you generate 10 leads for the AI industry?", timestamp: getRandomDate(new Date(2024, 9, 26), new Date()) },
+    { role: "assistant", content: "Generating 10 leads for the AI industry now. I'll let you know once they are ready!", timestamp: getRandomDate(new Date(2024, 9, 26), new Date()) },
+  ];
+
+  const { error } = await supabase.from('chat_messages').insert(messages);
+  if (error) console.error('Error seeding chat messages:', error);
+  else console.log('Chat messages seeded successfully.');
+};
+
+
+export const seedAllData = async () => {
+  console.log('Starting data seeding...');
+  await seedMetrics();
+  await seedAgentStatuses();
+  await seedAgentActivity();
+  await seedSalesLeads();
+  await seedContentQueue();
+  await seedFinancials();
+  await seedJobPostings();
+  await seedApplications();
+  await seedCEOReports();
+  await seedReports();
+  await seedChatMessages();
+  console.log('Data seeding complete!');
+};
