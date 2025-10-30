@@ -9,7 +9,7 @@ import { Home, Settings, Rocket, X } from 'lucide-react'; // Import X icon for c
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
-  const { sidebarOpen, setSidebarOpen } = useAppStore(); // Get setSidebarOpen
+  const { sidebarOpen, setSidebarOpen } = useAppStore();
   const { user } = useUser();
 
   const navItems = [
@@ -30,13 +30,10 @@ const Sidebar: React.FC = () => {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 h-full bg-white/10 backdrop-blur-lg border-r border-gray-700 p-6 flex flex-col transition-all duration-300 z-50",
-          // Mobile styles: hidden by default, slides in
-          "w-0 md:w-[80px] lg:w-[280px]", // Default collapsed on md, expanded on lg
-          "transform -translate-x-full md:translate-x-0", // Hide on mobile, show on md+
-          sidebarOpen && "w-[280px] translate-x-0" // Open state for mobile
+          sidebarOpen ? "w-[280px] translate-x-0" : "w-0 -translate-x-full md:w-[80px] md:translate-x-0"
         )}
       >
-        {/* Close button for mobile */}
+        {/* Close button for mobile (or universal close for overlay) */}
         {sidebarOpen && (
           <Button
             variant="ghost"
@@ -52,7 +49,7 @@ const Sidebar: React.FC = () => {
         {/* Logo */}
         <div className="flex items-center gap-3 mb-10">
           <Rocket className="h-8 w-8 text-fos-blue" />
-          <h1 className={cn("text-2xl font-bold text-white", !sidebarOpen && "hidden lg:block")}>FounderOS</h1>
+          <h1 className={cn("text-2xl font-bold text-white", !sidebarOpen && "hidden")}>FounderOS</h1>
         </div>
 
         {/* Navigation */}
@@ -72,14 +69,14 @@ const Sidebar: React.FC = () => {
                 onClick={() => setSidebarOpen(false)} // Close sidebar on navigation click
               >
                 <ItemIcon className="h-5 w-5" />
-                <span className={cn("font-medium", !sidebarOpen && "hidden lg:block")}>{item.name}</span>
+                <span className={cn("font-medium", !sidebarOpen && "hidden")}>{item.name}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* User Profile & Upgrade */}
-        <div className={cn("mt-auto pt-6 border-t border-gray-700", !sidebarOpen && "hidden lg:block")}>
+        <div className={cn("mt-auto pt-6 border-t border-gray-700", !sidebarOpen && "hidden")}>
           <div className="flex items-center gap-3 mb-4">
             <Avatar>
               <AvatarImage src={user?.imageUrl || "https://github.com/shadcn.png"} alt={user?.fullName || "User Avatar"} />

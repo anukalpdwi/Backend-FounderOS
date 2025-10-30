@@ -15,11 +15,11 @@ const TopBar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between h-16 px-4 md:px-6 bg-white/10 backdrop-blur-lg border-b border-gray-700">
-      {/* Mobile Menu Toggle */}
+      {/* Mobile/Desktop Menu Toggle */}
       <Button
         variant="ghost"
         size="icon"
-        className="md:hidden text-gray-300 hover:text-white hover:bg-white/10 mr-2"
+        className="text-gray-300 hover:text-white hover:bg-white/10 mr-2" // Removed md:hidden
         onClick={() => setSidebarOpen(true)}
         aria-label="Open sidebar"
       >

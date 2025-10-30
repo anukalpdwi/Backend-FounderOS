@@ -20,7 +20,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message }) => {
     >
       <div
         className={cn(
-          "max-w-[75%] p-3 rounded-lg shadow-md",
+          "max-w-[75%] p-3 rounded-lg shadow-md break-words", // Added break-words here
           isUser
             ? "bg-fos-blue text-white rounded-br-none"
             : "bg-gray-700 text-gray-100 rounded-bl-none"
