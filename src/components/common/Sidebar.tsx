@@ -5,8 +5,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 import { useUser } from '@clerk/clerk-react'; // Import useUser from Clerk
-import { NavItem } from '@/config/sidebarNav'; // Import NavItem type
-import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { Home, Settings, Rocket } from 'lucide-react'; // Import specific icons
 
 const Sidebar: React.FC = () => {
@@ -15,7 +13,7 @@ const Sidebar: React.FC = () => {
   const { user } = useUser(); // Get user data from Clerk
 
   // Define static navigation items for the simplified sidebar
-  const navItems: NavItem[] = [
+  const navItems = [
     { name: "Dashboard", path: "/", icon: Home },
     { name: "Settings", path: "/settings", icon: Settings },
   ];

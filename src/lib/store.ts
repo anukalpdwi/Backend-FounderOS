@@ -32,7 +32,7 @@ interface AppState {
   setChatOpen: (open: boolean) => void;
   setCurrentAgent: (agent: string) => void;
   updateMetrics: (metrics: Metric[]) => void;
-  addActivity: (activity: Activity) => Promise<void>;
+  addActivity: (activity: Omit<Activity, 'id' | 'agentIcon' | 'agentColor'>) => Promise<void>; // Modified to omit icon/color
   addChatMessage: (message: Message) => Promise<void>;
   clearChatMessages: () => Promise<void>;
   addContent: (content: Omit<Content, 'id'>) => Promise<void>;
@@ -72,10 +72,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateMetrics: (metrics) => set({ metrics }),
 
   addActivity: async (activity) => {
-    // For now, we'll just add to the local state.
-    // In a real app, this would also involve Supabase insertion.
+    // Determine icon and color based on agent name for consistency
+    const agentCard = mockAgentActionCards.find(card => card.agent === activity.agent);
+    const agentIcon = agentCard?.icon || iconMap.Home; // Fallback icon
+    const agentColor = agentCard?.gradient.split(' ')[0].replace('from-', 'bg-') || 'bg-gray-500'; // Extract base color from gradient
+
+    const newActivity: Activity = {
+      ...activity,
+      id: Date.now().toString(),
+      agentIcon,
+      agentColor,
+    };
+
     set((state) => ({
-      activities: [{ ...activity, id: Date.now().toString() }, ...state.activities] // Add with a new local ID
+      activities: [newActivity, ...state.activities] // Add with a new local ID
     }));
 
     // Optional: If you want to persist activities to Supabase
@@ -388,11 +398,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       clearInterval(activityRefreshInterval);
     }
     activityRefreshInterval = setInterval(() => {
-      const newActivity: Activity = {
-        id: Date.now().toString(),
+      const newActivity: Omit<Activity, 'id' | 'agentIcon' | 'agentColor'> = {
         agent: "Social Media Agent",
-        agentIcon: iconMap.Megaphone,
-        agentColor: "bg-purple-500",
         action: "Posted a new update to Twitter",
         details: `AI-generated tweet about "Founder Productivity"`,
         timestamp: new Date(),
