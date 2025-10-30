@@ -93,6 +93,7 @@ export type Tables = {
     trend: 'up' | 'down';
     icon_name: string;
     updated_at: string;
+    sparkline_data?: { name: string; value: number }[]; // Added for historical data
   };
 }
 

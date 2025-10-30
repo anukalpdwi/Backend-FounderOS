@@ -9,6 +9,7 @@ export interface Metric {
   trend: 'up' | 'down';
   icon_name: string; // Store icon name as string for Supabase
   icon: LucideIcon; // Client-side mapped icon component
+  sparkline_data?: { name: string; value: number }[]; // Added for historical data
 }
 
 export interface AgentStatus {

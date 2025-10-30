@@ -183,6 +183,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     else set({ metrics: metricsData?.map(metric => ({
       ...metric,
       icon: iconMap[metric.icon_name] || Home, // Map string name to LucideIcon component
+      sparkline_data: metric.sparkline_data || [], // Ensure sparkline_data is an array
     })) || [] });
 
     // Fetch Leads

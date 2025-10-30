@@ -7,10 +7,9 @@ import { SparklineChart } from '@/components/ui/chart'; // Assuming shadcn/ui ch
 
 interface MetricCardProps {
   metric: Metric;
-  data: { name: string; value: number }[]; // Data for the sparkline chart
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({ metric, data }) => {
+const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
   const TrendIcon = metric.trend === 'up' ? ArrowUpRight : ArrowDownRight;
   const trendColor = metric.trend === 'up' ? 'text-fos-green' : 'text-fos-red';
   const iconBgColor = metric.trend === 'up' ? 'bg-fos-green/20' : 'bg-fos-red/20';
@@ -33,15 +32,17 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric, data }) => {
             {metric.trend === 'up' ? 'increase' : 'decrease'}
           </span>
         </div>
-        <div className="h-[50px] w-full mt-2">
-          <SparklineChart
-            data={data}
-            index="name"
-            categories={['value']}
-            colors={[metric.trend === 'up' ? 'green' : 'red']}
-            className="h-full w-full"
-          />
-        </div>
+        {metric.sparkline_data && metric.sparkline_data.length > 0 && (
+          <div className="h-[50px] w-full mt-2">
+            <SparklineChart
+              data={metric.sparkline_data}
+              index="name"
+              categories={['value']}
+              colors={[metric.trend === 'up' ? 'green' : 'red']}
+              className="h-full w-full"
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );
