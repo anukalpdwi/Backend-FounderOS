@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight, CalendarDays, LineChart, Users } from 'lucide-react';
 import { SparklineChart } from '@/components/ui/chart';
 import { useAppStore } from '@/lib/store';
+import { Metric } from '@/types'; // Import Metric type
 
 interface SalesMetricCardProps {
   label: string;
@@ -54,36 +55,39 @@ const SalesMetricCard: React.FC<SalesMetricCardProps> = ({ label, value, change,
   );
 };
 
-const generateSparklineData = () => {
-  return Array.from({ length: 7 }, (_, i) => ({
-    name: `Day ${i + 1}`,
-    value: Math.floor(Math.random() * 100) + 50,
-  }));
-};
-
 const SalesMetrics: React.FC = () => {
-  const { leads } = useAppStore();
+  const { leads, metrics: allMetrics } = useAppStore();
 
-  // Calculate metrics from leads
+  // Filter for sales-specific metrics from the general metrics array
+  const salesMetrics = allMetrics.filter(metric => 
+    metric.label === "Leads Generated" || 
+    metric.label === "Meetings Booked" || 
+    metric.label === "Response Rate"
+  );
+
+  // If no sales-specific metrics are found, provide fallback calculations
   const totalLeads = leads.length;
   const meetingsBooked = leads.filter(lead => lead.status === 'meeting_booked').length;
   const contactedLeads = leads.filter(lead => lead.status === 'contacted' || lead.status === 'qualified' || lead.status === 'meeting_booked').length;
   const responseRate = totalLeads > 0 ? ((contactedLeads / totalLeads) * 100).toFixed(0) : 0;
 
-  // Mock change and trend for now, as historical data is not available
-  const mockChange = Math.floor(Math.random() * 20) + 1;
-  const mockTrend = Math.random() > 0.5 ? 'up' : 'down';
-
-  const metrics = [
-    { label: "Leads Generated", value: totalLeads, change: mockChange, trend: mockTrend, icon: Users, data: generateSparklineData() },
-    { label: "Meetings Booked", value: meetingsBooked, change: mockChange, trend: mockTrend, icon: CalendarDays, data: generateSparklineData() },
-    { label: "Response Rate", value: `${responseRate}%`, change: mockChange, trend: mockTrend, icon: LineChart, data: generateSparklineData() },
+  // Fallback metrics if not found in Supabase
+  const defaultSalesMetrics: Metric[] = [
+    { label: "Leads Generated", value: totalLeads, change: 0, trend: "up", icon_name: "Users", icon: Users, sparkline_data: [] },
+    { label: "Meetings Booked", value: meetingsBooked, change: 0, trend: "up", icon_name: "CalendarDays", icon: CalendarDays, sparkline_data: [] },
+    { label: "Response Rate", value: `${responseRate}%`, change: 0, trend: "up", icon_name: "LineChart", icon: LineChart, sparkline_data: [] },
   ];
+
+  // Combine fetched metrics with fallback values, prioritizing fetched data
+  const combinedMetrics = defaultSalesMetrics.map(defaultMetric => {
+    const fetchedMetric = salesMetrics.find(m => m.label === defaultMetric.label);
+    return fetchedMetric ? { ...fetchedMetric, icon: defaultMetric.icon } : defaultMetric;
+  });
 
   return (
     <div className="grid gap-6 md:grid-cols-3 mb-8">
-      {metrics.map((metric, index) => (
-        <SalesMetricCard key={index} {...metric} />
+      {combinedMetrics.map((metric, index) => (
+        <SalesMetricCard key={index} {...metric} data={metric.sparkline_data} />
       ))}
     </div>
   );
