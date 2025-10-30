@@ -13,6 +13,7 @@ import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { postJob } from '@/lib/api';
 import { JobPosting } from '@/types';
 import { useAppStore } from '@/lib/store';
+import { Card } from '@/components/ui/card'; // Import Card component
 
 const HRAgent: React.FC = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);

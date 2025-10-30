@@ -13,6 +13,7 @@ import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateContent } from '@/lib/api';
 import { Content } from '@/types';
 import { useAppStore } from '@/lib/store';
+import { Card } from '@/components/ui/card'; // Import Card component
 
 const CMOAgent: React.FC = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);

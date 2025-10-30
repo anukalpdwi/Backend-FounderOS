@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateReport } from '@/lib/api'; // Assuming this API function exists
 import { useAppStore } from '@/lib/store';
+import { Card } from '@/components/ui/card'; // Import Card component
 
 const CFOAgent: React.FC = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);

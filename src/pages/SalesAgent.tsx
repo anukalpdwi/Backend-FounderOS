@@ -13,7 +13,7 @@ import { generateLeads } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
 import { Lead } from '@/types'; // Import Lead type
 import LeadDetailsModal from '@/components/agents/sales/LeadDetailsModal'; // Import new component
-import { Card } from '@/components/ui/card'; // Import Card for the actions panel
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Import Card components
 
 const SalesAgent: React.FC = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);
