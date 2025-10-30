@@ -14,7 +14,8 @@ interface MetricCardProps {
 const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
   const TrendIcon = metric.trend === 'up' ? ArrowUpRight : ArrowDownRight;
   const trendColor = metric.trend === 'up' ? 'text-fos-green' : 'text-fos-red';
-  const iconBgColor = metric.trend === 'up' ? 'bg-fos-green/20' : 'bg-fos-red/20';
+  // More robust iconBgColor logic to handle cases where trend might not be strictly 'up' or 'down'
+  const iconBgColor = metric.trend === 'up' ? 'bg-fos-green/20' : (metric.trend === 'down' ? 'bg-fos-red/20' : 'bg-fos-blue/20');
   const IconComponent = metric.icon;
 
   return (
@@ -27,13 +28,15 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold mb-2">{metric.value}</div>
-        <div className="flex items-center text-sm">
-          <TrendIcon className={cn("h-4 w-4 mr-1", trendColor)} />
-          <span className={cn("font-medium", trendColor)}>{Math.abs(metric.change)}%</span>
-          <span className="text-gray-400 ml-1">
-            {metric.trend === 'up' ? 'increase' : 'decrease'}
-          </span>
-        </div>
+        {metric.change !== undefined && metric.trend && (
+          <div className="flex items-center text-sm">
+            <TrendIcon className={cn("h-4 w-4 mr-1", trendColor)} />
+            <span className={cn("font-medium", trendColor)}>{Math.abs(metric.change)}%</span>
+            <span className="text-gray-400 ml-1">
+              {metric.trend === 'up' ? 'increase' : 'decrease'}
+            </span>
+          </div>
+        )}
         {metric.sparkline_data && metric.sparkline_data.length > 0 && (
           <div className="h-[50px] w-full mt-2">
             <SparklineChart

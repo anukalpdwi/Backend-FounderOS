@@ -2,7 +2,7 @@ import React from 'react';
 import { CalendarDays, LineChart, Users } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Metric } from '@/types';
-import SalesMetricCard from './SalesMetricCard'; // Import the new component
+import MetricCard from '@/components/dashboard/MetricCard'; // Import the general MetricCard component
 
 const SalesMetrics: React.FC = () => {
   const { leads, metrics: allMetrics } = useAppStore();
@@ -36,7 +36,7 @@ const SalesMetrics: React.FC = () => {
   return (
     <div className="grid gap-6 md:grid-cols-3 mb-8">
       {combinedMetrics.map((metric, index) => (
-        <SalesMetricCard key={index} metric={metric} />
+        <MetricCard key={index} metric={metric} />
       ))}
     </div>
   );
