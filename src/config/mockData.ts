@@ -134,7 +134,7 @@ export const generateMockNews = (count: number): NewsItem[] => {
       isSaved: Math.random() > 0.8, // 20% chance of being saved
     });
   }
-  return newsItems.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+  return newsItems.sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()).slice(0, count);
 };
 
 export const generateMockPriorities = (count: number): Priority[] => {

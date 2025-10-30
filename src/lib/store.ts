@@ -203,7 +203,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   fetchNews: async () => {
     // In a real app, fetch from Supabase or an external API
-    const mockNewsData = generateMockNews(20); // Generate 20 mock news items
+    const mockNewsData = generateMockNews(7); // Generate exactly 7 mock news items
     set({ news: mockNewsData, savedNews: mockNewsData.filter(n => n.isSaved) });
   },
 
@@ -390,8 +390,8 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       // Initialize News, Priorities, Goals with mock data
       set({
-        news: generateMockNews(20),
-        savedNews: generateMockNews(20).filter(n => n.isSaved), // Filter saved news from generated
+        news: generateMockNews(7), // Generate exactly 7 news items
+        savedNews: generateMockNews(7).filter(n => n.isSaved), // Filter saved news from generated
         priorities: generateMockPriorities(5),
         goals: generateMockGoals(4),
       });
