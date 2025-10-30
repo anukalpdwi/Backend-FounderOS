@@ -3,14 +3,14 @@ import { useAppStore } from '@/lib/store';
 import { format } from 'date-fns';
 import { useUser } from '@clerk/clerk-react';
 import { AgentCard, QuickStatsBar } from '@/components/dashboard';
-import { ActivityTimeline } from '@/components/common'; // Import ActivityTimeline
+import { ActivityTimeline } from '@/components/common';
 import { MadeWithDyad } from '@/components/made-with-dyad';
-import { Rocket } from 'lucide-react'; // For the logo
-import { Skeleton } from '@/components/ui/skeleton'; // Import Skeleton component
+import { Rocket } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const Index: React.FC = () => {
   const { user } = useUser();
-  const { agentActionCards, activities, isLoading } = useAppStore(); // Get isLoading state
+  const { agentActionCards, activities, isLoading } = useAppStore();
   const totalTasksToday = activities.filter(activity => format(activity.timestamp, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')).length;
 
   const userName = user?.firstName || user?.username || "Founder";
@@ -92,7 +92,7 @@ const Index: React.FC = () => {
               </div>
             </div>
           ) : (
-            <ActivityTimeline activities={activities} /> {/* Use ActivityTimeline */}
+            <ActivityTimeline activities={activities} />
           )}
         </div>
       </div>
