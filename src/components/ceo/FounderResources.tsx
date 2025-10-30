@@ -1,15 +1,15 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Book, Podcast, Tool, Users, ExternalLink } from 'lucide-react';
+import { Book, Podcast, Users, ExternalLink, Wrench } from 'lucide-react'; // Changed Tool to Wrench
 import { mockFounderResources } from '@/config/ceoMockData';
 import { cn } from '@/lib/utils';
 
 const iconMap: { [key: string]: React.ElementType } = {
   article: Book,
   podcast: Podcast,
-  tool: Tool,
-  template: Tool, // Using Tool for templates as well
+  tool: Wrench, // Changed Tool to Wrench
+  template: Wrench, // Using Wrench for templates as well
   community: Users,
 };
 
