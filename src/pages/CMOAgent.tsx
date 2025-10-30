@@ -1,5 +1,5 @@
 import React from 'react';
-import { SocialMediaAutomation } from '@/components/agents'; // Import the new component
+import { SocialMediaAutomation, ContentCalendar, ContentPerformanceCharts } from '@/components/agents'; // Import the new component
 import { Button } from '@/components/ui/button';
 import { Plus, Share2, CalendarDays } from 'lucide-react';
 import Modal from '@/components/common/Modal';
@@ -51,41 +51,46 @@ const CMOAgent: React.FC = () => {
     // In a real app, you'd update content status in store/DB
   };
 
-  // Removed handleContentCalendarClick as ContentCalendar is removed
-
   return (
     <div className="min-h-full">
-      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CMO Agent</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CMO Agent Dashboard</h1>
       <p className="text-gray-300 mb-8">Your CMO Agent helps you automate your marketing efforts.</p>
 
-      <div className="grid grid-cols-1 gap-6 mb-8">
-        <SocialMediaAutomation />
-      </div>
-
-      {/* Keeping a generic content generator for now, but it can be removed if not needed */}
-      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
-        <h3 className="text-lg sm:text-xl font-semibold mb-4">Other Content Actions</h3>
-        <div className="space-y-4">
-          <Button
-            className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
-            onClick={() => setIsContentGeneratorModalOpen(true)}
-          >
-            <Plus className="h-5 w-5" /> Generate Generic Content
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-          >
-            <Share2 className="h-5 w-5" /> Schedule Email Campaign
-          </Button>
-          <Button
-            variant="outline"
-            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-          >
-            <CalendarDays className="h-5 w-5" /> Manage Content Calendar (Future)
-          </Button>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Left Column for Automation and Calendar */}
+        <div className="flex flex-col gap-6">
+          <SocialMediaAutomation />
+          <ContentCalendar />
         </div>
-      </Card>
+
+        {/* Right Column for Performance and Other Actions */}
+        <div className="flex flex-col gap-6">
+          <ContentPerformanceCharts />
+          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">Other Content Actions</h3>
+            <div className="space-y-4">
+              <Button
+                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+                onClick={() => setIsContentGeneratorModalOpen(true)}
+              >
+                <Plus className="h-5 w-5" /> Generate Generic Content
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <Share2 className="h-5 w-5" /> Schedule Email Campaign
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <CalendarDays className="h-5 w-5" /> Manage Content Calendar (Future)
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </div>
 
       <Modal
         isOpen={isContentGeneratorModalOpen}
@@ -165,8 +170,6 @@ const CMOAgent: React.FC = () => {
           )}
         </div>
       </Modal>
-
-      {/* Removed Content Details Modal as ContentCalendar is removed */}
     </div>
   );
 };
