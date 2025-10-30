@@ -91,9 +91,9 @@ const ChatWindow: React.FC = () => {
   return (
     <div
       className={cn(
-        "fixed bottom-8 right-8 h-[600px] bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-2xl flex flex-col transition-all duration-300 z-50",
+        "fixed bottom-8 left-8 h-[600px] bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-2xl flex flex-col transition-all duration-300 z-50",
         "w-[calc(100vw-2rem)] max-w-sm md:w-[400px]", // Responsive width: full width minus padding on small screens, max-w-sm, then fixed 400px on md+
-        "left-1/2 -translate-x-1/2 md:left-auto md:translate-x-0", // Center on small, right on md+
+        "right-1/2 translate-x-1/2 md:right-auto md:translate-x-0", // Center on small, left on md+
         !chatOpen && "scale-0 opacity-0"
       )}
     >
