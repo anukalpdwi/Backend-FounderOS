@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateCEOReport } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Added Card imports
 
 const CEOAgent: React.FC = () => {
   const { ceoReports, fetchInitialData } = useAppStore();
