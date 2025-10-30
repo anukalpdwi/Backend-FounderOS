@@ -28,85 +28,106 @@ export async function generateLeads(industry: string, count: number) {
     throw new Error(`Failed to generate leads: ${error.message}`);
   }
   
-  return { success: true, message: `${count} leads generated.`, data };
+  return { success: true, message: `${count} leads generated.`, data: data || [] };
 }
 
-export async function generateContent(topic: string, type: string) {
+export async function generateContent(topic: string, type: Tables['content_queue']['Row']['content_type']) {
   console.log(`Generating ${type} content on topic: ${topic} via Supabase.`);
-  const addContent = useAppStore.getState().addContent; // Get the action from the store
 
-  try {
-    await addContent({
-      title: topic,
-      content_type: type as 'blog' | 'social' | 'email', // Cast to ContentType
-      status: 'draft',
-      platform: 'Website', // Default platform
-      scheduled_date: new Date(),
-      performance_metrics: {},
-    });
-    return { success: true, message: `Content for "${topic}" created.` };
-  } catch (error) {
-    console.error("Error generating content via store:", error);
-    throw error;
+  const newContent = {
+    title: topic,
+    content_type: type,
+    status: 'draft',
+    platform: 'Website', // Default platform
+    scheduled_date: new Date().toISOString(),
+    performance_metrics: {},
+  };
+
+  const { data, error } = await supabase
+    .from('content_queue')
+    .insert(newContent)
+    .select();
+
+  if (error) {
+    console.error("Supabase error generating content:", error);
+    throw new Error(`Failed to generate content: ${error.message}`);
   }
+  
+  return { success: true, message: `Content for "${topic}" created.`, data: data ? data[0] : null };
 }
 
 export async function generateReport(reportType: string, reportPeriod: string) {
   console.log(`Generating ${reportType} report for ${reportPeriod} via Supabase.`);
-  const addReport = useAppStore.getState().addReport; // Get the action from the store
 
-  try {
-    // Simulate report content generation
-    const reportContent = `This is a detailed ${reportType} report for the period of ${reportPeriod}. It includes key financial summaries, performance indicators, and strategic recommendations.`;
-    
-    await addReport({
-      report_type: reportType,
-      report_period: reportPeriod,
-      content: reportContent,
-    });
-    return { success: true, message: `Report generated for ${reportPeriod}.` };
-  } catch (error) {
-    console.error("Error generating report via store:", error);
-    throw error;
+  const newReport = {
+    report_type: reportType,
+    report_period: reportPeriod,
+    content: `This is a detailed ${reportType} report for the period of ${reportPeriod}. It includes key financial summaries, performance indicators, and strategic recommendations.`,
+    created_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from('reports')
+    .insert(newReport)
+    .select();
+
+  if (error) {
+    console.error("Supabase error generating report:", error);
+    throw new Error(`Failed to generate report: ${error.message}`);
   }
+  
+  return { success: true, message: `Report generated for ${reportPeriod}.`, data: data ? data[0] : null };
 }
 
-export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: string; description: string; }) {
+export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: Tables['job_postings']['Row']['experience_level']; description: string; }) {
   console.log(`Posting new job: "${jobDetails.title}" via Supabase.`);
-  const addJobPosting = useAppStore.getState().addJobPosting; // Get the action from the store
 
-  try {
-    await addJobPosting({
-      title: jobDetails.title,
-      department: jobDetails.department,
-      location: jobDetails.location,
-      experience_level: jobDetails.experience_level as 'junior' | 'mid' | 'senior',
-      description: jobDetails.description,
-      platforms: ['LinkedIn', 'Website'], // Default platforms
-      status: 'open', // New jobs are open by default
-    });
-    return { success: true, message: `Job "${jobDetails.title}" posted.` };
-  } catch (error) {
-    console.error("Error posting job via store:", error);
-    throw error;
+  const newJobPosting = {
+    title: jobDetails.title,
+    department: jobDetails.department,
+    location: jobDetails.location,
+    experience_level: jobDetails.experience_level,
+    description: jobDetails.description,
+    platforms: ['LinkedIn', 'Website'], // Default platforms
+    status: 'open', // New jobs are open by default
+    applications_count: 0,
+    posted_date: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from('job_postings')
+    .insert(newJobPosting)
+    .select();
+
+  if (error) {
+    console.error("Supabase error posting job:", error);
+    throw new Error(`Failed to post job: ${error.message}`);
   }
+  
+  return { success: true, message: `Job "${jobDetails.title}" posted.`, data: data ? data[0] : null };
 }
 
 export async function generateCEOReport(period: string, focus: string) {
   console.log(`Generating CEO report for period: ${period}, focus: ${focus} via Supabase.`);
-  const addCEOReport = useAppStore.getState().addCEOReport; // Get the action from the store
 
-  try {
-    await addCEOReport({
-      summary: `Generated ${period} report focusing on ${focus}.`,
-      key_insights: [`Insight 1 for ${focus}`, `Insight 2 for ${focus}`],
-      action_items: [`Action 1 for ${focus}`, `Action 2 for ${focus}`],
-    });
-    return { success: true, message: `CEO report for ${period} generated.` };
-  } catch (error) {
-    console.error("Error generating CEO report via store:", error);
-    throw error;
+  const newCEOReport = {
+    summary: `Generated ${period} report focusing on ${focus}.`,
+    key_insights: [`Insight 1 for ${focus}`, `Insight 2 for ${focus}`],
+    action_items: [`Action 1 for ${focus}`, `Action 2 for ${focus}`],
+    created_at: new Date().toISOString(),
+  };
+
+  const { data, error } = await supabase
+    .from('ceo_reports')
+    .insert(newCEOReport)
+    .select();
+
+  if (error) {
+    console.error("Supabase error generating CEO report:", error);
+    throw new Error(`Failed to generate CEO report: ${error.message}`);
   }
+  
+  return { success: true, message: `CEO report for ${period} generated.`, data: data ? data[0] : null };
 }
 
 export async function generateSocialMediaPost(topic: string, platform: string, tone: string) {

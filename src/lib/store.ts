@@ -35,10 +35,10 @@ interface AppState {
   addActivity: (activity: Omit<Activity, 'id' | 'agentIcon' | 'agentColor'>) => Promise<void>; // Modified to omit icon/color
   addChatMessage: (message: Message) => Promise<void>;
   clearChatMessages: () => Promise<void>;
-  addContent: (content: Omit<Content, 'id'>) => Promise<void>;
-  addJobPosting: (jobPosting: Omit<JobPosting, 'id' | 'applications_count' | 'posted_date'>) => Promise<void>;
-  addCEOReport: (report: Omit<CEOReport, 'id' | 'created_at'>) => Promise<void>;
-  addReport: (report: Omit<Report, 'id' | 'created_at'>) => Promise<void>; // New action to add reports
+  addContent: (content: Content) => void; // Now expects full Content object
+  addJobPosting: (jobPosting: JobPosting) => void; // Now expects full JobPosting object
+  addCEOReport: (report: CEOReport) => void; // Now expects full CEOReport object
+  addReport: (report: Report) => void; // Now expects full Report object
   fetchInitialData: () => Promise<void>;
   clearAllState: () => void; // New action to clear all state
   startActivityRefresh: () => void; // New action to start activity refresh
@@ -142,81 +142,28 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  addContent: async (content) => {
-    const { data, error } = await supabase
-      .from('content_queue')
-      .insert({
-        ...content,
-        scheduled_date: content.scheduled_date.toISOString(),
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error adding content:", error);
-      throw new Error(`Failed to add content: ${error.message}`);
-    } else if (data && data.length > 0) {
-      set((state) => ({
-        content: [{ ...content, id: data[0].id, scheduled_date: new Date(data[0].scheduled_date) }, ...state.content]
-      }));
-    }
+  addContent: (content) => {
+    set((state) => ({
+      content: [content, ...state.content]
+    }));
   },
 
-  addJobPosting: async (jobPosting) => {
-    const { data, error } = await supabase
-      .from('job_postings')
-      .insert({
-        ...jobPosting,
-        applications_count: 0, // New postings start with 0 applications
-        posted_date: new Date().toISOString(),
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error adding job posting:", error);
-      throw new Error(`Failed to add job posting: ${error.message}`);
-    } else if (data && data.length > 0) {
-      set((state) => ({
-        jobPostings: [{ ...jobPosting, id: data[0].id, applications_count: 0, posted_date: new Date(data[0].posted_date) }, ...state.jobPostings]
-      }));
-    }
+  addJobPosting: (jobPosting) => {
+    set((state) => ({
+      jobPostings: [jobPosting, ...state.jobPostings]
+    }));
   },
 
-  addCEOReport: async (report) => {
-    const { data, error } = await supabase
-      .from('ceo_reports')
-      .insert({
-        ...report,
-        created_at: new Date().toISOString(),
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error adding CEO report:", error);
-      throw new Error(`Failed to add CEO report: ${error.message}`);
-    } else if (data && data.length > 0) {
-      set((state) => ({
-        ceoReports: [{ ...report, id: data[0].id, created_at: new Date(data[0].created_at) }, ...state.ceoReports]
-      }));
-    }
+  addCEOReport: (report) => {
+    set((state) => ({
+      ceoReports: [report, ...state.ceoReports]
+    }));
   },
 
-  addReport: async (report) => {
-    const { data, error } = await supabase
-      .from('reports')
-      .insert({
-        ...report,
-        created_at: new Date().toISOString(),
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error adding report:", error);
-      throw new Error(`Failed to add report: ${error.message}`);
-    } else if (data && data.length > 0) {
-      set((state) => ({
-        reports: [{ ...report, id: data[0].id, created_at: new Date(data[0].created_at) }, ...state.reports]
-      }));
-    }
+  addReport: (report) => {
+    set((state) => ({
+      reports: [report, ...state.reports]
+    }));
   },
 
   fetchInitialData: async () => {

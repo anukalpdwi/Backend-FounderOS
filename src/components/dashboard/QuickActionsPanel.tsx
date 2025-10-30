@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { showSuccess, showError, showLoading, dismissToast } from '@/utils/toast';
-import { generateLeads } from '@/lib/api'; // Assuming these API functions exist
+import { generateLeads, generateContent } from '@/lib/api'; // Assuming these API functions exist
 import { useAppStore } from '@/lib/store';
 import { Content } from '@/types';
 
@@ -52,19 +52,19 @@ const QuickActionsPanel: React.FC = () => {
   const handleCreateContent = async () => {
     const toastId = showLoading("Creating content...");
     try {
-      await addContent({
-        title: contentTopic,
-        content_type: contentType,
-        status: 'draft', // Start as draft
-        platform: 'Website', // Default platform
-        scheduled_date: new Date(), // Current date as draft date
-        performance_metrics: {},
-      });
-      showSuccess(`Content "${contentTopic}" (${contentType}) created!`, toastId);
+      const result = await generateContent(contentTopic, contentType);
+      if (result.success && result.data) {
+        addContent({
+          ...result.data,
+          scheduled_date: new Date(result.data.scheduled_date), // Convert string to Date
+        });
+        showSuccess(`Content "${contentTopic}" (${contentType}) created!`, toastId);
+      } else {
+        showError("Failed to create content.", toastId);
+      }
       setOpenModal(null);
       setContentTopic('');
       setContentType('blog');
-      fetchInitialData(); // Re-fetch content to update the table/calendar
     } catch (error) {
       showError("Failed to create content.", toastId);
       console.error("Content creation error:", error);

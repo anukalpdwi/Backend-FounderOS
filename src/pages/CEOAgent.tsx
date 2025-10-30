@@ -15,7 +15,7 @@ import { useAppStore } from '@/lib/store';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'; // Added Card imports
 
 const CEOAgent: React.FC = () => {
-  const { ceoReports, fetchInitialData } = useAppStore();
+  const { ceoReports, addCEOReport } = useAppStore();
   const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
   const [reportPeriod, setReportPeriod] = React.useState('Quarterly');
   const [reportFocus, setReportFocus] = React.useState('Overall Performance');
@@ -27,10 +27,13 @@ const CEOAgent: React.FC = () => {
     const toastId = showLoading("Generating CEO report...");
     try {
       const result = await generateCEOReport(reportPeriod, reportFocus);
-      if (result.success) {
+      if (result.success && result.data) {
+        addCEOReport({
+          ...result.data,
+          created_at: new Date(result.data.created_at), // Convert string to Date
+        });
         showSuccess(`CEO ${reportPeriod} report focusing on ${reportFocus} generated!`, toastId);
         setIsGenerateReportModalOpen(false);
-        fetchInitialData(); // Re-fetch reports to update the summary
       } else {
         showError("Failed to generate report.", toastId);
       }

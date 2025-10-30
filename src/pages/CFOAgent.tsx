@@ -14,7 +14,7 @@ import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card'; // Import Card component
 
 const CFOAgent: React.FC = () => {
-  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+  const { addReport } = useAppStore();
   const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
   const [reportType, setReportType] = React.useState('monthly');
   const [reportPeriod, setReportPeriod] = React.useState('October 2024'); // Example
@@ -23,10 +23,13 @@ const CFOAgent: React.FC = () => {
     const toastId = showLoading("Generating financial report...");
     try {
       const result = await generateReport(reportType, reportPeriod);
-      if (result.success) {
+      if (result.success && result.data) {
+        addReport({
+          ...result.data,
+          created_at: new Date(result.data.created_at), // Convert string to Date
+        });
         showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
         setIsGenerateReportModalOpen(false);
-        fetchInitialData(); // Re-fetch financials if reports affect them
       } else {
         showError("Failed to generate report.", toastId);
       }

@@ -16,7 +16,7 @@ import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card'; // Import Card component
 
 const HRAgent: React.FC = () => {
-  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+  const { addJobPosting } = useAppStore();
   const [isPostJobModalOpen, setIsPostJobModalOpen] = React.useState(false);
   const [jobTitle, setJobTitle] = React.useState('');
   const [jobDepartment, setJobDepartment] = React.useState('Engineering');
@@ -34,12 +34,15 @@ const HRAgent: React.FC = () => {
         experience_level: jobExperienceLevel,
         description: jobDescription
       });
-      if (result.success) {
+      if (result.success && result.data) {
+        addJobPosting({
+          ...result.data,
+          posted_date: new Date(result.data.posted_date), // Convert string to Date
+        });
         showSuccess(`Job "${jobTitle}" posted successfully!`, toastId);
         setIsPostJobModalOpen(false);
         setJobTitle('');
         setJobDescription('');
-        fetchInitialData(); // Re-fetch job postings to update the table
       } else {
         showError("Failed to post job.", toastId);
       }

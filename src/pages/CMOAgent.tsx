@@ -14,7 +14,7 @@ import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card'; // Import Card component
 
 const CMOAgent: React.FC = () => {
-  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+  const { addContent } = useAppStore();
   const [isContentGeneratorModalOpen, setIsContentGeneratorModalOpen] = React.useState(false);
   const [contentTopic, setContentTopic] = React.useState('');
   const [contentType, setContentType] = React.useState<Content['content_type']>('blog');
@@ -27,10 +27,13 @@ const CMOAgent: React.FC = () => {
     const toastId = showLoading("Generating generic content...");
     try {
       const result = await generateContent(contentTopic, contentType);
-      if (result.success) {
-        showSuccess(`Content "${contentTopic}" (${contentType}) generated!`, toastId);
+      if (result.success && result.data) {
+        addContent({
+          ...result.data,
+          scheduled_date: new Date(result.data.scheduled_date), // Convert string to Date
+        });
         setGeneratedContentPreview(`## ${contentTopic}\n\nThis is a *simulated* ${contentType} post generated with a ${contentTone} tone. It covers key aspects of "${contentTopic}".\n\n**Key points:**\n- Point 1\n- Point 2\n- Point 3\n\n*Generated on ${new Date().toLocaleDateString()}*`);
-        fetchInitialData(); // Re-fetch content to update the table/calendar
+        showSuccess(`Content "${contentTopic}" (${contentType}) generated!`, toastId);
       } else {
         showError("Failed to generate content.", toastId);
       }
