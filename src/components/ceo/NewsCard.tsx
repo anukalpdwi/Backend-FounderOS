@@ -18,13 +18,13 @@ interface NewsCardProps {
 const NewsCard: React.FC<NewsCardProps> = ({ news, onReadMore, onSave, onShare, isSaved = false }) => {
   const getCategoryBadgeClass = (category: NewsItem['category']) => {
     switch (category) {
-      case 'startup': return 'bg-fos-purple/20 text-fos-purple';
-      case 'tech': return 'bg-fos-blue/20 text-fos-blue';
-      case 'funding': return 'bg-fos-green/20 text-fos-green';
+      case 'startup': return 'bg-purple-500/20 text-purple-300';
+      case 'tech': return 'bg-blue-500/20 text-blue-300';
+      case 'funding': return 'bg-green-500/20 text-green-300';
       case 'ai': return 'bg-indigo-500/20 text-indigo-300';
-      case 'market': return 'bg-fos-yellow/20 text-fos-yellow';
-      case 'your_industry': return 'bg-primary/20 text-primary'; // Using primary for 'your_industry'
-      default: return 'bg-muted text-muted-foreground'; // Fallback to muted
+      case 'market': return 'bg-yellow-500/20 text-yellow-300';
+      case 'your_industry': return 'bg-fos-blue/20 text-fos-blue';
+      default: return 'bg-gray-500/20 text-gray-300';
     }
   };
 
@@ -34,26 +34,26 @@ const NewsCard: React.FC<NewsCardProps> = ({ news, onReadMore, onSave, onShare, 
   };
 
   return (
-    <div className="p-4 border border-border rounded-lg bg-muted space-y-2"> {/* Updated styling */}
+    <div className="p-4 border border-gray-700 rounded-lg bg-white/5 space-y-2">
       <Badge className={cn("text-xs font-normal", getCategoryBadgeClass(news.category))}>
         {news.category.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}
       </Badge>
-      <h3 className="font-bold text-foreground text-lg cursor-pointer hover:underline" onClick={() => onReadMore(news)}> {/* Updated text color */}
+      <h3 className="font-bold text-white text-lg cursor-pointer hover:underline" onClick={() => onReadMore(news)}>
         {news.title}
       </h3>
-      <p className="text-xs text-muted-foreground"> {/* Updated text color */}
+      <p className="text-xs text-gray-400">
         {news.source} • {formatDistanceToNow(news.publishedAt, { addSuffix: true })}
       </p>
-      <p className="text-sm text-muted-foreground line-clamp-2">{news.summary}</p> {/* Updated text color */}
-      <div className="flex items-center justify-between pt-2 border-t border-border mt-2"> {/* Updated border */}
-        <Button variant="ghost" size="sm" className="text-primary hover:bg-accent" onClick={() => onReadMore(news)}> {/* Using primary for link */}
+      <p className="text-sm text-gray-300 line-clamp-2">{news.summary}</p>
+      <div className="flex items-center justify-between pt-2 border-t border-gray-800 mt-2">
+        <Button variant="ghost" size="sm" className="text-fos-blue hover:bg-white/10" onClick={() => onReadMore(news)}>
           Read More <ExternalLink className="h-3 w-3 ml-1" />
         </Button>
         <div className="flex space-x-2">
-          <Button variant="ghost" size="icon" className={cn("text-muted-foreground hover:text-foreground", isSaved && "text-primary")} onClick={() => onSave(news.id)}> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className={cn("text-gray-400 hover:text-white", isSaved && "text-fos-blue")} onClick={() => onSave(news.id)}>
             <Bookmark className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" onClick={handleShareClick}> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleShareClick}>
             <Share2 className="h-4 w-4" />
           </Button>
         </div>

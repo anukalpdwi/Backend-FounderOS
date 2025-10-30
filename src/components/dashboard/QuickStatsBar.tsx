@@ -10,7 +10,7 @@ const QuickStatsBar: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <ScrollArea className="w-full whitespace-nowrap rounded-md border bg-card shadow-sm mb-8"> {/* Updated styling */}
+    <ScrollArea className="w-full whitespace-nowrap rounded-md border border-gray-700 bg-white/5 backdrop-blur-lg shadow-lg mb-8">
       <div className="flex w-max space-x-4 p-4">
         {quickStats.map((stat, index) => {
           const StatIcon = stat.icon;
@@ -18,17 +18,17 @@ const QuickStatsBar: React.FC = () => {
             <Card
               key={index}
               className={cn(
-                "inline-flex items-center gap-3 p-4 rounded-lg text-card-foreground cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:shadow-md hover:border-primary", // Updated styling
+                "inline-flex items-center gap-3 p-4 rounded-lg bg-white/10 border border-gray-600 text-white cursor-pointer transition-all duration-200 hover:scale-[1.03] hover:shadow-md hover:border-fos-blue",
                 "min-w-[200px]" // Ensure cards have a minimum width
               )}
               onClick={() => navigate(stat.path)}
             >
-              <div className="p-2 rounded-full bg-muted"> {/* Using muted background */}
-                <StatIcon className="h-5 w-5 text-primary" /> {/* Using primary for icon color */}
+              <div className="p-2 rounded-full bg-white/20">
+                <StatIcon className="h-5 w-5 text-fos-blue" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">{stat.label}</p> {/* Using muted-foreground */}
-                <p className="text-lg font-bold text-foreground">{stat.value}</p> {/* Using foreground */}
+                <p className="text-sm text-gray-300">{stat.label}</p>
+                <p className="text-lg font-bold">{stat.value}</p>
               </div>
             </Card>
           );

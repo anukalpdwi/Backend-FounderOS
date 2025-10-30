@@ -91,26 +91,26 @@ const ChatWindow: React.FC = () => {
   return (
     <div
       className={cn(
-        "fixed bottom-8 left-8 h-[600px] bg-card border border-border rounded-xl shadow-2xl flex flex-col transition-all duration-300 z-50", // Updated styling
+        "fixed bottom-8 left-8 h-[600px] bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-2xl flex flex-col transition-all duration-300 z-50",
         "w-[calc(100vw-2rem)] max-w-sm md:w-[400px]", // Responsive width: full width minus padding on small screens, max-w-sm, then fixed 400px on md+
         "right-1/2 translate-x-1/2 md:right-auto md:translate-x-0", // Center on small, left on md+
         !chatOpen && "scale-0 opacity-0"
       )}
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border"> {/* Updated border */}
-        <h3 className="text-lg font-semibold text-foreground">Jarvis AI Assistant</h3> {/* Updated text color */}
+      <div className="flex items-center justify-between p-4 border-b border-gray-700">
+        <h3 className="text-lg font-semibold text-white">Jarvis AI Assistant</h3>
         <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent" aria-label="Toggle voice output"> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" aria-label="Toggle voice output">
             <Volume2 className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent" aria-label="Chat settings"> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" aria-label="Chat settings">
             <Settings className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent" onClick={() => setChatOpen(false)} aria-label="Minimize chat"> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={() => setChatOpen(false)} aria-label="Minimize chat">
             <Minimize2 className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent" onClick={() => setChatOpen(false)} aria-label="Close chat"> {/* Updated colors */}
+          <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={() => setChatOpen(false)} aria-label="Close chat">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -119,7 +119,7 @@ const ChatWindow: React.FC = () => {
       {/* Message Area */}
       <ScrollArea className="flex-1 p-4 space-y-4 custom-scrollbar">
         {chatMessages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"> {/* Updated text color */}
+          <div className="flex flex-col items-center justify-center h-full text-gray-400 text-center">
             <Mic className="h-12 w-12 mb-4" />
             <p>Start a conversation with Jarvis!</p>
             <p className="text-sm">Try "What's my MRR?" or "Generate 10 leads."</p>
@@ -129,20 +129,20 @@ const ChatWindow: React.FC = () => {
           <MessageDisplay key={msg.id} message={msg} />
         ))}
         {isTyping && (
-          <div className="flex items-center space-x-2 text-muted-foreground text-sm"> {/* Updated text color */}
+          <div className="flex items-center space-x-2 text-gray-400 text-sm">
             <span className="animate-pulse">Jarvis is typing...</span>
           </div>
         )}
       </ScrollArea>
 
       {/* Input Area */}
-      <div className="p-4 border-t border-border flex items-center space-x-2"> {/* Updated border */}
+      <div className="p-4 border-t border-gray-700 flex items-center space-x-2">
         <Button
           variant="ghost"
           size="icon"
           className={cn(
-            "text-muted-foreground hover:text-foreground hover:bg-accent", // Updated colors
-            isRecording && "text-destructive animate-pulse" // Using destructive for recording
+            "text-gray-400 hover:text-white hover:bg-white/10",
+            isRecording && "text-red-500 animate-pulse"
           )}
           onClick={handleVoiceInput}
           aria-label={isRecording ? "Stop recording" : "Start voice input"}
@@ -152,7 +152,7 @@ const ChatWindow: React.FC = () => {
         <Input
           type="text"
           placeholder="Type your message..."
-          className="flex-1 bg-input border-input text-foreground placeholder:text-muted-foreground rounded-lg focus:border-primary focus:ring-1 focus:ring-primary" // Updated colors
+          className="flex-1 bg-white/5 border-gray-600 text-white placeholder:text-gray-400 rounded-lg focus:border-fos-blue focus:ring-1 focus:ring-fos-blue"
           value={messageInput}
           onChange={(e) => setMessageInput(e.target.value)}
           onKeyPress={(e) => {
@@ -165,7 +165,7 @@ const ChatWindow: React.FC = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="text-muted-foreground hover:text-foreground hover:bg-accent" // Updated colors
+          className="text-gray-400 hover:text-white hover:bg-white/10"
           onClick={handleSendMessage}
           aria-label="Send message"
         >
@@ -174,7 +174,7 @@ const ChatWindow: React.FC = () => {
         <Button
           variant="ghost"
           size="icon"
-          className="text-muted-foreground hover:text-destructive hover:bg-accent" // Updated colors
+          className="text-gray-400 hover:text-red-500 hover:bg-white/10"
           onClick={clearChatMessages}
           aria-label="Clear conversation"
         >

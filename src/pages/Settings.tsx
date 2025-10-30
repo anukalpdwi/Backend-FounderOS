@@ -6,8 +6,8 @@ import ClearDataButton from '@/components/settings/ClearDataButton'; // Import t
 const Settings: React.FC = () => {
   return (
     <div className="min-h-full p-4">
-      <h1 className="text-3xl font-bold text-foreground mb-6">Settings</h1> {/* Updated text color */}
-      <p className="text-muted-foreground mb-8">Manage your application settings and integrations.</p> {/* Updated text color */}
+      <h1 className="text-3xl font-bold text-white mb-6">Settings</h1>
+      <p className="text-gray-300 mb-8">Manage your application settings and integrations.</p>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SettingsForm />
@@ -15,7 +15,7 @@ const Settings: React.FC = () => {
       </div>
 
       <div className="mt-8">
-        <h2 className="text-2xl font-bold text-foreground mb-4">Developer Tools</h2> {/* Updated text color */}
+        <h2 className="text-2xl font-bold text-white mb-4">Developer Tools</h2>
         <div className="max-w-lg">
           <ClearDataButton />
         </div>

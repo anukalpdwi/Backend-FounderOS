@@ -39,7 +39,7 @@ const FinancialDeepDiveModal: React.FC<FinancialDeepDiveModalProps> = ({ isOpen,
   if (!latestFinancials) {
     return (
       <Modal isOpen={isOpen} onClose={onClose} title="Financial Deep Dive">
-        <p className="text-muted-foreground text-center py-8">No financial data available.</p> {/* Updated text color */}
+        <p className="text-gray-400 text-center py-8">No financial data available.</p>
       </Modal>
     );
   }
@@ -49,25 +49,25 @@ const FinancialDeepDiveModal: React.FC<FinancialDeepDiveModalProps> = ({ isOpen,
       <div className="space-y-6">
         {/* Key Financials */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-muted border border-border text-card-foreground"> {/* Updated styling */}
+          <Card className="bg-white/5 border border-gray-600 text-white">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Current Balance</CardTitle> {/* Updated text color */}
+              <CardTitle className="text-sm font-medium text-gray-300">Current Balance</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">${latestFinancials.current_balance.toLocaleString()}</div> {/* Updated text color */}
+              <div className="text-2xl font-bold">${latestFinancials.current_balance.toLocaleString()}</div>
             </CardContent>
           </Card>
-          <Card className="bg-muted border border-border text-card-foreground"> {/* Updated styling */}
+          <Card className="bg-white/5 border border-gray-600 text-white">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Monthly Burn Rate</CardTitle> {/* Updated text color */}
+              <CardTitle className="text-sm font-medium text-gray-300">Monthly Burn Rate</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">${latestFinancials.monthly_burn_rate.toLocaleString()}</div> {/* Updated text color */}
+              <div className="text-2xl font-bold">${latestFinancials.monthly_burn_rate.toLocaleString()}</div>
             </CardContent>
           </Card>
-          <Card className="bg-muted border border-border text-card-foreground"> {/* Updated styling */}
+          <Card className="bg-white/5 border border-gray-600 text-white">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">MRR Growth</CardTitle> {/* Updated text color */}
+              <CardTitle className="text-sm font-medium text-gray-300">MRR Growth</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-fos-green">{latestFinancials.mrr_growth}%</div>
@@ -76,17 +76,17 @@ const FinancialDeepDiveModal: React.FC<FinancialDeepDiveModalProps> = ({ isOpen,
         </div>
 
         {/* Runway Trend */}
-        <Card className="bg-muted border border-border text-card-foreground"> {/* Updated styling */}
+        <Card className="bg-white/5 border border-gray-600 text-white">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-foreground">Runway Trend (Months)</CardTitle> {/* Updated text color */}
+            <CardTitle className="text-lg font-semibold">Runway Trend (Months)</CardTitle>
           </CardHeader>
           <CardContent className="h-[150px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={runwayData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
-                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} /> {/* Updated colors */}
-                <YAxis stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} domain={['auto', 'auto']} /> {/* Updated colors */}
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Updated colors */}
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} />
+                <YAxis stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} domain={['auto', 'auto']} />
+                <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
                 <Line type="monotone" dataKey="value" stroke="#f59e0b" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -94,17 +94,17 @@ const FinancialDeepDiveModal: React.FC<FinancialDeepDiveModalProps> = ({ isOpen,
         </Card>
 
         {/* Burn Rate Trend */}
-        <Card className="bg-muted border border-border text-card-foreground"> {/* Updated styling */}
+        <Card className="bg-white/5 border border-gray-600 text-white">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-foreground">Burn Rate Trend ($)</CardTitle> {/* Updated text color */}
+            <CardTitle className="text-lg font-semibold">Burn Rate Trend ($)</CardTitle>
           </CardHeader>
           <CardContent className="h-[150px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={burnRateData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
-                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} /> {/* Updated colors */}
-                <YAxis stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} domain={['auto', 'auto']} /> {/* Updated colors */}
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Updated colors */}
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} />
+                <YAxis stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} domain={['auto', 'auto']} />
+                <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
                 <Line type="monotone" dataKey="value" stroke="#ef4444" strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -113,10 +113,10 @@ const FinancialDeepDiveModal: React.FC<FinancialDeepDiveModalProps> = ({ isOpen,
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 mt-6">
-          <Button className="flex-1 bg-destructive hover:bg-destructive/90 text-destructive-foreground rounded-lg" onClick={handleCutCosts}> {/* Using destructive button */}
+          <Button className="flex-1 bg-fos-red hover:bg-red-700 text-white rounded-lg shadow-glow-red" onClick={handleCutCosts}>
             Cut Unnecessary Costs
           </Button>
-          <Button className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg" onClick={handleSpeedUpSales}> {/* Using primary button */}
+          <Button className="flex-1 bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue" onClick={handleSpeedUpSales}>
             Speed Up Sales Pipeline
           </Button>
         </div>

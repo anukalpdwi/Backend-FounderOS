@@ -91,32 +91,32 @@ const SocialMediaAutomation: React.FC = () => {
   };
 
   return (
-    <Card className="text-card-foreground p-6"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold text-foreground">Social Media Automation</CardTitle> {/* Updated text color */}
-        <p className="text-muted-foreground mt-2">Generate AI-powered social media posts and publish them automatically.</p> {/* Updated text color */}
+        <CardTitle className="text-2xl font-bold">Social Media Automation</CardTitle>
+        <p className="text-gray-300 mt-2">Generate AI-powered social media posts and publish them automatically.</p>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="grid gap-4">
-          <Label htmlFor="topic" className="text-foreground">Topic for Post</Label> {/* Updated text color */}
+          <Label htmlFor="topic" className="text-gray-300">Topic for Post</Label>
           <Input
             id="topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             placeholder="e.g., 'Benefits of AI for Solopreneurs'"
-            className="focus:border-primary focus:ring-1 focus:ring-primary" // Updated focus colors
+            className="bg-white/5 border-gray-600 text-white placeholder:text-gray-400 focus:border-fos-blue focus:ring-1 focus:ring-fos-blue"
             disabled={isLoading}
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="platform" className="text-foreground">Platform</Label> {/* Updated text color */}
+            <Label htmlFor="platform" className="text-gray-300">Platform</Label>
             <Select value={platform} onValueChange={setPlatform} disabled={isLoading}>
-              <SelectTrigger> {/* Removed direct bg, border, text-white */}
+              <SelectTrigger className="bg-white/5 border-gray-600 text-white">
                 <SelectValue placeholder="Select platform" />
               </SelectTrigger>
-              <SelectContent> {/* Removed direct bg, border, text-white */}
+              <SelectContent className="bg-gray-800 border-gray-700 text-white">
                 <SelectItem value="LinkedIn">LinkedIn</SelectItem>
                 <SelectItem value="Twitter">Twitter</SelectItem>
                 <SelectItem value="Facebook">Facebook</SelectItem>
@@ -125,12 +125,12 @@ const SocialMediaAutomation: React.FC = () => {
             </Select>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="tone" className="text-foreground">Tone</Label> {/* Updated text color */}
+            <Label htmlFor="tone" className="text-gray-300">Tone</Label>
             <Select value={tone} onValueChange={setTone} disabled={isLoading}>
-              <SelectTrigger> {/* Removed direct bg, border, text-white */}
+              <SelectTrigger className="bg-white/5 border-gray-600 text-white">
                 <SelectValue placeholder="Select tone" />
               </SelectTrigger>
-              <SelectContent> {/* Removed direct bg, border, text-white */}
+              <SelectContent className="bg-gray-800 border-gray-700 text-white">
                 <SelectItem value="professional">Professional</SelectItem>
                 <SelectItem value="casual">Casual</SelectItem>
                 <SelectItem value="witty">Witty</SelectItem>
@@ -142,35 +142,35 @@ const SocialMediaAutomation: React.FC = () => {
 
         <Button
           onClick={handleGeneratePost}
-          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-center gap-2" // Using primary button
+          className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
           disabled={isLoading}
         >
           <Sparkles className="h-5 w-5" /> Generate Post Idea & Image
         </Button>
 
         {(generatedDescription || generatedImageUrl) && (
-          <div className="mt-6 p-4 bg-muted border border-border rounded-lg space-y-4"> {/* Using muted background and border */}
-            <h4 className="text-lg font-semibold text-foreground">Generated Post Preview:</h4> {/* Updated text color */}
+          <div className="mt-6 p-4 bg-white/5 border border-gray-600 rounded-lg space-y-4">
+            <h4 className="text-lg font-semibold text-white">Generated Post Preview:</h4>
             {generatedImageUrl && (
-              <div className="relative w-full h-48 bg-muted rounded-md overflow-hidden flex items-center justify-center"> {/* Using muted background */}
+              <div className="relative w-full h-48 bg-gray-800 rounded-md overflow-hidden flex items-center justify-center">
                 <img src={generatedImageUrl} alt="Generated AI Image" className="object-cover w-full h-full" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent p-4 flex items-end">
-                  <p className="text-sm text-muted-foreground">AI Generated Image</p> {/* Updated text color */}
+                  <p className="text-sm text-gray-200">AI Generated Image</p>
                 </div>
               </div>
             )}
-            <Label htmlFor="postDescription" className="text-foreground">Post Description</Label> {/* Updated text color */}
+            <Label htmlFor="postDescription" className="text-gray-300">Post Description</Label>
             <Textarea
               id="postDescription"
               value={generatedDescription}
               onChange={(e) => setGeneratedDescription(e.target.value)}
-              className="w-full h-32 bg-transparent border-border text-foreground resize-none" // Updated border and text color
+              className="w-full h-32 bg-transparent border-gray-700 text-white resize-none"
               placeholder="Your AI-generated post description will appear here..."
               disabled={isLoading}
             />
             <Button
               onClick={handlePostToSocialMedia}
-              className="w-full bg-fos-green hover:bg-green-700 text-white rounded-lg flex items-center justify-center gap-2" // Using fos-green for success
+              className="w-full bg-fos-green hover:bg-green-700 text-white rounded-lg shadow-glow-green flex items-center justify-center gap-2"
               disabled={isLoading}
             >
               <Send className="h-5 w-5" /> Post to {platform}

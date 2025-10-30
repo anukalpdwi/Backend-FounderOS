@@ -23,35 +23,35 @@ const SettingsForm: React.FC = () => {
   };
 
   return (
-    <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-foreground">General Settings</CardTitle> {/* Updated text color */}
-        <CardDescription className="text-muted-foreground"> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">General Settings</CardTitle>
+        <CardDescription className="text-gray-400">
           Update your personal information and preferences.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSave} className="space-y-6">
           <div className="grid gap-2">
-            <Label htmlFor="name" className="text-foreground">Name</Label> {/* Updated text color */}
+            <Label htmlFor="name" className="text-gray-300">Name</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="focus:border-primary focus:ring-1 focus:ring-primary" // Updated focus colors
+              className="bg-white/5 border-gray-600 text-white placeholder:text-gray-400 focus:border-fos-blue focus:ring-1 focus:ring-fos-blue"
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="email" className="text-foreground">Email</Label> {/* Updated text color */}
+            <Label htmlFor="email" className="text-gray-300">Email</Label>
             <Input
               id="email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="focus:border-primary focus:ring-1 focus:ring-primary" // Updated focus colors
+              className="bg-white/5 border-gray-600 text-white placeholder:text-gray-400 focus:border-fos-blue focus:ring-1 focus:ring-fos-blue"
             />
           </div>
-          <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"> {/* Using primary button */}
+          <Button type="submit" className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
             Save Changes
           </Button>
         </form>

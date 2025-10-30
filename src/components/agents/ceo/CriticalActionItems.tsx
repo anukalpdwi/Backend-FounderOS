@@ -11,19 +11,19 @@ interface CriticalActionItemsProps {
 
 const CriticalActionItems: React.FC<CriticalActionItemsProps> = ({ actionItems, onMarkComplete, onAddActionItem }) => {
   return (
-    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-xl font-semibold text-foreground">Critical Action Items</CardTitle> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Critical Action Items</CardTitle>
         <ListChecks className="h-6 w-6 text-fos-blue" />
       </CardHeader>
       <CardContent className="flex-1 flex flex-col justify-between">
         {actionItems.length > 0 ? (
-          <ul className="list-disc list-inside space-y-2 text-muted-foreground mb-4"> {/* Updated text color */}
+          <ul className="list-disc list-inside space-y-2 text-gray-300 mb-4">
             {actionItems.map((item, index) => (
               <li key={index} className="flex items-center justify-between">
                 <span>{item}</span>
                 {onMarkComplete && (
-                  <Button variant="ghost" size="sm" className="text-fos-green hover:bg-accent"> {/* Using accent for hover */}
+                  <Button variant="ghost" size="sm" className="text-fos-green hover:bg-white/10" onClick={() => onMarkComplete(item)}>
                     Done
                   </Button>
                 )}
@@ -31,11 +31,11 @@ const CriticalActionItems: React.FC<CriticalActionItemsProps> = ({ actionItems, 
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground text-center py-8">No critical action items at the moment.</p> {/* Updated text color */}
+          <p className="text-gray-400 text-center py-8">No critical action items at the moment.</p>
         )}
         {onAddActionItem && (
           <Button
-            className="w-full mt-auto bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg" // Using primary button
+            className="w-full mt-auto bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue"
             onClick={onAddActionItem}
           >
             Add New Action Item

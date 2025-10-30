@@ -54,8 +54,8 @@ const HRAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">HR Agent</h1> {/* Updated text color */}
-      <p className="text-muted-foreground mb-8">Manage your team's talent acquisition and human resources.</p> {/* Updated text color */}
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">HR Agent</h1>
+      <p className="text-gray-300 mb-8">Manage your team's talent acquisition and human resources.</p>
 
       <HRAgentMetrics />
 
@@ -65,25 +65,25 @@ const HRAgent: React.FC = () => {
         </div>
         <div className="flex flex-col space-y-6">
           <ApplicationsOverview />
-          <Card className="text-card-foreground p-6"> {/* Removed direct bg, border, shadow, text-white */}
-            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-4">HR Actions</h3> {/* Updated text color */}
+          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">HR Actions</h3>
             <div className="space-y-4">
               <Button
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-center gap-2" // Using primary button
+                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
                 onClick={() => setIsPostJobModalOpen(true)}
               >
                 <Plus className="h-5 w-5" /> Post New Job
               </Button>
               <Button
                 variant="outline"
-                className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
                 onClick={() => showSuccess("Simulating applicant management interface...")}
               >
                 <Users className="h-5 w-5" /> Manage Applicants
               </Button>
               <Button
                 variant="outline"
-                className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
                 onClick={() => showSuccess("Simulating HR report generation...")}
               >
                 <FileText className="h-5 w-5" /> Generate HR Report
@@ -113,7 +113,7 @@ const HRAgent: React.FC = () => {
                 id="jobTitle"
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
-                className="col-span-3" // Removed direct bg, border, text-white
+                className="col-span-3 bg-white/5 border-gray-600 text-white"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
@@ -121,10 +121,10 @@ const HRAgent: React.FC = () => {
                 Department
               </Label>
               <Select value={jobDepartment} onValueChange={setJobDepartment}>
-                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                   <SelectValue placeholder="Select department" />
                 </SelectTrigger>
-                <SelectContent> {/* Removed direct bg, border, text-white */}
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
                     <SelectItem value="Engineering">Engineering</SelectItem>
                     <SelectItem value="Product">Product</SelectItem>
                     <SelectItem value="Design">Design</SelectItem>
@@ -139,10 +139,10 @@ const HRAgent: React.FC = () => {
                 Location
               </Label>
               <Select value={jobLocation} onValueChange={setJobLocation}>
-                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                   <SelectValue placeholder="Select location" />
                 </SelectTrigger>
-                <SelectContent> {/* Removed direct bg, border, text-white */}
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
                     <SelectItem value="Remote">Remote</SelectItem>
                     <SelectItem value="New York">New York</SelectItem>
                     <SelectItem value="London">London</SelectItem>
@@ -155,10 +155,10 @@ const HRAgent: React.FC = () => {
                 Experience
               </Label>
               <Select value={jobExperienceLevel} onValueChange={(value) => setJobExperienceLevel(value as JobPosting['experience_level'])}>
-                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                   <SelectValue placeholder="Select experience level" />
                 </SelectTrigger>
-                <SelectContent> {/* Removed direct bg, border, text-white */}
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
                     <SelectItem value="junior">Junior</SelectItem>
                     <SelectItem value="mid">Mid</SelectItem>
                     <SelectItem value="senior">Senior</SelectItem>
@@ -173,12 +173,12 @@ const HRAgent: React.FC = () => {
                 id="jobDescription"
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
-                className="col-span-3 h-32" // Removed direct bg, border, text-white
+                className="col-span-3 bg-white/5 border-gray-600 text-white h-32"
                 placeholder="Enter job description..."
               />
             </div>
           </div>
-          <Button onClick={handlePostJob} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"> {/* Using primary button */}
+          <Button onClick={handlePostJob} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
             Post Job
           </Button>
         </div>

@@ -35,20 +35,20 @@ const ContentCalendar: React.FC<ContentCalendarProps> = ({ onContentClick }) => 
   };
 
   const modifiersClassNames = {
-    hasContent: "relative before:absolute before:top-1 before:right-1 before:h-2 before:w-2 before:rounded-full before:bg-primary", // Using primary for dot
+    hasContent: "relative before:absolute before:top-1 before:right-1 before:h-2 before:w-2 before:rounded-full before:bg-fos-blue",
   };
 
   return (
-    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-foreground">Content Calendar</CardTitle> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Content Calendar</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 p-0 flex justify-center items-center">
         <Calendar
           mode="single"
           selected={date}
           onSelect={setDate}
-          className="rounded-md border-none bg-transparent text-foreground" // Updated text color
+          className="rounded-md border-none bg-transparent text-white"
           modifiers={modifiers}
           modifiersClassNames={modifiersClassNames}
           components={{
@@ -57,7 +57,7 @@ const ContentCalendar: React.FC<ContentCalendarProps> = ({ onContentClick }) => 
               const dayContent = contentByDate.get(dateKey);
               return (
                 <div className="relative text-center">
-                  <span className={cn("text-sm text-muted-foreground", activeModifiers.selected && "text-primary")}> {/* Updated text colors */}
+                  <span className={cn("text-sm", activeModifiers.selected && "text-white")}>
                     {format(day, 'd')}
                   </span>
                   {dayContent && dayContent.length > 0 && (
@@ -69,7 +69,7 @@ const ContentCalendar: React.FC<ContentCalendarProps> = ({ onContentClick }) => 
                             "h-1 w-1 rounded-full",
                             contentItem.status === 'published' && 'bg-fos-green',
                             contentItem.status === 'scheduled' && 'bg-fos-blue',
-                            contentItem.status === 'draft' && 'bg-muted-foreground' // Using muted-foreground for draft
+                            contentItem.status === 'draft' && 'bg-gray-500'
                           )}
                           title={contentItem.title}
                           onClick={(e) => {

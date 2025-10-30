@@ -37,36 +37,36 @@ const TeamActivityTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-foreground">Team Activity Overview (This Week)</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Team Activity Overview (This Week)</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-            <div className="p-4 bg-muted border border-border rounded-lg"> {/* Updated styling */}
-              <p className="text-3xl font-bold text-primary">{totalTasksThisWeek}</p> {/* Using primary for accent */}
-              <p className="text-sm text-muted-foreground">Total Tasks</p> {/* Updated text color */}
+            <div className="p-4 bg-white/5 border border-gray-600 rounded-lg">
+              <p className="text-3xl font-bold text-fos-blue">{totalTasksThisWeek}</p>
+              <p className="text-sm text-gray-300">Total Tasks</p>
             </div>
-            <div className="p-4 bg-muted border border-border rounded-lg"> {/* Updated styling */}
+            <div className="p-4 bg-white/5 border border-gray-600 rounded-lg">
               <p className="text-3xl font-bold text-fos-green">{totalSuccessTasks}</p>
-              <p className="text-sm text-muted-foreground">Successful Tasks</p> {/* Updated text color */}
+              <p className="text-sm text-gray-300">Successful Tasks</p>
             </div>
-            <div className="p-4 bg-muted border border-border rounded-lg"> {/* Updated styling */}
+            <div className="p-4 bg-white/5 border border-gray-600 rounded-lg">
               <p className="text-3xl font-bold text-fos-yellow">{overallSuccessRate}%</p>
-              <p className="text-sm text-muted-foreground">Overall Success Rate</p> {/* Updated text color */}
+              <p className="text-sm text-gray-300">Overall Success Rate</p>
             </div>
           </div>
 
-          <h3 className="text-lg font-semibold text-foreground mt-6 mb-4">Tasks by Agent</h3> {/* Updated text color */}
+          <h3 className="text-lg font-semibold text-white mt-6 mb-4">Tasks by Agent</h3>
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activityByAgent} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
-                <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-                <YAxis stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Updated colors */}
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
+                <YAxis stroke="rgba(255,255,255,0.7)" />
+                <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
                 <Legend />
-                <Bar dataKey="tasks" fill="hsl(var(--primary))" name="Tasks Completed" /> {/* Using primary color */}
+                <Bar dataKey="tasks" fill="#3b82f6" name="Tasks Completed" />
                 <Bar dataKey="successRate" fill="#10b981" name="Success Rate (%)" />
               </BarChart>
             </ResponsiveContainer>

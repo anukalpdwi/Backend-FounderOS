@@ -44,10 +44,10 @@ const IntegrationsPanel: React.FC = () => {
   };
 
   return (
-    <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-foreground">Integrations</CardTitle> {/* Updated text color */}
-        <CardDescription className="text-muted-foreground"> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Integrations</CardTitle>
+        <CardDescription className="text-gray-400">
           Connect with third-party services to extend functionality.
         </CardDescription>
       </CardHeader>
@@ -64,14 +64,14 @@ const IntegrationsPanel: React.FC = () => {
                 "flex items-center justify-between p-4 rounded-lg border",
                 isConnected ? "border-fos-green/50 bg-fos-green/10" :
                 isError ? "border-fos-red/50 bg-fos-red/10" :
-                "border-border bg-muted" // Using new theme colors
+                "border-gray-600 bg-white/5"
               )}
             >
               <div className="flex items-center space-x-4">
-                <IconComponent className={cn("h-6 w-6", isConnected ? "text-fos-green" : isError ? "text-fos-red" : "text-muted-foreground")} /> {/* Updated text color */}
+                <IconComponent className={cn("h-6 w-6", isConnected ? "text-fos-green" : isError ? "text-fos-red" : "text-gray-400")} />
                 <div>
-                  <p className="font-medium text-foreground">{integration.name}</p> {/* Updated text color */}
-                  <p className="text-sm text-muted-foreground">{integration.description}</p> {/* Updated text color */}
+                  <p className="font-medium text-white">{integration.name}</p>
+                  <p className="text-sm text-gray-400">{integration.description}</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
@@ -91,7 +91,7 @@ const IntegrationsPanel: React.FC = () => {
                   onClick={() => (isConnected ? handleDisconnect(integration.id) : handleConnect(integration.id))}
                   className={cn(
                     "rounded-md",
-                    isConnected ? "bg-destructive hover:bg-destructive/90" : "bg-primary hover:bg-primary/90" // Using new theme colors
+                    isConnected ? "bg-red-600 hover:bg-red-700" : "bg-fos-blue hover:bg-blue-700"
                   )}
                 >
                   {isConnected ? 'Disconnect' : 'Connect'}

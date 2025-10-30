@@ -14,12 +14,12 @@ const TopBar: React.FC = () => {
   const { setSidebarOpen } = useAppStore(); // Get setSidebarOpen
 
   return (
-    <header className="sticky top-0 z-40 flex items-center justify-between h-16 px-4 md:px-6 bg-background border-b border-border"> {/* Updated background and border */}
+    <header className="sticky top-0 z-40 flex items-center justify-between h-16 px-4 md:px-6 bg-white/10 backdrop-blur-lg border-b border-gray-700">
       {/* Mobile/Desktop Menu Toggle */}
       <Button
         variant="ghost"
         size="icon"
-        className="text-muted-foreground hover:text-foreground hover:bg-accent mr-2" // Updated colors
+        className="text-gray-300 hover:text-white hover:bg-white/10 mr-2" // Removed md:hidden
         onClick={() => setSidebarOpen(true)}
         aria-label="Open sidebar"
       >
@@ -27,18 +27,18 @@ const TopBar: React.FC = () => {
       </Button>
 
       {/* Logo */}
-      <Link to="/" className="flex items-center gap-2 text-xl md:text-2xl font-bold text-foreground"> {/* Updated text color */}
+      <Link to="/" className="flex items-center gap-2 text-xl md:text-2xl font-bold text-white">
         <Rocket className="h-6 w-6 text-fos-blue" />
         <span className="hidden sm:inline">FounderOS</span>
       </Link>
 
       {/* Search Bar (Center) */}
       <div className="relative flex-1 max-w-xs sm:max-w-md mx-auto px-2 sm:px-0">
-        <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> {/* Updated text color */}
+        <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
         <Input
           type="text"
           placeholder="Search activities, agents..."
-          className="w-full pl-9 bg-input border-input text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" // Updated colors
+          className="w-full pl-9 bg-white/5 border-gray-600 text-white placeholder:text-gray-400 rounded-lg focus:border-fos-blue focus:ring-1 focus:ring-fos-blue"
         />
       </div>
 
@@ -46,7 +46,7 @@ const TopBar: React.FC = () => {
       <div className="flex items-center space-x-2 sm:space-x-4">
         {/* Notification Bell */}
         <div className="relative">
-          <Bell className="h-5 w-5 text-muted-foreground hover:text-foreground cursor-pointer" /> {/* Updated text color */}
+          <Bell className="h-5 w-5 text-gray-300 hover:text-white cursor-pointer" />
           <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 rounded-full text-xs">
             3
           </Badge>

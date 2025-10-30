@@ -50,17 +50,17 @@ const ContentPerformanceCharts: React.FC = () => {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-foreground">Content Performance Over Time</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Content Performance Over Time</CardTitle>
         </CardHeader>
         <CardContent className="h-[250px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={performanceOverTimeData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
-              <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-              <YAxis stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-              <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Using popover and border colors */}
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+              <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
+              <YAxis stroke="rgba(255,255,255,0.7)" />
+              <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
               <Legend />
               <Line type="monotone" dataKey="views" stroke="#3b82f6" activeDot={{ r: 8 }} />
               <Line type="monotone" dataKey="clicks" stroke="#10b981" />
@@ -69,17 +69,17 @@ const ContentPerformanceCharts: React.FC = () => {
         </CardContent>
       </Card>
 
-      <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-foreground">Engagement by Platform</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Engagement by Platform</CardTitle>
         </CardHeader>
         <CardContent className="h-[250px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={engagementByPlatformData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
-              <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-              <YAxis stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
-              <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Using popover and border colors */}
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+              <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
+              <YAxis stroke="rgba(255,255,255,0.7)" />
+              <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
               <Legend />
               <Bar dataKey="engagement" fill="#f59e0b" />
             </BarChart>
@@ -87,9 +87,9 @@ const ContentPerformanceCharts: React.FC = () => {
         </CardContent>
       </Card>
 
-      <Card className="text-card-foreground lg:col-span-2"> {/* Removed direct bg, border, shadow, text-white */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-foreground">Content Type Distribution</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Content Type Distribution</CardTitle>
         </CardHeader>
         <CardContent className="h-[250px] flex justify-center items-center">
           <ResponsiveContainer width="100%" height="100%">
@@ -108,7 +108,7 @@ const ContentPerformanceCharts: React.FC = () => {
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Using popover and border colors */}
+              <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>

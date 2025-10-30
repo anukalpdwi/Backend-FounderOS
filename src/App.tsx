@@ -50,7 +50,7 @@ const ClerkWithRoutes = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-foreground"> {/* Updated background and text color */}
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-white">
         <p className="text-xl">Loading application data...</p>
       </div>
     );
@@ -58,7 +58,7 @@ const ClerkWithRoutes = () => {
 
   if (hasError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-destructive"> {/* Updated background and text color */}
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-red-400">
         <p className="text-xl text-center p-4">Error loading application. Please check your Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY in .env) and try again.</p>
       </div>
     );

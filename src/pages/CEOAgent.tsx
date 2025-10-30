@@ -60,18 +60,18 @@ const CEOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">CEO Agent</h1> {/* Updated text color */}
-      <p className="text-muted-foreground mb-8">Executive overview and strategic management.</p> {/* Updated text color */}
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CEO Agent</h1>
+      <p className="text-gray-300 mb-8">Executive overview and strategic management.</p>
 
       {latestReport ? (
         <CEOReportSummary report={latestReport} />
       ) : (
-        <Card className="text-card-foreground p-6 mb-8"> {/* Updated styling */}
+        <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mb-8">
           <CardHeader>
-            <CardTitle className="text-xl font-semibold text-foreground">Latest CEO Report</CardTitle> {/* Updated text color */}
+            <CardTitle className="text-xl font-semibold">Latest CEO Report</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground text-center py-8">No CEO reports available. Generate one to get started!</p> {/* Updated text color */}
+            <p className="text-gray-400 text-center py-8">No CEO reports available. Generate one to get started!</p>
           </CardContent>
         </Card>
       )}
@@ -81,24 +81,24 @@ const CEOAgent: React.FC = () => {
         <CriticalActionItems actionItems={latestReport?.action_items || []} onMarkComplete={handleMarkActionItemComplete} onAddActionItem={handleAddActionItem} />
       </div>
 
-      <Card className="text-card-foreground p-6 mt-8"> {/* Updated styling */}
-        <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-4">CEO Actions</h3> {/* Updated text color */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
+        <h3 className="text-lg sm:text-xl font-semibold mb-4">CEO Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Button
-            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-center gap-2" // Using primary button
+            className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
             onClick={() => setIsGenerateReportModalOpen(true)}
           >
             <FileText className="h-5 w-5" /> Generate New Report
           </Button>
           <Button
             variant="outline"
-            className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
           >
             <Lightbulb className="h-5 w-5" /> Review Strategic Plan
           </Button>
           <Button
             variant="outline"
-            className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
           >
             <ListChecks className="h-5 w-5" /> Delegate Tasks
           </Button>
@@ -118,10 +118,10 @@ const CEOAgent: React.FC = () => {
                 Period
               </Label>
               <Select value={reportPeriod} onValueChange={setReportPeriod}>
-                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                   <SelectValue placeholder="Select report period" />
                 </SelectTrigger>
-                <SelectContent> {/* Removed direct bg, border, text-white */}
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
                     <SelectItem value="Daily">Daily</SelectItem>
                     <SelectItem value="Weekly">Weekly</SelectItem>
                     <SelectItem value="Monthly">Monthly</SelectItem>
@@ -135,10 +135,10 @@ const CEOAgent: React.FC = () => {
                 Focus
               </Label>
               <Select value={reportFocus} onValueChange={setReportFocus}>
-                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                   <SelectValue placeholder="Select report focus" />
                 </SelectTrigger>
-                <SelectContent> {/* Removed direct bg, border, text-white */}
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
                     <SelectItem value="Overall Performance">Overall Performance</SelectItem>
                     <SelectItem value="Financial Health">Financial Health</SelectItem>
                     <SelectItem value="Growth Opportunities">Growth Opportunities</SelectItem>
@@ -147,7 +147,7 @@ const CEOAgent: React.FC = () => {
               </Select>
             </div>
           </div>
-          <Button onClick={handleGenerateReport} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"> {/* Using primary button */}
+          <Button onClick={handleGenerateReport} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
             Generate Report
           </Button>
         </div>

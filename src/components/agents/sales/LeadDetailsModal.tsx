@@ -21,24 +21,24 @@ const LeadDetailsModal: React.FC<LeadDetailsModalProps> = ({ isOpen, onClose, le
       case 'contacted': return 'bg-yellow-500/20 text-yellow-300';
       case 'qualified': return 'bg-green-500/20 text-green-300';
       case 'meeting_booked': return 'bg-purple-500/20 text-purple-300';
-      default: return 'bg-muted text-muted-foreground'; // Fallback to muted
+      default: return 'bg-gray-500/20 text-gray-300';
     }
   };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={`Lead Details: ${lead.company_name}`}>
-      <div className="space-y-4 text-muted-foreground"> {/* Updated text color */}
-        <p><strong className="text-foreground">Contact Name:</strong> {lead.contact_name}</p> {/* Updated strong text color */}
-        <p><strong className="text-foreground">Email:</strong> {lead.email}</p> {/* Updated strong text color */}
-        <p><strong className="text-foreground">Industry:</strong> {lead.industry}</p> {/* Updated strong text color */}
+      <div className="space-y-4 text-gray-300">
+        <p><strong>Contact Name:</strong> {lead.contact_name}</p>
+        <p><strong>Email:</strong> {lead.email}</p>
+        <p><strong>Industry:</strong> {lead.industry}</p>
         <p>
-          <strong className="text-foreground">Status:</strong>{' '} {/* Updated strong text color */}
+          <strong>Status:</strong>{' '}
           <Badge className={cn("text-xs font-normal", getStatusBadgeClass(lead.status))}>
             {lead.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}
           </Badge>
         </p>
-        <p><strong className="text-foreground">Lead Score:</strong> {lead.lead_score}</p> {/* Updated strong text color */}
-        <p><strong className="text-foreground">Created At:</strong> {format(lead.created_at, 'MMM dd, yyyy HH:mm')}</p> {/* Updated strong text color */}
+        <p><strong>Lead Score:</strong> {lead.lead_score}</p>
+        <p><strong>Created At:</strong> {format(lead.created_at, 'MMM dd, yyyy HH:mm')}</p>
       </div>
     </Modal>
   );

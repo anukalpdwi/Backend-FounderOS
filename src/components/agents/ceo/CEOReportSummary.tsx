@@ -10,24 +10,24 @@ interface CEOReportSummaryProps {
 
 const CEOReportSummary: React.FC<CEOReportSummaryProps> = ({ report }) => {
   return (
-    <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-xl font-semibold text-foreground">Latest CEO Report</CardTitle> {/* Updated text color */}
-        <FileText className="h-6 w-6 text-muted-foreground" /> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Latest CEO Report</CardTitle>
+        <FileText className="h-6 w-6 text-gray-400" />
       </CardHeader>
       <CardContent>
-        <p className="text-sm text-muted-foreground mb-4">Generated: {format(report.created_at, 'MMM dd, yyyy HH:mm')}</p> {/* Updated text color */}
-        <p className="text-foreground mb-4">{report.summary}</p> {/* Updated text color */}
+        <p className="text-sm text-gray-400 mb-4">Generated: {format(report.created_at, 'MMM dd, yyyy HH:mm')}</p>
+        <p className="text-gray-200 mb-4">{report.summary}</p>
 
-        <h3 className="text-lg font-semibold text-foreground mb-2">Key Insights:</h3> {/* Updated text color */}
-        <ul className="list-disc list-inside space-y-1 text-muted-foreground mb-4"> {/* Updated text color */}
+        <h3 className="text-lg font-semibold text-white mb-2">Key Insights:</h3>
+        <ul className="list-disc list-inside space-y-1 text-gray-300 mb-4">
           {report.key_insights.map((insight, index) => (
             <li key={index}>{insight}</li>
           ))}
         </ul>
 
-        <h3 className="text-lg font-semibold text-foreground mb-2">Critical Action Items:</h3> {/* Updated text color */}
-        <ul className="list-disc list-inside space-y-1 text-muted-foreground"> {/* Updated text color */}
+        <h3 className="text-lg font-semibold text-white mb-2">Critical Action Items:</h3>
+        <ul className="list-disc list-inside space-y-1 text-gray-300">
           {report.action_items.map((item, index) => (
             <li key={index}>{item}</li>
           ))}

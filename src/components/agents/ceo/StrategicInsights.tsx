@@ -10,25 +10,25 @@ interface StrategicInsightsProps {
 
 const StrategicInsights: React.FC<StrategicInsightsProps> = ({ insights, onGenerateMore }) => {
   return (
-    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-xl font-semibold text-foreground">Strategic Insights</CardTitle> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Strategic Insights</CardTitle>
         <Lightbulb className="h-6 w-6 text-fos-yellow" />
       </CardHeader>
       <CardContent className="flex-1 flex flex-col justify-between">
         {insights.length > 0 ? (
-          <ul className="list-disc list-inside space-y-2 text-muted-foreground mb-4"> {/* Updated text color */}
+          <ul className="list-disc list-inside space-y-2 text-gray-300 mb-4">
             {insights.map((insight, index) => (
               <li key={index}>{insight}</li>
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground text-center py-8">No new strategic insights at the moment.</p> {/* Updated text color */}
+          <p className="text-gray-400 text-center py-8">No new strategic insights at the moment.</p>
         )}
         {onGenerateMore && (
           <Button
             variant="outline"
-            className="w-full mt-auto" // Using default outline button
+            className="w-full mt-auto bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg"
             onClick={onGenerateMore}
           >
             Generate More Insights

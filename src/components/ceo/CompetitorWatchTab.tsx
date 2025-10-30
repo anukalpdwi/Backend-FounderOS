@@ -19,15 +19,15 @@ const CompetitorWatchTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-xl font-semibold text-foreground">Competitor Watch</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Competitor Watch</CardTitle>
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" onClick={handleCustomizeTracking}> {/* Updated colors */}
+            <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleCustomizeTracking}>
               <Settings2 className="h-5 w-5" />
             </Button>
             <Button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center gap-2" // Using primary button
+              className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
               onClick={handleAddCompetitor}
             >
               <Plus className="h-5 w-5" /> Add Competitor
@@ -40,7 +40,7 @@ const CompetitorWatchTab: React.FC = () => {
               <CompetitorCard key={competitor.id} competitor={competitor} />
             ))
           ) : (
-            <p className="text-muted-foreground text-center py-8">No competitors being tracked. Add one to get started!</p> {/* Updated text color */}
+            <p className="text-gray-400 text-center py-8">No competitors being tracked. Add one to get started!</p>
           )}
         </CardContent>
       </Card>

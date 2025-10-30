@@ -27,34 +27,34 @@ const CEOQuickActionsPanel: React.FC = () => {
   };
 
   return (
-    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-foreground">Quick Actions</CardTitle> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 space-y-4">
         <Button
-          className="w-full h-16 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-start gap-4 text-lg" // Using primary button
+          className="w-full h-16 bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-start gap-4 text-lg"
           onClick={handleScheduleFocusTime}
         >
           <CalendarPlus className="h-6 w-6" /> Schedule Focus Time
         </Button>
         <Button
-          className="w-full h-16 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-lg flex items-center justify-start gap-4 text-lg" // Using secondary button
+          className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg"
           onClick={handleReviewFinancials}
         >
           <DollarSign className="h-6 w-6 text-fos-green" /> Review Financials
         </Button>
         <Button
-          className="w-full h-16 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-lg flex items-center justify-start gap-4 text-lg" // Using secondary button
+          className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg"
           onClick={handleCheckTeamProgress}
         >
           <Users className="h-6 w-6 text-fos-yellow" /> Check Team Progress
         </Button>
         <Button
-          className="w-full h-16 bg-secondary hover:bg-secondary/80 text-secondary-foreground rounded-lg flex items-center justify-start gap-4 text-lg" // Using secondary button
+          className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg"
           onClick={handlePlanThisWeek}
         >
-          <LayoutDashboard className="h-6 w-6 text-fos-purple" /> Plan This Week
+          <LayoutDashboard className="h-6 w-6 text-purple-500" /> Plan This Week
         </Button>
       </CardContent>
     </Card>

@@ -30,7 +30,7 @@ const Sidebar: React.FC = () => {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 h-full bg-sidebar border-r border-border p-6 flex flex-col transition-all duration-300 z-50", // Updated background and border
+          "fixed inset-y-0 left-0 h-full bg-white/10 backdrop-blur-lg border-r border-gray-700 p-6 flex flex-col transition-all duration-300 z-50",
           sidebarOpen ? "w-[280px] translate-x-0" : "w-0 -translate-x-full md:w-[80px] md:translate-x-0"
         )}
       >
@@ -39,7 +39,7 @@ const Sidebar: React.FC = () => {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-4 top-4 md:hidden text-muted-foreground hover:text-foreground hover:bg-accent" // Updated colors
+            className="absolute right-4 top-4 md:hidden text-gray-400 hover:text-white hover:bg-white/10"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
           >
@@ -49,8 +49,8 @@ const Sidebar: React.FC = () => {
 
         {/* Logo */}
         <div className="flex items-center gap-3 mb-10">
-          <Rocket className="h-8 w-8 text-primary" /> {/* Using primary for logo accent */}
-          <h1 className={cn("text-2xl font-bold text-foreground", !sidebarOpen && "hidden")}>FounderOS</h1> {/* Updated text color */}
+          <Rocket className="h-8 w-8 text-fos-blue" />
+          <h1 className={cn("text-2xl font-bold text-white", !sidebarOpen && "hidden")}>FounderOS</h1>
         </div>
 
         {/* Navigation */}
@@ -64,8 +64,8 @@ const Sidebar: React.FC = () => {
                 key={item.name}
                 to={item.path}
                 className={cn(
-                  "flex items-center gap-3 p-3 rounded-lg text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors relative", // Updated colors
-                  isActive && "bg-accent text-accent-foreground" // Active state
+                  "flex items-center gap-3 p-3 rounded-lg text-gray-300 hover:bg-white/20 transition-colors relative",
+                  isActive && "bg-gradient-to-r from-fos-blue/50 to-transparent text-white shadow-glow-blue"
                 )}
                 onClick={() => setSidebarOpen(false)} // Close sidebar on navigation click
               >
@@ -77,18 +77,18 @@ const Sidebar: React.FC = () => {
         </nav>
 
         {/* User Profile & Upgrade */}
-        <div className={cn("mt-auto pt-6 border-t border-border", !sidebarOpen && "hidden")}> {/* Updated border */}
+        <div className={cn("mt-auto pt-6 border-t border-gray-700", !sidebarOpen && "hidden")}>
           <div className="flex items-center gap-3 mb-4">
             <Avatar>
               <AvatarImage src={user?.imageUrl || "https://github.com/shadcn.png"} alt={user?.fullName || "User Avatar"} />
               <AvatarFallback>{user?.firstName?.charAt(0) || 'J'}{user?.lastName?.charAt(0) || 'D'}</AvatarFallback>
             </Avatar>
             <div>
-              <p className="font-medium text-foreground">{user?.fullName || "Guest User"}</p> {/* Updated text color */}
-              <p className="text-sm text-muted-foreground">{user?.primaryEmailAddress?.emailAddress || "No Email"}</p> {/* Updated text color */}
+              <p className="font-medium text-white">{user?.fullName || "Guest User"}</p>
+              <p className="text-sm text-gray-400">{user?.primaryEmailAddress?.emailAddress || "No Email"}</p>
             </div>
           </div>
-          <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg"> {/* Using primary button */}
+          <Button className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
             Upgrade Plan
           </Button>
         </div>

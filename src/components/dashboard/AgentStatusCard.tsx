@@ -11,51 +11,51 @@ interface AgentStatusCardProps {
 const AgentStatusCard: React.FC<AgentStatusCardProps> = ({ agent }) => {
   let statusColorClass = '';
   let statusText = '';
-  let textColorClass = ''; // New: for text color based on status
+  let shadowColorClass = '';
 
   switch (agent.status) {
     case 'active':
       statusColorClass = 'bg-fos-green';
       statusText = 'Active';
-      textColorClass = 'text-fos-green';
+      shadowColorClass = 'shadow-glow-green';
       break;
     case 'idle':
       statusColorClass = 'bg-fos-yellow';
       statusText = 'Idle';
-      textColorClass = 'text-fos-yellow';
+      shadowColorClass = 'shadow-glow-yellow';
       break;
     case 'error':
       statusColorClass = 'bg-fos-red';
       statusText = 'Error';
-      textColorClass = 'text-fos-red';
+      shadowColorClass = 'shadow-glow-red';
       break;
   }
 
   const IconComponent = agent.icon;
 
   return (
-    <Card className={cn("text-card-foreground")}> {/* Removed direct bg, border, shadow, text-white */}
+    <Card className={cn("bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white", shadowColorClass)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="flex items-center space-x-3">
           <div className={cn("p-3 rounded-full", statusColorClass)}>
             <IconComponent className="h-6 w-6 text-white" />
           </div>
-          <CardTitle className="text-lg font-semibold text-foreground">{agent.name}</CardTitle> {/* Using foreground */}
+          <CardTitle className="text-lg font-semibold">{agent.name}</CardTitle>
         </div>
         <div className="flex items-center gap-2">
           <span className={cn("h-2.5 w-2.5 rounded-full", statusColorClass)}></span>
-          <span className={cn("text-sm", textColorClass)}>{statusText}</span> {/* Using textColorClass */}
+          <span className="text-sm text-gray-300">{statusText}</span>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground"> {/* Using muted-foreground */}
-          <span className="font-medium text-foreground">Last Action:</span> {agent.lastAction} {/* Using foreground */}
+        <p className="text-sm text-gray-300">
+          <span className="font-medium">Last Action:</span> {agent.lastAction}
         </p>
-        <p className="text-xs text-muted-foreground">{agent.lastActionTime}</p> {/* Using muted-foreground */}
-        <p className="text-sm text-muted-foreground"> {/* Using muted-foreground */}
-          <span className="font-medium text-foreground">Tasks Today:</span> {agent.tasksToday} tasks {/* Using foreground */}
+        <p className="text-xs text-gray-400">{agent.lastActionTime}</p>
+        <p className="text-sm text-gray-300">
+          <span className="font-medium">Tasks Today:</span> {agent.tasksToday} tasks
         </p>
-        <Button variant="outline" className="w-full mt-4"> {/* Using default outline button */}
+        <Button variant="outline" className="w-full mt-4 bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg">
           View Details
         </Button>
       </CardContent>

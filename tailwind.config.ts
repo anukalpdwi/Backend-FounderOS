@@ -55,7 +55,7 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: { // Keeping sidebar specific colors for now, can be merged later if desired
+        sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
           primary: "hsl(var(--sidebar-primary))",
@@ -65,18 +65,17 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        // Custom FounderOS colors (retained for specific status indicators)
+        // Custom FounderOS colors
         'fos-blue': '#3b82f6',
         'fos-green': '#10b981',
         'fos-yellow': '#f59e0b',
         'fos-red': '#ef4444',
-        'fos-purple': '#a855f7', // Added for consistency
       },
       borderRadius: {
-        lg: "var(--radius)",
+        lg: "var(--radius)", // Default shadcn radius
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        xl: "0.75rem", // Slightly less aggressive than 1rem
+        xl: "1rem", // Custom for cards
       },
       keyframes: {
         "accordion-down": {
@@ -101,16 +100,10 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       boxShadow: {
-        // Redefining shadows for a cleaner, more subtle look
-        'sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-        'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
-        'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
-        'xl': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
-        '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
-        'inner': 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
-        'none': 'none',
-        // Removed glow shadows as they are not Vercel-like.
-        // Specific glow effects can be re-added with a more subtle approach if needed.
+        'glow-blue': '0 0 15px rgba(59, 130, 246, 0.5)',
+        'glow-green': '0 0 15px rgba(16, 185, 129, 0.5)',
+        'glow-red': '0 0 15px rgba(239, 68, 68, 0.5)',
+        'glow-yellow': '0 0 15px rgba(245, 158, 11, 0.5)',
       }
     },
   },

@@ -19,21 +19,21 @@ const ExpenseBreakdownChart: React.FC = () => {
 
   if (!latestFinancials || expensesData.length === 0) {
     return (
-      <Card className="text-card-foreground h-[350px] flex flex-col items-center justify-center"> {/* Updated styling */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[350px] flex flex-col items-center justify-center">
         <CardHeader>
-          <CardTitle className="text-xl font-semibold text-foreground">Expense Breakdown</CardTitle> {/* Updated text color */}
+          <CardTitle className="text-xl font-semibold">Expense Breakdown</CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col items-center justify-center">
-          <p className="text-muted-foreground">No expense data available.</p> {/* Updated text color */}
+          <p className="text-gray-400">No expense data available.</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="text-card-foreground h-[350px] flex flex-col"> {/* Updated styling */}
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[350px] flex flex-col">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-foreground">Expense Breakdown</CardTitle> {/* Updated text color */}
+        <CardTitle className="text-xl font-semibold">Expense Breakdown</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 flex justify-center items-center p-0">
         <ResponsiveContainer width="100%" height="100%">
@@ -52,7 +52,7 @@ const ExpenseBreakdownChart: React.FC = () => {
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /> {/* Updated colors */}
+            <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
             <Legend />
           </PieChart>
         </ResponsiveContainer>
