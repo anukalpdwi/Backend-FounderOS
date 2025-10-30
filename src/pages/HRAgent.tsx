@@ -1,14 +1,172 @@
 import React from 'react';
+import HRAgentMetrics from '@/components/agents/hr/HRAgentMetrics';
+import JobPostingsTable from '@/components/agents/hr/JobPostingsTable';
+import ApplicationsOverview from '@/components/agents/hr/ApplicationsOverview';
+import { Button } from '@/components/ui/button';
+import { Plus, Users, FileText } from 'lucide-react';
+import Modal from '@/components/common/Modal';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { showSuccess, showError, showLoading } from '@/utils/toast';
+import { postJob } from '@/lib/api'; // Assuming this API function exists
+import { JobPosting } from '@/types';
 
 const HRAgent: React.FC = () => {
+  const [isPostJobModalOpen, setIsPostJobModalOpen] = React.useState(false);
+  const [jobTitle, setJobTitle] = React.useState('');
+  const [jobDepartment, setJobDepartment] = React.useState('Engineering');
+  const [jobLocation, setJobLocation] = React.useState('Remote');
+  const [jobExperienceLevel, setJobExperienceLevel] = React.useState<JobPosting['experience_level']>('mid');
+  const [jobDescription, setJobDescription] = React.useState('');
+
+  const handlePostJob = async () => {
+    const toastId = showLoading("Posting new job...");
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      // const result = await postJob({ title: jobTitle, department: jobDepartment, location: jobLocation, experience_level: jobExperienceLevel, description: jobDescription });
+      showSuccess(`Job "${jobTitle}" posted successfully!`, toastId);
+      setIsPostJobModalOpen(false);
+      setJobTitle('');
+      setJobDescription('');
+      // In a real app, you'd fetch updated job postings here
+    } catch (error) {
+      showError("Failed to post job.", toastId);
+      console.error("Job posting error:", error);
+    }
+  };
+
   return (
-    <div className="min-h-full p-4">
+    <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">HR Agent</h1>
-      <p className="text-gray-300">Manage job postings and applications.</p>
-      <div className="mt-8 p-6 bg-white/10 backdrop-blur-lg rounded-xl border border-gray-700 text-center">
-        <h2 className="text-xl font-semibold text-white mb-4">HR Agent Dashboard</h2>
-        <p className="text-gray-300">Job postings and applications table will appear here.</p>
+      <p className="text-gray-300 mb-8">Manage your team's talent acquisition and human resources.</p>
+
+      <HRAgentMetrics />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="lg:col-span-2">
+          <JobPostingsTable />
+        </div>
+        <div className="flex flex-col space-y-6">
+          <ApplicationsOverview />
+          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
+            <h3 className="text-xl font-semibold mb-4">HR Actions</h3>
+            <div className="space-y-4">
+              <Button
+                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+                onClick={() => setIsPostJobModalOpen(true)}
+              >
+                <Plus className="h-5 w-5" /> Post New Job
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <Users className="h-5 w-5" /> Manage Applicants
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <FileText className="h-5 w-5" /> Generate HR Report
+              </Button>
+            </div>
+          </Card>
+        </div>
       </div>
+
+      <Modal
+        isOpen={isPostJobModalOpen}
+        onClose={() => {
+          setIsPostJobModalOpen(false);
+          setJobTitle('');
+          setJobDescription('');
+        }}
+        title="Post New Job"
+        description="Fill in the details for the new job posting."
+      >
+        <div>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobTitle" className="text-right">
+                Title
+              </Label>
+              <Input
+                id="jobTitle"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+                className="col-span-3 bg-white/5 border-gray-600 text-white"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobDepartment" className="text-right">
+                Department
+              </Label>
+              <Select value={jobDepartment} onValueChange={setJobDepartment}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select department" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="Engineering">Engineering</SelectItem>
+                    <SelectItem value="Product">Product</SelectItem>
+                    <SelectItem value="Design">Design</SelectItem>
+                    <SelectItem value="Marketing">Marketing</SelectItem>
+                    <SelectItem value="Sales">Sales</SelectItem>
+                    <SelectItem value="HR">HR</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobLocation" className="text-right">
+                Location
+              </Label>
+              <Select value={jobLocation} onValueChange={setJobLocation}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select location" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="Remote">Remote</SelectItem>
+                    <SelectItem value="New York">New York</SelectItem>
+                    <SelectItem value="London">London</SelectItem>
+                    <SelectItem value="San Francisco">San Francisco</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobExperienceLevel" className="text-right">
+                Experience
+              </Label>
+              <Select value={jobExperienceLevel} onValueChange={(value) => setJobExperienceLevel(value as JobPosting['experience_level'])}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select experience level" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="junior">Junior</SelectItem>
+                    <SelectItem value="mid">Mid</SelectItem>
+                    <SelectItem value="senior">Senior</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobDescription" className="text-right">
+                Description
+              </Label>
+              <Textarea
+                id="jobDescription"
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                className="col-span-3 bg-white/5 border-gray-600 text-white h-32"
+                placeholder="Enter job description..."
+              />
+            </div>
+          </div>
+          <Button onClick={handlePostJob} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            Post Job
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 };

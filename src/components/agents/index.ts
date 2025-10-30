@@ -8,3 +8,6 @@ export { default as ContentPerformanceCharts } from './cmo/ContentPerformanceCha
 export { default as CFOMetrics } from './cfo/CFOMetrics';
 export { default as ExpenseBreakdownChart } from './cfo/ExpenseBreakdownChart';
 export { default as RecentTransactionsTable } from './cfo/RecentTransactionsTable';
+export { default as HRAgentMetrics } from './hr/HRAgentMetrics';
+export { default as JobPostingsTable } from './hr/JobPostingsTable';
+export { default as ApplicationsOverview } from './hr/ApplicationsOverview';

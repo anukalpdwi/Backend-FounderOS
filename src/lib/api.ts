@@ -45,6 +45,21 @@ export async function generateReport(reportType: string, reportPeriod: string) {
   return { success: true, message: `Report generated for ${reportPeriod}.` };
 }
 
+export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: string; description: string; }) {
+  console.log(`Simulating API call to post new job: "${jobDetails.title}".`);
+  // In a real application, you would make a fetch call here:
+  // const response = await fetch(`${N8N_BASE_URL}/webhook/hr/post-job`, {
+  //   method: 'POST',
+  //   headers: { 'Content-Type': 'application/json' },
+  //   body: JSON.stringify(jobDetails)
+  // });
+  // if (!response.ok) {
+  //   throw new Error(`API error: ${response.statusText}`);
+  // }
+  // return response.json();
+  return { success: true, message: `Job "${jobDetails.title}" posted.` };
+}
+
 export async function sendAIQuery(query: string) {
   console.log(`Simulating API call for AI query: "${query}".`);
   // In a real application, you would make a fetch call here:

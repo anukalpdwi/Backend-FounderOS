@@ -1,5 +1,5 @@
-import { Activity, AgentStatus, Content, Financials, Lead, Metric } from "@/types";
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users } from "lucide-react";
+import { Activity, AgentStatus, Content, Financials, Lead, Metric, JobPosting, Application } from "@/types";
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
 
 export const mockMetrics: Metric[] = [
   { label: "MRR", value: "$12,450", change: 12, trend: "up", icon: DollarSign },
@@ -60,4 +60,25 @@ export const mockFinancials: Financials[] = [
       { date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), description: "Office Rent", category: "Office", amount: -1000 },
     ],
   },
+];
+
+export const mockJobPostings: JobPosting[] = [
+  { id: "jp1", title: "Senior Software Engineer", department: "Engineering", location: "Remote", status: "open", applications_count: 45, posted_date: new Date(2024, 8, 1), experience_level: "senior" },
+  { id: "jp2", title: "Product Manager", department: "Product", location: "New York", status: "open", applications_count: 22, posted_date: new Date(2024, 8, 10), experience_level: "mid" },
+  { id: "jp3", title: "UX Designer", department: "Design", location: "Remote", status: "draft", applications_count: 0, posted_date: new Date(2024, 9, 5), experience_level: "junior" },
+  { id: "jp4", title: "Marketing Specialist", department: "Marketing", location: "London", status: "closed", applications_count: 60, posted_date: new Date(2024, 7, 15), experience_level: "mid" },
+];
+
+export const mockApplications: Application[] = [
+  { id: "app1", job_id: "jp1", applicant_name: "Emily White", status: "reviewed", applied_date: new Date(2024, 8, 5), score: 85 },
+  { id: "app2", job_id: "jp1", applicant_name: "David Green", status: "interview", applied_date: new Date(2024, 8, 7), score: 92 },
+  { id: "app3", job_id: "jp2", applicant_name: "Sarah Black", status: "new", applied_date: new Date(2024, 8, 12), score: 78 },
+  { id: "app4", job_id: "jp4", applicant_name: "Michael Blue", status: "hired", applied_date: new Date(2024, 7, 20), score: 95 },
+  { id: "app5", job_id: "jp1", applicant_name: "Jessica Red", status: "rejected", applied_date: new Date(2024, 8, 6), score: 60 },
+];
+
+export const mockHRMetrics: Metric[] = [
+  { label: "Open Positions", value: mockJobPostings.filter(j => j.status === 'open').length, change: 1, trend: "up", icon: Briefcase },
+  { label: "New Applications", value: mockApplications.filter(a => a.status === 'new').length, change: 15, trend: "up", icon: FileText },
+  { label: "Interviews Scheduled", value: mockApplications.filter(a => a.status === 'interview').length, change: 5, trend: "up", icon: UserCheck },
 ];

@@ -63,6 +63,26 @@ export interface Financials {
   transactions: { date: Date; description: string; category: string; amount: number }[];
 }
 
+export interface JobPosting {
+  id: string;
+  title: string;
+  department: string;
+  location: string;
+  status: 'open' | 'closed' | 'draft';
+  applications_count: number;
+  posted_date: Date;
+  experience_level: 'junior' | 'mid' | 'senior';
+}
+
+export interface Application {
+  id: string;
+  job_id: string;
+  applicant_name: string;
+  status: 'new' | 'reviewed' | 'interview' | 'rejected' | 'hired';
+  applied_date: Date;
+  score: number;
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
