@@ -32,6 +32,7 @@ if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
 const ClerkWithRoutes = () => {
   const navigate = useNavigate();
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+  const clearAllState = useAppStore((state) => state.clearAllState); // Get clearAllState from store
   const isLoading = useAppStore((state) => state.isLoading);
   const hasError = useAppStore((state) => state.hasError);
 
@@ -56,7 +57,15 @@ const ClerkWithRoutes = () => {
   }
 
   return (
-    <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY} navigate={(to) => navigate(to)}>
+    <ClerkProvider
+      publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
+      navigate={(to) => navigate(to)}
+      afterSignOutUrl="/sign-in" // Redirect to sign-in after logout
+      onSignOutUrl={() => { // Clear state before redirect
+        clearAllState();
+        return "/sign-in"; // Ensure redirect happens
+      }}
+    >
       <Routes>
         <Route path="/sign-in/*" element={<SignInPage />} />
         <Route path="/sign-up/*" element={<SignUpPage />} />
