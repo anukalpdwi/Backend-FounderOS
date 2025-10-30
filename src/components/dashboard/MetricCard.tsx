@@ -1,9 +1,11 @@
+"use client";
+
 import React from 'react';
 import { Metric } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import SparklineChart from '@/components/charts/SparklineChart'; // Updated import path
+import SparklineChart from '@/components/charts/SparklineChart';
 
 interface MetricCardProps {
   metric: Metric;
@@ -13,7 +15,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
   const TrendIcon = metric.trend === 'up' ? ArrowUpRight : ArrowDownRight;
   const trendColor = metric.trend === 'up' ? 'text-fos-green' : 'text-fos-red';
   const iconBgColor = metric.trend === 'up' ? 'bg-fos-green/20' : 'bg-fos-red/20';
-  const IconComponent = metric.icon; // Use the mapped icon component directly
+  const IconComponent = metric.icon;
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
@@ -38,7 +40,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric }) => {
               data={metric.sparkline_data}
               index="name"
               categories={['value']}
-              colors={[metric.trend === 'up' ? '#10b981' : '#ef4444']} {/* Use Tailwind colors */}
+              colors={[metric.trend === 'up' ? '#10b981' : '#ef4444']}
               className="h-full w-full"
             />
           </div>
