@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import Layout from "./components/common/Layout";
-import Dashboard from "./pages/Dashboard";
+import Index from "./pages/Index"; // Import the new Index page
 import SalesAgent from "./pages/SalesAgent";
 import CMOAgent from "./pages/CMOAgent";
 import CFOAgent from "./pages/CFOAgent";
@@ -86,7 +86,7 @@ const ClerkWithRoutes = () => {
                 <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
                   <Layout>
                     <Routes>
-                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/" element={<Index />} /> {/* New homepage route */}
                       <Route path="/ceoagent" element={<CEOAgent />} />
                       <Route path="/salesagent" element={<SalesAgent />} />
                       <Route path="/cmoagent" element={<CMOAgent />} />

@@ -3,54 +3,75 @@ import { Activity } from '@/types';
 import { cn } from '@/lib/utils';
 import { formatDistanceToNow } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, CheckCircle, Clock, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom'; // For navigation on action click
 
 interface ActivityItemProps {
   activity: Activity;
+  onActionClick?: (activity: Activity) => void;
 }
 
-const ActivityItem: React.FC<ActivityItemProps> = ({ activity }) => {
+const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onActionClick }) => {
   const [isExpanded, setIsExpanded] = React.useState(false);
+  const navigate = useNavigate();
 
-  let statusColorClass = '';
-  switch (activity.status) {
-    case 'success':
-      statusColorClass = 'bg-fos-green';
-      break;
-    case 'pending':
-      statusColorClass = 'bg-fos-yellow';
-      break;
-    case 'failed':
-      statusColorClass = 'bg-fos-red';
-      break;
-  }
+  const StatusIcon = activity.status === 'success' ? CheckCircle : activity.status === 'pending' ? Clock : XCircle;
+  const statusColorClass = activity.status === 'success' ? 'text-fos-green' : activity.status === 'pending' ? 'text-fos-yellow' : 'text-fos-red';
+  const statusBadgeClass = activity.status === 'success' ? 'bg-fos-green/20 text-fos-green' : activity.status === 'pending' ? 'bg-fos-yellow/20 text-fos-yellow' : 'bg-fos-red/20 text-fos-red';
+
+  const AgentIcon = activity.agentIcon;
+
+  const handleQuickAction = () => {
+    if (onActionClick) {
+      onActionClick(activity);
+    } else {
+      // Default navigation based on actionType
+      switch (activity.actionType) {
+        case 'post': navigate('/cmoagent'); break;
+        case 'lead_gen': navigate('/salesagent'); break;
+        case 'email': navigate('/salesagent'); break;
+        case 'job_post': navigate('/hragent'); break;
+        case 'meeting': navigate('/ceoagent'); break;
+        case 'design': navigate('/cmoagent'); break; // Creative agent actions might live under CMO
+        case 'finance': navigate('/cfoagent'); break;
+        default: console.log('No specific action for this activity type.');
+      }
+    }
+  };
+
+  const getActionButtonText = (actionType: Activity['actionType']) => {
+    switch (actionType) {
+      case 'post': return 'View Post';
+      case 'lead_gen': return 'View Leads';
+      case 'email': return 'View Campaign';
+      case 'job_post': return 'Review Candidates';
+      case 'meeting': return 'View Calendar';
+      case 'design': return 'View Designs';
+      case 'finance': return 'View Finances';
+      default: return 'View Details';
+    }
+  };
 
   return (
-    <div className="flex items-start space-x-4">
-      <div className="flex flex-col items-center">
-        <div className={cn("h-3 w-3 rounded-full", statusColorClass)}></div>
-        <div className="w-0.5 h-full bg-gray-700 my-1"></div>
+    <div className="flex items-start space-x-4 group">
+      <div className="flex flex-col items-center pt-1">
+        <div className={cn("h-3 w-3 rounded-full", activity.agentColor)}></div>
+        <div className="w-0.5 h-full bg-gray-700 my-1 group-last:h-0"></div> {/* Vertical line, hides for last item */}
       </div>
-      <div className="flex-1 bg-white/5 backdrop-blur-lg border border-gray-700 rounded-lg p-4 mb-4">
+      <div className="flex-1 bg-white/5 backdrop-blur-lg border border-gray-700 rounded-lg p-4 mb-4 transition-all duration-200 hover:border-fos-blue hover:shadow-md">
         <div className="flex justify-between items-center">
-          <p className="text-gray-200 font-medium">{activity.action}</p>
+          <div className="flex items-center gap-2">
+            <div className={cn("p-1 rounded-full", activity.agentColor)}>
+              <AgentIcon className="h-4 w-4 text-white" />
+            </div>
+            <p className="text-gray-200 font-medium">{activity.agent}</p>
+          </div>
           <span className="text-xs text-gray-400">
             {formatDistanceToNow(activity.timestamp, { addSuffix: true })}
           </span>
         </div>
-        <div className="flex items-center space-x-2 mt-2">
-          <Badge
-            className={cn(
-              "text-xs font-normal",
-              activity.status === 'success' && 'bg-fos-green/20 text-fos-green',
-              activity.status === 'pending' && 'bg-fos-yellow/20 text-fos-yellow',
-              activity.status === 'failed' && 'bg-fos-red/20 text-fos-red'
-            )}
-          >
-            {activity.status.charAt(0).toUpperCase() + activity.status.slice(1)}
-          </Badge>
-          <span className="text-sm text-gray-400">by {activity.agent}</span>
-        </div>
+        <p className="text-white text-base mt-2">{activity.action}</p>
         {activity.details && (
           <div className="mt-2">
             <button
@@ -65,6 +86,25 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ activity }) => {
             )}
           </div>
         )}
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-800">
+          <Badge
+            className={cn(
+              "text-xs font-normal flex items-center gap-1",
+              statusBadgeClass
+            )}
+          >
+            <StatusIcon className={cn("h-3 w-3", statusColorClass)} />
+            {activity.status.charAt(0).toUpperCase() + activity.status.slice(1)}
+          </Badge>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-fos-blue hover:bg-white/10 hover:text-white"
+            onClick={handleQuickAction}
+          >
+            {getActionButtonText(activity.actionType)}
+          </Button>
+        </div>
       </div>
     </div>
   );
