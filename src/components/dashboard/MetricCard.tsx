@@ -14,7 +14,7 @@ const MetricCard: React.FC<MetricCardProps> = ({ metric, data }) => {
   const TrendIcon = metric.trend === 'up' ? ArrowUpRight : ArrowDownRight;
   const trendColor = metric.trend === 'up' ? 'text-fos-green' : 'text-fos-red';
   const iconBgColor = metric.trend === 'up' ? 'bg-fos-green/20' : 'bg-fos-red/20';
-  const IconComponent = metric.icon;
+  const IconComponent = metric.icon; // Use the mapped icon component directly
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">

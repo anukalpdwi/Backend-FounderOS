@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport } from '@/types';
-import { mockMetrics } from '@/config/mockData'; // Keep mockMetrics for now as they are aggregated
 import { supabase } from './supabase'; // Import supabase client
 import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
 
@@ -45,7 +44,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   sidebarOpen: true,
   chatOpen: false,
   currentAgent: null,
-  metrics: mockMetrics, // Initialize with mock data, will be updated by fetchInitialData
+  metrics: [], // Initialize as empty, will be populated by fetchInitialData
   leads: [],
   activities: [],
   chatMessages: [],
@@ -175,6 +174,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   fetchInitialData: async () => {
+    // Fetch Metrics
+    const { data: metricsData, error: metricsError } = await supabase
+      .from('metrics')
+      .select('*')
+      .order('updated_at', { ascending: false }); // Assuming we want the latest metrics
+    if (metricsError) console.error("Error fetching metrics:", metricsError);
+    else set({ metrics: metricsData?.map(metric => ({
+      ...metric,
+      icon: iconMap[metric.icon_name] || Home, // Map string name to LucideIcon component
+    })) || [] });
+
     // Fetch Leads
     const { data: leadsData, error: leadsError } = await supabase
       .from('sales_leads')

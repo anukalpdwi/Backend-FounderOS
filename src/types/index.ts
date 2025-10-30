@@ -7,7 +7,8 @@ export interface Metric {
   value: string | number;
   change: number; // percentage
   trend: 'up' | 'down';
-  icon: LucideIcon;
+  icon_name: string; // Store icon name as string for Supabase
+  icon: LucideIcon; // Client-side mapped icon component
 }
 
 export interface AgentStatus {

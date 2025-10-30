@@ -85,6 +85,15 @@ export type Tables = {
     applied_date: string;
     score: number;
   };
+  metrics: { // New table for dashboard metrics
+    id: string;
+    label: string;
+    value: string;
+    change: number;
+    trend: 'up' | 'down';
+    icon_name: string;
+    updated_at: string;
+  };
 }
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
