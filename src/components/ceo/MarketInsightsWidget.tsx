@@ -7,7 +7,7 @@ import { BarChart } from 'lucide-react';
 
 const MarketInsightsWidget: React.FC = () => {
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col min-h-[300px] max-h-[400px]">
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white flex flex-col flex-1">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xl font-semibold">Your Industry Trends 📊</CardTitle>
         <BarChart className="h-6 w-6 text-gray-400" />
@@ -23,7 +23,7 @@ const MarketInsightsWidget: React.FC = () => {
                   <LineChart data={insight.chartData} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
                     <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} />
-                    <YAxis stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} />
+                    <YAxis stroke="rgba(255,255,255,0.7)" tickLine={false} axisLine={false} domain={['auto', 'auto']} />
                     <Tooltip contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }} />
                     <Line type="monotone" dataKey="value" stroke={insight.chartColor || "#3b82f6"} strokeWidth={2} dot={false} />
                   </LineChart>
