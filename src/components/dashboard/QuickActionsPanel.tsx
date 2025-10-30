@@ -25,7 +25,7 @@ const quickActions: QuickAction[] = [
 ];
 
 const QuickActionsPanel: React.FC = () => {
-  const { addContent } = useAppStore();
+  const { addContent, fetchInitialData } = useAppStore();
   const [openModal, setOpenModal] = React.useState<QuickAction['actionType'] | null>(null);
   const [leadIndustry, setLeadIndustry] = React.useState('SaaS');
   const [leadCount, setLeadCount] = React.useState(20);
@@ -35,10 +35,13 @@ const QuickActionsPanel: React.FC = () => {
   const handleGenerateLeads = async () => {
     const toastId = showLoading("Generating leads...");
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await generateLeads(leadIndustry, leadCount); // This is already integrated with Supabase
-      showSuccess(`${leadCount} leads generated for ${leadIndustry} industry!`, toastId);
+      const result = await generateLeads(leadIndustry, leadCount); // This is already integrated with Supabase
+      if (result.success) {
+        showSuccess(`${leadCount} leads generated for ${leadIndustry} industry!`, toastId);
+        fetchInitialData(); // Re-fetch leads to update the table
+      } else {
+        showError("Failed to generate leads.", toastId);
+      }
       setOpenModal(null);
     } catch (error) {
       showError("Failed to generate leads.", toastId);
@@ -61,6 +64,7 @@ const QuickActionsPanel: React.FC = () => {
       setOpenModal(null);
       setContentTopic('');
       setContentType('blog');
+      fetchInitialData(); // Re-fetch content to update the table/calendar
     } catch (error) {
       showError("Failed to create content.", toastId);
       console.error("Content creation error:", error);
