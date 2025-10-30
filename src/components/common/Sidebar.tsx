@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 import { AgentStatus } from '@/types';
 import { useUser } from '@clerk/clerk-react'; // Import useUser from Clerk
+import { sidebarNav, NavItem } from '@/config/sidebarNav'; // Import sidebarNav config
 
-// Map icon_name string to LucideIcon component
+// Map icon_name string to LucideIcon component (kept here as it's used by store.ts for fetching)
 const iconMap: { [key: string]: React.ElementType } = {
   Briefcase, DollarSign, Home, Megaphone, Target, Users, Settings
 };
@@ -18,17 +19,25 @@ const Sidebar: React.FC = () => {
   const { sidebarOpen, agentStatuses } = useAppStore();
   const { user } = useUser(); // Get user data from Clerk
 
-  // Combine static nav items with dynamic agent statuses
-  const navItems: (Omit<AgentStatus, 'icon'> & { icon: React.ElementType, path: string })[] = [
-    { name: "Dashboard", icon: Home, path: "/" },
-    ...agentStatuses.map(agent => ({
+  // Dynamically construct the full navigation list
+  const fullNavItems: NavItem[] = React.useMemo(() => {
+    const agentNavItems: NavItem[] = agentStatuses.map(agent => ({
       name: agent.name,
       icon: iconMap[agent.icon_name] || Briefcase, // Use mapped icon, fallback to Briefcase
       path: `/${agent.name.toLowerCase().replace(/\s/g, '')}`, // e.g., /ceoagent
-      status: agent.status,
-    })),
-    { name: "Settings", icon: Settings, path: "/settings" },
-  ];
+      isAgent: true,
+    }));
+
+    // Insert agentNavItems after the Dashboard and before Settings
+    const dashboardIndex = sidebarNav.findIndex(item => item.name === "Dashboard");
+    const settingsIndex = sidebarNav.findIndex(item => item.name === "Settings");
+
+    const beforeAgents = sidebarNav.slice(0, dashboardIndex + 1);
+    const afterAgents = sidebarNav.slice(settingsIndex);
+
+    return [...beforeAgents, ...agentNavItems, ...afterAgents];
+  }, [agentStatuses]);
+
 
   const currentSidebarWidth = sidebarOpen ? 'w-[280px]' : 'w-[80px]'; 
 
@@ -47,13 +56,20 @@ const Sidebar: React.FC = () => {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-2">
-        {navItems.map((item) => {
+        {fullNavItems.map((item) => {
           const isActive = location.pathname === item.path;
-          const StatusIcon = item.icon;
+          const ItemIcon = item.icon;
           let statusColor = '';
-          if (item.status === 'active') statusColor = 'bg-fos-green';
-          if (item.status === 'idle') statusColor = 'bg-fos-yellow';
-          if (item.status === 'error') statusColor = 'bg-fos-red';
+          
+          // Only show status for agent items
+          if (item.isAgent) {
+            const agentStatus = agentStatuses.find(agent => `/${agent.name.toLowerCase().replace(/\s/g, '')}` === item.path);
+            if (agentStatus) {
+              if (agentStatus.status === 'active') statusColor = 'bg-fos-green';
+              if (agentStatus.status === 'idle') statusColor = 'bg-fos-yellow';
+              if (agentStatus.status === 'error') statusColor = 'bg-fos-red';
+            }
+          }
 
           return (
             <Link
@@ -64,9 +80,9 @@ const Sidebar: React.FC = () => {
                 isActive && "bg-gradient-to-r from-fos-blue/50 to-transparent text-white shadow-glow-blue"
               )}
             >
-              <StatusIcon className="h-5 w-5" />
+              <ItemIcon className="h-5 w-5" />
               <span className="font-medium">{item.name}</span>
-              {item.status && (
+              {item.isAgent && statusColor && (
                 <span className={cn("h-2 w-2 rounded-full absolute right-3", statusColor)}></span>
               )}
             </Link>
