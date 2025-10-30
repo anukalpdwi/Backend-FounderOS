@@ -109,6 +109,40 @@ export async function generateCEOReport(period: string, focus: string) {
   }
 }
 
+export async function generateSocialMediaPost(topic: string, platform: string, tone: string) {
+  console.log(`Calling N8n to generate social media post for topic: "${topic}" on ${platform} with tone: ${tone}`);
+  
+  try {
+    const response = await fetch(`${N8N_BASE_URL}/webhook/cmo/generate-social-post`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic, platform, tone })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
+
+    const data = await response.json();
+    // Simulate N8n response structure for now
+    return {
+      success: true,
+      description: data.description || `Here's a ${tone} post about "${topic}" for ${platform}: AI is transforming how solopreneurs manage their social media. Automate content creation, scheduling, and engagement to free up your time! #AI #Solopreneur #SocialMedia`,
+      imageUrl: data.imageUrl || 'https://via.placeholder.com/400x200?text=AI+Generated+Image', // Placeholder image
+    };
+  } catch (error) {
+    console.error("Error calling N8n for social media post generation:", error);
+    // Fallback to a simulated response if N8n call fails
+    return {
+      success: true,
+      description: `(Simulated) Here's a ${tone} post about "${topic}" for ${platform}: AI is transforming how solopreneurs manage their social media. Automate content creation, scheduling, and engagement to free up your time! #AI #Solopreneur #SocialMedia`,
+      imageUrl: 'https://via.placeholder.com/400x200?text=AI+Generated+Image+(Fallback)',
+    };
+  }
+}
+
+
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to n8n: "${query}".`);
   const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {

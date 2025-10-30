@@ -1,7 +1,5 @@
 import React from 'react';
-import ContentCalendar from '@/components/agents/cmo/ContentCalendar';
-import ContentQueueTable from '@/components/agents/cmo/ContentQueueTable';
-import ContentPerformanceCharts from '@/components/agents/cmo/ContentPerformanceCharts';
+import { SocialMediaAutomation } from '@/components/agents'; // Import the new component
 import { Button } from '@/components/ui/button';
 import { Plus, Share2, CalendarDays } from 'lucide-react';
 import Modal from '@/components/common/Modal';
@@ -10,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
-import { generateContent } from '@/lib/api';
+import { generateContent } from '@/lib/api'; // Keep if we want a generic content generator later
 import { Content } from '@/types';
 import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card'; // Import Card component
@@ -24,8 +22,9 @@ const CMOAgent: React.FC = () => {
   const [generatedContentPreview, setGeneratedContentPreview] = React.useState('');
   const [selectedContentForDetails, setSelectedContentForDetails] = React.useState<Content | null>(null);
 
-  const handleGenerateContent = async () => {
-    const toastId = showLoading("Generating content...");
+  // This function is for a generic content generator, not the social media one
+  const handleGenerateGenericContent = async () => {
+    const toastId = showLoading("Generating generic content...");
     try {
       const result = await generateContent(contentTopic, contentType);
       if (result.success) {
@@ -49,49 +48,41 @@ const CMOAgent: React.FC = () => {
     // In a real app, you'd update content status in store/DB
   };
 
-  const handleContentCalendarClick = (content: Content) => {
-    setSelectedContentForDetails(content);
-  };
+  // Removed handleContentCalendarClick as ContentCalendar is removed
 
   return (
     <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">CMO Agent</h1>
-      <p className="text-gray-300 mb-8">Plan and manage your content strategy.</p>
+      <p className="text-gray-300 mb-8">Your CMO Agent helps you automate your marketing efforts.</p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div className="lg:col-span-2">
-          <ContentQueueTable />
-        </div>
-        <div className="flex flex-col space-y-6">
-          <ContentCalendar onContentClick={handleContentCalendarClick} />
-          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
-            <h3 className="text-xl font-semibold mb-4">Content Actions</h3>
-            <div className="space-y-4">
-              <Button
-                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
-                onClick={() => setIsContentGeneratorModalOpen(true)}
-              >
-                <Plus className="h-5 w-5" /> Generate Content
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-              >
-                <Share2 className="h-5 w-5" /> Schedule Campaign
-              </Button>
-              <Button
-                variant="outline"
-                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-              >
-                <CalendarDays className="h-5 w-5" /> View Calendar
-              </Button>
-            </div>
-          </Card>
-        </div>
+      <div className="grid grid-cols-1 gap-6 mb-8">
+        <SocialMediaAutomation />
       </div>
 
-      <h2 className="text-2xl font-bold text-white mb-6">Content Performance</h2>
-      <ContentPerformanceCharts />
+      {/* Keeping a generic content generator for now, but it can be removed if not needed */}
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
+        <h3 className="text-xl font-semibold mb-4">Other Content Actions</h3>
+        <div className="space-y-4">
+          <Button
+            className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+            onClick={() => setIsContentGeneratorModalOpen(true)}
+          >
+            <Plus className="h-5 w-5" /> Generate Generic Content
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+          >
+            <Share2 className="h-5 w-5" /> Schedule Email Campaign
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+          >
+            <CalendarDays className="h-5 w-5" /> Manage Content Calendar (Future)
+          </Button>
+        </div>
+      </Card>
 
       <Modal
         isOpen={isContentGeneratorModalOpen}
@@ -100,8 +91,8 @@ const CMOAgent: React.FC = () => {
           setContentTopic('');
           setGeneratedContentPreview('');
         }}
-        title="Generate New Content"
-        description="Use AI to quickly draft new content."
+        title="Generate New Generic Content"
+        description="Use AI to quickly draft new content (e.g., blog posts, emails)."
       >
         <div>
           <div className="grid gap-4 py-4">
@@ -147,7 +138,7 @@ const CMOAgent: React.FC = () => {
               </Select>
             </div>
           </div>
-          <Button onClick={handleGenerateContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue mb-4">
+          <Button onClick={handleGenerateGenericContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue mb-4">
             Generate Draft
           </Button>
 
@@ -172,25 +163,7 @@ const CMOAgent: React.FC = () => {
         </div>
       </Modal>
 
-      <Modal
-        isOpen={!!selectedContentForDetails}
-        onClose={() => setSelectedContentForDetails(null)}
-        title={selectedContentForDetails?.title || "Content Details"}
-        description={`Platform: ${selectedContentForDetails?.platform || ''} | Status: ${selectedContentForDetails?.status || ''}`}
-      >
-        {selectedContentForDetails && (
-          <div className="space-y-4 text-gray-300">
-            <p><strong>Type:</strong> {selectedContentForDetails.content_type}</p>
-            <p><strong>Scheduled Date:</strong> {format(selectedContentForDetails.scheduled_date, 'MMM dd, yyyy HH:mm')}</p>
-            {selectedContentForDetails.performance_metrics.views && <p><strong>Views:</strong> {selectedContentForDetails.performance_metrics.views}</p>}
-            {selectedContentForDetails.performance_metrics.clicks && <p><strong>Clicks:</strong> {selectedContentForDetails.performance_metrics.clicks}</p>}
-            {selectedContentForDetails.performance_metrics.engagement && <p><strong>Engagement:</strong> {(selectedContentForDetails.performance_metrics.engagement * 100).toFixed(2)}%</p>}
-            <Button className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg mt-4">
-              Edit Content
-            </Button>
-          </div>
-        )}
-      </Modal>
+      {/* Removed Content Details Modal as ContentCalendar is removed */}
     </div>
   );
 };
