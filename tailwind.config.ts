@@ -18,6 +18,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -62,11 +65,17 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Custom FounderOS colors
+        'fos-blue': '#3b82f6',
+        'fos-green': '#10b981',
+        'fos-yellow': '#f59e0b',
+        'fos-red': '#ef4444',
       },
       borderRadius: {
-        lg: "var(--radius)",
+        lg: "var(--radius)", // Default shadcn radius
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        xl: "1rem", // Custom for cards
       },
       keyframes: {
         "accordion-down": {
@@ -90,6 +99,12 @@ export default {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      boxShadow: {
+        'glow-blue': '0 0 15px rgba(59, 130, 246, 0.5)',
+        'glow-green': '0 0 15px rgba(16, 185, 129, 0.5)',
+        'glow-red': '0 0 15px rgba(239, 68, 68, 0.5)',
+        'glow-yellow': '0 0 15px rgba(245, 158, 11, 0.5)',
+      }
     },
   },
   plugins: [require("tailwindcss-animate")],

@@ -1,0 +1,62 @@
+// Shared TypeScript interfaces will be defined here.
+
+import { LucideIcon } from "lucide-react";
+
+export interface Metric {
+  label: string;
+  value: string | number;
+  change: number; // percentage
+  trend: 'up' | 'down';
+  icon: LucideIcon;
+}
+
+export interface AgentStatus {
+  name: string;
+  status: 'active' | 'idle' | 'error';
+  lastAction: string;
+  lastActionTime: string;
+  tasksToday: number;
+  icon: LucideIcon;
+}
+
+export interface Activity {
+  id: string;
+  agent: string;
+  action: string;
+  timestamp: Date;
+  status: 'success' | 'pending' | 'failed';
+  details?: string;
+}
+
+export interface Lead {
+  id: string;
+  company_name: string;
+  contact_name: string;
+  email: string;
+  status: 'new' | 'contacted' | 'qualified' | 'meeting_booked';
+  lead_score: number;
+  industry: string;
+  created_at: Date;
+}
+
+export interface Content {
+  id: string;
+  title: string;
+  content_type: 'blog' | 'social' | 'email';
+  status: 'draft' | 'scheduled' | 'published';
+  platform: string;
+  scheduled_date: Date;
+  performance_metrics: {
+    views?: number;
+    clicks?: number;
+    engagement?: number;
+  };
+}
+
+export interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  timestamp: Date;
+  data?: any; // For structured data (tables, charts)
+}

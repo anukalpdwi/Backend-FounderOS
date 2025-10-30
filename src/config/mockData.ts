@@ -1,0 +1,39 @@
+import { Activity, AgentStatus, Content, Lead, Metric } from "@/types";
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users } from "lucide-react";
+
+export const mockMetrics: Metric[] = [
+  { label: "MRR", value: "$12,450", change: 12, trend: "up", icon: DollarSign },
+  { label: "Runway", value: "8.5 months", change: -0.5, trend: "down", icon: Home },
+  { label: "Leads Today", value: 23, change: 45, trend: "up", icon: Target },
+  { label: "Content Published", value: "5 this week", change: 2, trend: "up", icon: Megaphone },
+];
+
+export const mockAgentStatuses: AgentStatus[] = [
+  { name: "CEO Agent", status: "active", lastAction: "Reviewed Q3 report", lastActionTime: "5 minutes ago", tasksToday: 12, icon: Briefcase },
+  { name: "Sales Agent", status: "idle", lastAction: "Generated 20 leads", lastActionTime: "1 hour ago", tasksToday: 20, icon: Target },
+  { name: "CMO Agent", status: "error", lastAction: "Failed to publish blog post", lastActionTime: "30 minutes ago", tasksToday: 5, icon: Megaphone },
+  { name: "CFO Agent", status: "active", lastAction: "Analyzed monthly burn", lastActionTime: "10 minutes ago", tasksToday: 8, icon: DollarSign },
+  { name: "HR Agent", status: "idle", lastAction: "Posted new job opening", lastActionTime: "2 hours ago", tasksToday: 3, icon: Users },
+];
+
+export const mockActivities: Activity[] = [
+  { id: "1", agent: "Sales Agent", action: "Generated 20 new leads from SaaS industry.", timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), status: "success" },
+  { id: "2", agent: "CMO Agent", action: "Scheduled blog post 'Future of AI in Business' for tomorrow.", timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000), status: "pending" },
+  { id: "3", agent: "CFO Agent", action: "Identified $500/month savings in software subscriptions.", timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), status: "success" },
+  { id: "4", agent: "HR Agent", action: "Posted 'Senior AI Engineer' role on LinkedIn.", timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000), status: "success" },
+  { id: "5", agent: "CEO Agent", action: "Reviewed weekly performance summary.", timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000), status: "success" },
+];
+
+export const mockLeads: Lead[] = [
+  { id: "1", company_name: "InnovateX", contact_name: "Alice Smith", email: "alice@innovatex.com", status: "new", lead_score: 75, industry: "SaaS", created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000) },
+  { id: "2", company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Healthcare", created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
+  { id: "3", company_name: "EcomSolutions", contact_name: "Charlie Brown", email: "charlie@ecomsolutions.com", status: "qualified", lead_score: 90, industry: "E-commerce", created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000) },
+  { id: "4", company_name: "DataDriven", contact_name: "Diana Prince", email: "diana@datadriven.com", status: "meeting_booked", lead_score: 88, industry: "SaaS", created_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000) },
+  { id: "5", company_name: "FutureAI", contact_name: "Eve Adams", email: "eve@futureai.com", status: "new", lead_score: 68, industry: "AI", created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000) },
+];
+
+export const mockContent: Content[] = [
+  { id: "1", title: "The Rise of AI in Business", content_type: "blog", status: "published", platform: "Website", scheduled_date: new Date(2024, 9, 1), performance_metrics: { views: 1200, clicks: 150, engagement: 0.12 } },
+  { id: "2", title: "5 Tips for Q4 Sales", content_type: "social", status: "scheduled", platform: "LinkedIn", scheduled_date: new Date(2024, 9, 15), performance_metrics: {} },
+  { id: "3", title: "Weekly Newsletter: AI Updates", content_type: "email", status: "draft", platform: "Mailchimp", scheduled_date: new Date(2024, 9, 20), performance_metrics: {} },
+];
