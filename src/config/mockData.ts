@@ -1,4 +1,4 @@
-import { Activity, AgentStatus, Content, Financials, Lead, Metric, JobPosting, Application } from "@/types";
+import { Activity, AgentStatus, Content, Financials, Lead, Metric, JobPosting, Application, CEOReport } from "@/types";
 import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
 
 export const mockMetrics: Metric[] = [
@@ -81,4 +81,41 @@ export const mockHRMetrics: Metric[] = [
   { label: "Open Positions", value: mockJobPostings.filter(j => j.status === 'open').length, change: 1, trend: "up", icon: Briefcase },
   { label: "New Applications", value: mockApplications.filter(a => a.status === 'new').length, change: 15, trend: "up", icon: FileText },
   { label: "Interviews Scheduled", value: mockApplications.filter(a => a.status === 'interview').length, change: 5, trend: "up", icon: UserCheck },
+];
+
+export const mockCEOReports: CEOReport[] = [
+  {
+    id: "ceo1",
+    created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2 days ago
+    summary: "Overall company performance for the last quarter shows strong growth in MRR and lead generation, but a slight increase in burn rate. Marketing efforts are yielding good results, while HR is actively filling key engineering roles.",
+    key_insights: [
+      "MRR increased by 12% quarter-over-quarter, exceeding targets.",
+      "Sales generated 120 new qualified leads, a 15% increase.",
+      "Monthly burn rate increased by 5% due to new hires and software investments.",
+      "Content engagement metrics are positive, with blog views up 20%.",
+      "Two critical senior engineering roles are still open, impacting product roadmap.",
+    ],
+    action_items: [
+      "Review Q4 budget with CFO to optimize spending.",
+      "Prioritize hiring for senior engineering roles with HR.",
+      "Strategize with CMO on new content initiatives for Q1.",
+      "Evaluate new sales tools to further boost lead qualification.",
+    ],
+  },
+  {
+    id: "ceo2",
+    created_at: new Date(Date.now() - 9 * 24 * 60 * 60 * 1000), // 9 days ago
+    summary: "Last week's performance was stable. Sales hit targets, marketing campaigns are performing as expected, and financial health remains solid. HR is making progress on open roles.",
+    key_insights: [
+      "Sales team successfully closed 3 major deals.",
+      "CMO launched a new social media campaign with good initial engagement.",
+      "CFO confirmed healthy cash reserves for the next 8 months.",
+      "HR has moved 5 candidates to the interview stage for open positions.",
+    ],
+    action_items: [
+      "Follow up on the progress of the new social media campaign.",
+      "Discuss potential new market expansion with the Sales Agent.",
+      "Review the long-term financial projections with the CFO.",
+    ],
+  },
 ];

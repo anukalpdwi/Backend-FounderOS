@@ -83,6 +83,14 @@ export interface Application {
   score: number;
 }
 
+export interface CEOReport {
+  id: string;
+  created_at: Date;
+  summary: string;
+  key_insights: string[];
+  action_items: string[];
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';

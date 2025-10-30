@@ -1,14 +1,139 @@
 import React from 'react';
+import CEOReportSummary from '@/components/agents/ceo/CEOReportSummary';
+import StrategicInsights from '@/components/agents/ceo/StrategicInsights';
+import CriticalActionItems from '@/components/agents/ceo/CriticalActionItems';
+import { Button } from '@/components/ui/button';
+import { FileText, Lightbulb, ListChecks } from 'lucide-react';
+import Modal from '@/components/common/Modal';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { showSuccess, showError, showLoading } from '@/utils/toast';
+import { generateCEOReport } from '@/lib/api'; // Assuming this API function exists
+import { mockCEOReports } from '@/config/mockData';
 
 const CEOAgent: React.FC = () => {
+  const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
+  const [reportPeriod, setReportPeriod] = React.useState('Quarterly');
+  const [reportFocus, setReportFocus] = React.useState('Overall Performance');
+
+  // For now, use the latest mock report
+  const latestReport = mockCEOReports[0];
+
+  const handleGenerateReport = async () => {
+    const toastId = showLoading("Generating CEO report...");
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      // const result = await generateCEOReport(reportPeriod, reportFocus);
+      showSuccess(`CEO ${reportPeriod} report focusing on ${reportFocus} generated!`, toastId);
+      setIsGenerateReportModalOpen(false);
+      // In a real app, you'd fetch updated reports here
+    } catch (error) {
+      showError("Failed to generate report.", toastId);
+      console.error("CEO report generation error:", error);
+    }
+  };
+
+  const handleGenerateMoreInsights = () => {
+    showSuccess("Generating more strategic insights...");
+    // Simulate generating more insights
+  };
+
+  const handleAddActionItem = () => {
+    showSuccess("Opening modal to add action item...");
+    // Open a modal or navigate to a form to add an action item
+  };
+
+  const handleMarkActionItemComplete = (item: string) => {
+    showSuccess(`Action item "${item}" marked as complete!`);
+    // Update state/DB to mark item as complete
+  };
+
   return (
-    <div className="min-h-full p-4">
+    <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">CEO Agent</h1>
-      <p className="text-gray-300">Get executive summaries and strategic recommendations.</p>
-      <div className="mt-8 p-6 bg-white/10 backdrop-blur-lg rounded-xl border border-gray-700 text-center">
-        <h2 className="text-xl font-semibold text-white mb-4">CEO Agent Dashboard</h2>
-        <p className="text-gray-300">Executive summary, agent performance, and recommendations will appear here.</p>
+      <p className="text-gray-300 mb-8">Executive overview and strategic management.</p>
+
+      {latestReport && <CEOReportSummary report={latestReport} />}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
+        <StrategicInsights insights={latestReport?.key_insights || []} onGenerateMore={handleGenerateMoreInsights} />
+        <CriticalActionItems actionItems={latestReport?.action_items || []} onMarkComplete={handleMarkActionItemComplete} onAddActionItem={handleAddActionItem} />
       </div>
+
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
+        <h3 className="text-xl font-semibold mb-4">CEO Actions</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Button
+            className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+            onClick={() => setIsGenerateReportModalOpen(true)}
+          >
+            <FileText className="h-5 w-5" /> Generate New Report
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+          >
+            <Lightbulb className="h-5 w-5" /> Review Strategic Plan
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+          >
+            <ListChecks className="h-5 w-5" /> Delegate Tasks
+          </Button>
+        </div>
+      </Card>
+
+      <Modal
+        isOpen={isGenerateReportModalOpen}
+        onClose={() => setIsGenerateReportModalOpen(false)}
+        title="Generate New CEO Report"
+        description="Configure the parameters for your executive report."
+      >
+        <div>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportPeriod" className="text-right">
+                Period
+              </Label>
+              <Select value={reportPeriod} onValueChange={setReportPeriod}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select report period" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="Daily">Daily</SelectItem>
+                    <SelectItem value="Weekly">Weekly</SelectItem>
+                    <SelectItem value="Monthly">Monthly</SelectItem>
+                    <SelectItem value="Quarterly">Quarterly</SelectItem>
+                    <SelectItem value="Annual">Annual</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportFocus" className="text-right">
+                Focus
+              </Label>
+              <Select value={reportFocus} onValueChange={setReportFocus}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select report focus" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="Overall Performance">Overall Performance</SelectItem>
+                    <SelectItem value="Financial Health">Financial Health</SelectItem>
+                    <SelectItem value="Growth Opportunities">Growth Opportunities</SelectItem>
+                    <SelectItem value="Operational Efficiency">Operational Efficiency</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <Button onClick={handleGenerateReport} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            Generate Report
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 };

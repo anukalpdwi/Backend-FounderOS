@@ -11,3 +11,6 @@ export { default as RecentTransactionsTable } from './cfo/RecentTransactionsTabl
 export { default as HRAgentMetrics } from './hr/HRAgentMetrics';
 export { default as JobPostingsTable } from './hr/JobPostingsTable';
 export { default as ApplicationsOverview } from './hr/ApplicationsOverview';
+export { default as CEOReportSummary } from './ceo/CEOReportSummary';
+export { default as StrategicInsights } from './ceo/StrategicInsights';
+export { default as CriticalActionItems } from './ceo/CriticalActionItems';
