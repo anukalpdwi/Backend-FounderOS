@@ -92,7 +92,7 @@ const ContentQueueTable: React.FC = () => {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-white/5">
-              <TableHead className="w-[200px] text-gray-300">Title</TableHead>
+              <TableHead className="text-gray-300">Title</TableHead>
               <TableHead className="text-gray-300">Type</TableHead>
               <TableHead className="text-gray-300">Status</TableHead>
               <TableHead className="text-gray-300">Platform</TableHead>

@@ -107,7 +107,7 @@ const LeadsTable: React.FC<LeadsTableProps> = ({ onViewDetails }) => {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-white/5">
-              <TableHead className="w-[200px] text-gray-300">Company</TableHead>
+              <TableHead className="text-gray-300">Company</TableHead>
               <TableHead className="text-gray-300">Contact</TableHead>
               <TableHead className="text-gray-300">Email</TableHead>
               <TableHead className="text-gray-300">Status</TableHead>

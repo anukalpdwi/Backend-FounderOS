@@ -77,7 +77,7 @@ const RecentTransactionsTable: React.FC = () => {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-white/5">
-              <TableHead className="w-[150px] text-gray-300">Date</TableHead>
+              <TableHead className="text-gray-300">Date</TableHead>
               <TableHead className="text-gray-300">Description</TableHead>
               <TableHead className="text-gray-300">Category</TableHead>
               <TableHead className="text-right text-gray-300">Amount</TableHead>
