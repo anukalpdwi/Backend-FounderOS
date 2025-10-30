@@ -1,7 +1,8 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
+import { mockActivities, mockAgentActionCards, mockQuickStats } from '@/config/mockData'; // Import mock data
 
 interface AppState {
   // UI state
@@ -23,6 +24,8 @@ interface AppState {
   applications: Application[];
   ceoReports: CEOReport[];
   reports: Report[]; // New state for general reports
+  agentActionCards: AgentActionCard[]; // New state for homepage agent cards
+  quickStats: QuickStat[]; // New state for homepage quick stats
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -38,7 +41,10 @@ interface AppState {
   addReport: (report: Omit<Report, 'id' | 'created_at'>) => Promise<void>; // New action to add reports
   fetchInitialData: () => Promise<void>;
   clearAllState: () => void; // New action to clear all state
+  startActivityRefresh: () => void; // New action to start activity refresh
 }
+
+let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
 
 export const useAppStore = create<AppState>((set, get) => ({
   sidebarOpen: true,
@@ -57,6 +63,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   applications: [],
   ceoReports: [],
   reports: [], // Initialize new reports state
+  agentActionCards: mockAgentActionCards, // Initialize with mock data
+  quickStats: mockQuickStats, // Initialize with mock data
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -64,25 +72,31 @@ export const useAppStore = create<AppState>((set, get) => ({
   updateMetrics: (metrics) => set({ metrics }),
 
   addActivity: async (activity) => {
-    const { data, error } = await supabase
-      .from('agent_activity')
-      .insert({
-        agent: activity.agent,
-        action: activity.action,
-        timestamp: activity.timestamp.toISOString(),
-        status: activity.status,
-        details: activity.details,
-      })
-      .select();
+    // For now, we'll just add to the local state.
+    // In a real app, this would also involve Supabase insertion.
+    set((state) => ({
+      activities: [{ ...activity, id: Date.now().toString() }, ...state.activities] // Add with a new local ID
+    }));
 
-    if (error) {
-      console.error("Supabase error adding activity:", error);
-      // Optionally, handle error in UI
-    } else if (data && data.length > 0) {
-      set((state) => ({
-        activities: [{ ...activity, id: data[0].id }, ...state.activities] // Add with Supabase ID
-      }));
-    }
+    // Optional: If you want to persist activities to Supabase
+    // const { data, error } = await supabase
+    //   .from('agent_activity')
+    //   .insert({
+    //     agent: activity.agent,
+    //     action: activity.action,
+    //     timestamp: activity.timestamp.toISOString(),
+    //     status: activity.status,
+    //     details: activity.details,
+    //   })
+    //   .select();
+
+    // if (error) {
+    //   console.error("Supabase error adding activity:", error);
+    // } else if (data && data.length > 0) {
+    //   set((state) => ({
+    //     activities: [{ ...activity, id: data[0].id }, ...state.activities] // Add with Supabase ID
+    //   }));
+    // }
   },
 
   addChatMessage: async (message) => {
@@ -209,7 +223,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ metrics: metricsData?.map(metric => ({
         ...metric,
-        icon: iconMap[metric.icon_name] || Home, // Map string name to LucideIcon component
+        icon: iconMap[metric.icon_name] || iconMap.Home, // Map string name to LucideIcon component
         sparkline_data: metric.sparkline_data || [], // Ensure sparkline_data is an array
       })) || [] });
 
@@ -224,16 +238,19 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
 
-      // Fetch Activities
-      const { data: activitiesData, error: activitiesError } = await supabase
-        .from('agent_activity')
-        .select('*')
-        .order('timestamp', { ascending: false });
-      if (activitiesError) {
-        console.error("Error fetching activities:", activitiesError);
-        throw activitiesError;
-      }
-      set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
+      // Fetch Activities (now from mock data, or could be from Supabase if desired)
+      // For now, we'll use mock data for the new homepage activity feed
+      // If you want to persist activities, you'd fetch from 'agent_activity' table
+      // const { data: activitiesData, error: activitiesError } = await supabase
+      //   .from('agent_activity')
+      //   .select('*')
+      //   .order('timestamp', { ascending: false });
+      // if (activitiesError) {
+      //   console.error("Error fetching activities:", activitiesError);
+      //   throw activitiesError;
+      // }
+      // set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
+      set({ activities: mockActivities }); // Use mock data for activities
 
       // Fetch Chat Messages
       const { data: chatMessagesData, error: chatMessagesError } = await supabase
@@ -256,7 +273,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ agentStatuses: agentStatusesData?.map(status => ({
         ...status,
-        icon: iconMap[status.icon_name] || Home, // Map string name to LucideIcon component
+        icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
         lastActionTime: status.last_action_time, // Keep as string for now
       })) || [] });
 
@@ -338,23 +355,51 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  clearAllState: () => set({
-    metrics: [],
-    leads: [],
-    activities: [],
-    chatMessages: [],
-    agentStatuses: [],
-    content: [],
-    financials: [],
-    jobPostings: [],
-    applications: [],
-    ceoReports: [],
-    reports: [],
-    // Keep UI states as they might be needed for redirect or initial load
-    // sidebarOpen: true,
-    // chatOpen: false,
-    // currentAgent: null,
-    // isLoading: true,
-    // hasError: false,
-  }),
+  clearAllState: () => {
+    if (activityRefreshInterval) {
+      clearInterval(activityRefreshInterval);
+      activityRefreshInterval = null;
+    }
+    set({
+      metrics: [],
+      leads: [],
+      activities: [],
+      chatMessages: [],
+      agentStatuses: [],
+      content: [],
+      financials: [],
+      jobPostings: [],
+      applications: [],
+      ceoReports: [],
+      reports: [],
+      agentActionCards: mockAgentActionCards, // Reset to initial mock data
+      quickStats: mockQuickStats, // Reset to initial mock data
+      // Keep UI states as they might be needed for redirect or initial load
+      // sidebarOpen: true,
+      // chatOpen: false,
+      // currentAgent: null,
+      // isLoading: true,
+      // hasError: false,
+    });
+  },
+
+  startActivityRefresh: () => {
+    if (activityRefreshInterval) {
+      clearInterval(activityRefreshInterval);
+    }
+    activityRefreshInterval = setInterval(() => {
+      const newActivity: Activity = {
+        id: Date.now().toString(),
+        agent: "Social Media Agent",
+        agentIcon: iconMap.Megaphone,
+        agentColor: "bg-purple-500",
+        action: "Posted a new update to Twitter",
+        details: `AI-generated tweet about "Founder Productivity"`,
+        timestamp: new Date(),
+        status: 'success',
+        actionType: 'post',
+      };
+      get().addActivity(newActivity);
+    }, 30000); // Add a new activity every 30 seconds
+  },
 }));

@@ -23,11 +23,14 @@ export interface AgentStatus {
 
 export interface Activity {
   id: string;
-  agent: string;
-  action: string;
+  agent: string; // "Social Agent", "Sales Agent", etc.
+  agentIcon: LucideIcon; // Icon component for the agent
+  agentColor: string; // Tailwind color class for the agent dot/icon background
+  action: string; // "Posted to Twitter", "Generated 20 leads"
+  details?: string; // Extra info
   timestamp: Date;
   status: 'success' | 'pending' | 'failed';
-  details?: string;
+  actionType: 'post' | 'lead_gen' | 'email' | 'job_post' | 'meeting' | 'design' | 'finance' | 'other'; // Type of action for quick buttons
 }
 
 export interface Lead {
@@ -107,4 +110,24 @@ export interface Message {
   content: string;
   timestamp: Date;
   data?: any; // For structured data (tables, charts)
+}
+
+// New interfaces for the homepage
+export interface AgentActionCard {
+  agent: string;
+  icon: LucideIcon;
+  gradient: string; // Tailwind gradient class, e.g., "from-purple-500 to-purple-700"
+  title: string;
+  description: string;
+  lastActivity: string;
+  lastActivityTime: Date;
+  buttonText: string;
+  path: string; // Path to navigate to on click
+}
+
+export interface QuickStat {
+  label: string;
+  value: string | number;
+  icon: LucideIcon;
+  path: string; // Path to navigate to on click
 }
