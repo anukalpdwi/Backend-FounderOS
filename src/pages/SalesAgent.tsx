@@ -10,8 +10,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateLeads } from '@/lib/api';
+import { useAppStore } from '@/lib/store';
 
 const SalesAgent: React.FC = () => {
+  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
   const [isGenerateLeadsModalOpen, setIsGenerateLeadsModalOpen] = React.useState(false);
   const [leadIndustry, setLeadIndustry] = React.useState('SaaS');
   const [leadCount, setLeadCount] = React.useState(20);
@@ -22,7 +24,7 @@ const SalesAgent: React.FC = () => {
       const result = await generateLeads(leadIndustry, leadCount);
       if (result.success) {
         showSuccess(`${leadCount} leads generated for ${leadIndustry} industry!`, toastId);
-        // In a real app, you'd fetch updated leads here
+        fetchInitialData(); // Re-fetch leads to update the table
       } else {
         showError("Failed to generate leads.", toastId);
       }

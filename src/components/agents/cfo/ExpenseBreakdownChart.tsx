@@ -1,18 +1,34 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { mockFinancials } from '@/config/mockData';
+import { useAppStore } from '@/lib/store';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#a855f7'];
 
 const ExpenseBreakdownChart: React.FC = () => {
+  const { financials } = useAppStore();
+  const latestFinancials = financials[0];
+
   const expensesData = React.useMemo(() => {
-    const financials = mockFinancials[0]; // Get the first (or most recent) financial record
-    return financials.expenses.map(expense => ({
+    if (!latestFinancials) return [];
+    return latestFinancials.expenses.map(expense => ({
       name: expense.category,
       value: expense.amount,
     }));
-  }, [mockFinancials]);
+  }, [latestFinancials]);
+
+  if (!latestFinancials || expensesData.length === 0) {
+    return (
+      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[350px] flex flex-col items-center justify-center">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold">Expense Breakdown</CardTitle>
+        </CardHeader>
+        <CardContent className="flex-1 flex flex-col items-center justify-center">
+          <p className="text-gray-400">No expense data available.</p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[350px] flex flex-col">

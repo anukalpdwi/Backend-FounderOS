@@ -49,6 +49,9 @@ export type Tables = {
     platforms: string[];
     description: string;
     experience_level: string;
+    department: string; // Added missing department
+    location: string; // Added missing location
+    status: 'open' | 'closed' | 'draft'; // Added missing status
   };
   agent_activity: {
     id: string;
@@ -64,6 +67,23 @@ export type Tables = {
     content: string;
     timestamp: string;
     data?: any;
+  };
+  agent_statuses: { // New table for agent statuses
+    id: string;
+    name: string;
+    status: 'active' | 'idle' | 'error';
+    last_action: string;
+    last_action_time: string; // Stored as string for simplicity, could be timestamp
+    tasks_today: number;
+    icon_name: string; // Store icon name as string, map to LucideIcon in component
+  };
+  applications: { // New table for job applications
+    id: string;
+    job_id: string;
+    applicant_name: string;
+    status: 'new' | 'reviewed' | 'interview' | 'rejected' | 'hired';
+    applied_date: string;
+    score: number;
   };
 }
 

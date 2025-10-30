@@ -17,6 +17,7 @@ import { MoreHorizontal, Search, ChevronLeft, ChevronRight, ChevronsLeft, Chevro
 import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const LeadsTable: React.FC = () => {
   const { leads } = useAppStore();

@@ -8,11 +8,12 @@ import Modal from '@/components/common/Modal';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateReport } from '@/lib/api'; // Assuming this API function exists
+import { useAppStore } from '@/lib/store';
 
 const CFOAgent: React.FC = () => {
+  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
   const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
   const [reportType, setReportType] = React.useState('monthly');
   const [reportPeriod, setReportPeriod] = React.useState('October 2024'); // Example
@@ -25,6 +26,7 @@ const CFOAgent: React.FC = () => {
       // const result = await generateReport(reportType, reportPeriod);
       showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
       setIsGenerateReportModalOpen(false);
+      fetchInitialData(); // Re-fetch financials if reports affect them
     } catch (error) {
       showError("Failed to generate report.", toastId);
       console.error("Report generation error:", error);

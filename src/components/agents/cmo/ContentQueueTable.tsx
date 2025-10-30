@@ -17,17 +17,17 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
-import { mockContent } from '@/config/mockData';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const ContentQueueTable: React.FC = () => {
-  // Using mockContent directly for now, can be replaced with Zustand store later
+  const { content } = useAppStore();
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filterStatus, setFilterStatus] = React.useState('all');
   const [filterType, setFilterType] = React.useState('all');
   const [currentPage, setCurrentPage] = React.useState(1);
   const [contentPerPage] = React.useState(10);
 
-  const filteredContent = mockContent.filter((item) => {
+  const filteredContent = content.filter((item) => {
     const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           item.platform.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || item.status === filterStatus;

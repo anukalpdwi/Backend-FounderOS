@@ -16,11 +16,12 @@ import { MoreHorizontal, Search, ChevronLeft, ChevronRight, ChevronsLeft, Chevro
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
-import { mockFinancials } from '@/config/mockData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAppStore } from '@/lib/store';
 
 const RecentTransactionsTable: React.FC = () => {
-  const transactions = mockFinancials[0]?.transactions || []; // Get transactions from mock data
+  const { financials } = useAppStore();
+  const transactions = financials[0]?.transactions || []; // Get transactions from the most recent financial record
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filterCategory, setFilterCategory] = React.useState('all');
   const [currentPage, setCurrentPage] = React.useState(1);

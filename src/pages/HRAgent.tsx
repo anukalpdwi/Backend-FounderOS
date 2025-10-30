@@ -10,10 +10,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
-import { postJob } from '@/lib/api'; // Assuming this API function exists
+import { postJob } from '@/lib/api';
 import { JobPosting } from '@/types';
+import { useAppStore } from '@/lib/store';
 
 const HRAgent: React.FC = () => {
+  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
   const [isPostJobModalOpen, setIsPostJobModalOpen] = React.useState(false);
   const [jobTitle, setJobTitle] = React.useState('');
   const [jobDepartment, setJobDepartment] = React.useState('Engineering');
@@ -24,16 +26,24 @@ const HRAgent: React.FC = () => {
   const handlePostJob = async () => {
     const toastId = showLoading("Posting new job...");
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await postJob({ title: jobTitle, department: jobDepartment, location: jobLocation, experience_level: jobExperienceLevel, description: jobDescription });
-      showSuccess(`Job "${jobTitle}" posted successfully!`, toastId);
-      setIsPostJobModalOpen(false);
-      setJobTitle('');
-      setJobDescription('');
-      // In a real app, you'd fetch updated job postings here
+      const result = await postJob({
+        title: jobTitle,
+        department: jobDepartment,
+        location: jobLocation,
+        experience_level: jobExperienceLevel,
+        description: jobDescription
+      });
+      if (result.success) {
+        showSuccess(`Job "${jobTitle}" posted successfully!`, toastId);
+        setIsPostJobModalOpen(false);
+        setJobTitle('');
+        setJobDescription('');
+        fetchInitialData(); // Re-fetch job postings to update the table
+      } else {
+        showError("Failed to post job.", toastId);
+      }
     } catch (error) {
-      showError("Failed to post job.", toastId);
+      showError("Failed to post job. Please try again.", toastId);
       console.error("Job posting error:", error);
     }
   };

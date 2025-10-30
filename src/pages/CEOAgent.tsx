@@ -10,28 +10,31 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
-import { generateCEOReport } from '@/lib/api'; // Assuming this API function exists
-import { mockCEOReports } from '@/config/mockData';
+import { generateCEOReport } from '@/lib/api';
+import { useAppStore } from '@/lib/store';
 
 const CEOAgent: React.FC = () => {
+  const { ceoReports, fetchInitialData } = useAppStore();
   const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
   const [reportPeriod, setReportPeriod] = React.useState('Quarterly');
   const [reportFocus, setReportFocus] = React.useState('Overall Performance');
 
-  // For now, use the latest mock report
-  const latestReport = mockCEOReports[0];
+  // For now, use the latest report from the store
+  const latestReport = ceoReports[0];
 
   const handleGenerateReport = async () => {
     const toastId = showLoading("Generating CEO report...");
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await generateCEOReport(reportPeriod, reportFocus);
-      showSuccess(`CEO ${reportPeriod} report focusing on ${reportFocus} generated!`, toastId);
-      setIsGenerateReportModalOpen(false);
-      // In a real app, you'd fetch updated reports here
+      const result = await generateCEOReport(reportPeriod, reportFocus);
+      if (result.success) {
+        showSuccess(`CEO ${reportPeriod} report focusing on ${reportFocus} generated!`, toastId);
+        setIsGenerateReportModalOpen(false);
+        fetchInitialData(); // Re-fetch reports to update the summary
+      } else {
+        showError("Failed to generate report.", toastId);
+      }
     } catch (error) {
-      showError("Failed to generate report.", toastId);
+      showError("Failed to generate report. Please try again.", toastId);
       console.error("CEO report generation error:", error);
     }
   };
@@ -56,7 +59,18 @@ const CEOAgent: React.FC = () => {
       <h1 className="text-3xl font-bold text-white mb-6">CEO Agent</h1>
       <p className="text-gray-300 mb-8">Executive overview and strategic management.</p>
 
-      {latestReport && <CEOReportSummary report={latestReport} />}
+      {latestReport ? (
+        <CEOReportSummary report={latestReport} />
+      ) : (
+        <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mb-8">
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold">Latest CEO Report</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-gray-400 text-center py-8">No CEO reports available. Generate one to get started!</p>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8 mb-8">
         <StrategicInsights insights={latestReport?.key_insights || []} onGenerateMore={handleGenerateMoreInsights} />

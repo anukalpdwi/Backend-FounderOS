@@ -12,8 +12,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateContent } from '@/lib/api';
 import { Content } from '@/types';
+import { useAppStore } from '@/lib/store';
 
 const CMOAgent: React.FC = () => {
+  const fetchInitialData = useAppStore((state) => state.fetchInitialData);
   const [isContentGeneratorModalOpen, setIsContentGeneratorModalOpen] = React.useState(false);
   const [contentTopic, setContentTopic] = React.useState('');
   const [contentType, setContentType] = React.useState<Content['content_type']>('blog');
@@ -28,7 +30,7 @@ const CMOAgent: React.FC = () => {
       if (result.success) {
         showSuccess(`Content "${contentTopic}" (${contentType}) generated!`, toastId);
         setGeneratedContentPreview(`## ${contentTopic}\n\nThis is a *simulated* ${contentType} post generated with a ${contentTone} tone. It covers key aspects of "${contentTopic}".\n\n**Key points:**\n- Point 1\n- Point 2\n- Point 3\n\n*Generated on ${new Date().toLocaleDateString()}*`);
-        // In a real app, you'd fetch updated content here
+        fetchInitialData(); // Re-fetch content to update the table/calendar
       } else {
         showError("Failed to generate content.", toastId);
       }

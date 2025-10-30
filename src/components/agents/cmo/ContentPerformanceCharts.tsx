@@ -1,15 +1,18 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, LineChart, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Bar, Line } from 'recharts';
-import { mockContent } from '@/config/mockData';
+import { useAppStore } from '@/lib/store';
+import { format } from 'date-fns';
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#a855f7'];
 
 const ContentPerformanceCharts: React.FC = () => {
+  const { content } = useAppStore();
+
   // Mock data for charts
   const performanceOverTimeData = React.useMemo(() => {
     const dataMap = new Map<string, { name: string; views: number; clicks: number }>();
-    mockContent.forEach(item => {
+    content.forEach(item => {
       if (item.status === 'published' && item.scheduled_date) {
         const dateKey = format(item.scheduled_date, 'MMM dd');
         const existing = dataMap.get(dateKey) || { name: dateKey, views: 0, clicks: 0 };
@@ -19,11 +22,11 @@ const ContentPerformanceCharts: React.FC = () => {
       }
     });
     return Array.from(dataMap.values()).sort((a, b) => new Date(a.name).getTime() - new Date(b.name).getTime());
-  }, [mockContent]);
+  }, [content]);
 
   const engagementByPlatformData = React.useMemo(() => {
     const dataMap = new Map<string, { name: string; engagement: number; count: number }>();
-    mockContent.forEach(item => {
+    content.forEach(item => {
       if (item.status === 'published' && item.platform) {
         const existing = dataMap.get(item.platform) || { name: item.platform, engagement: 0, count: 0 };
         existing.engagement += item.performance_metrics.engagement || 0;
@@ -35,15 +38,15 @@ const ContentPerformanceCharts: React.FC = () => {
       name: item.name,
       engagement: item.count > 0 ? parseFloat((item.engagement / item.count).toFixed(2)) : 0,
     }));
-  }, [mockContent]);
+  }, [content]);
 
   const contentTypeDistributionData = React.useMemo(() => {
     const dataMap = new Map<string, number>();
-    mockContent.forEach(item => {
+    content.forEach(item => {
       dataMap.set(item.content_type, (dataMap.get(item.content_type) || 0) + 1);
     });
     return Array.from(dataMap.entries()).map(([name, value]) => ({ name, value }));
-  }, [mockContent]);
+  }, [content]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

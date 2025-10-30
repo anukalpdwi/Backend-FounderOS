@@ -16,17 +16,18 @@ import { MoreHorizontal, Search, ChevronLeft, ChevronRight, ChevronsLeft, Chevro
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format } from 'date-fns';
-import { mockJobPostings } from '@/config/mockData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAppStore } from '@/lib/store';
 
 const JobPostingsTable: React.FC = () => {
+  const { jobPostings } = useAppStore();
   const [searchTerm, setSearchTerm] = React.useState('');
   const [filterStatus, setFilterStatus] = React.useState('all');
   const [filterDepartment, setFilterDepartment] = React.useState('all');
   const [currentPage, setCurrentPage] = React.useState(1);
   const [postingsPerPage] = React.useState(10);
 
-  const filteredPostings = mockJobPostings.filter((posting) => {
+  const filteredPostings = jobPostings.filter((posting) => {
     const matchesSearch = posting.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           posting.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           posting.location.toLowerCase().includes(searchTerm.toLowerCase());
@@ -50,7 +51,7 @@ const JobPostingsTable: React.FC = () => {
     }
   };
 
-  const uniqueDepartments = Array.from(new Set(mockJobPostings.map(p => p.department)));
+  const uniqueDepartments = Array.from(new Set(jobPostings.map(p => p.department)));
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white flex flex-col">

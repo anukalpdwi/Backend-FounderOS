@@ -5,30 +5,29 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
+import { AgentStatus } from '@/types'; // Import AgentStatus type
 
-interface NavItem {
-  name: string;
-  icon: React.ElementType;
-  path: string;
-  status?: 'active' | 'idle' | 'error'; // For agent status dots
-}
-
-const navItems: NavItem[] = [
-  { name: "Dashboard", icon: Home, path: "/" },
-  { name: "CEO Agent", icon: Briefcase, path: "/ceo", status: 'active' },
-  { name: "Sales Agent", icon: Target, path: "/sales", status: 'idle' },
-  { name: "CMO Agent", icon: Megaphone, path: "/cmo", status: 'error' },
-  { name: "CFO Agent", icon: DollarSign, path: "/cfo", status: 'active' },
-  { name: "HR Agent", icon: Users, path: "/hr", status: 'idle' },
-  { name: "Settings", icon: Settings, path: "/settings" },
-];
+// Map icon_name string to LucideIcon component
+const iconMap: { [key: string]: React.ElementType } = {
+  Briefcase, DollarSign, Home, Megaphone, Target, Users, Settings
+};
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
-  const { sidebarOpen } = useAppStore(); // Assuming sidebarOpen state is managed globally
+  const { sidebarOpen, agentStatuses } = useAppStore();
 
-  // For now, sidebar is always open as per initial spec (280px width)
-  // If a collapse feature is added, this would be dynamic.
+  // Combine static nav items with dynamic agent statuses
+  const navItems: (Omit<AgentStatus, 'icon'> & { icon: React.ElementType, path: string })[] = [
+    { name: "Dashboard", icon: Home, path: "/" },
+    ...agentStatuses.map(agent => ({
+      name: agent.name,
+      icon: iconMap[agent.icon_name] || Briefcase, // Use mapped icon, fallback to Briefcase
+      path: `/${agent.name.toLowerCase().replace(/\s/g, '')}`, // e.g., /ceoagent
+      status: agent.status,
+    })),
+    { name: "Settings", icon: Settings, path: "/settings" },
+  ];
+
   const currentSidebarWidth = sidebarOpen ? 'w-[280px]' : 'w-[80px]'; 
 
   return (

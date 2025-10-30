@@ -1,8 +1,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { mockHRMetrics } from '@/config/mockData';
+import { ArrowDownRight, ArrowUpRight, Briefcase, FileText, UserCheck } from 'lucide-react';
+import { useAppStore } from '@/lib/store';
+import { Metric } from '@/types';
 
 interface HRAgentMetricCardProps {
   label: string;
@@ -42,9 +43,17 @@ const HRAgentMetricCard: React.FC<HRAgentMetricCardProps> = ({ label, value, cha
 };
 
 const HRAgentMetrics: React.FC = () => {
+  const { jobPostings, applications } = useAppStore();
+
+  const metrics: Metric[] = [
+    { label: "Open Positions", value: jobPostings.filter(j => j.status === 'open').length, change: 1, trend: "up", icon: Briefcase },
+    { label: "New Applications", value: applications.filter(a => a.status === 'new').length, change: 15, trend: "up", icon: FileText },
+    { label: "Interviews Scheduled", value: applications.filter(a => a.status === 'interview').length, change: 5, trend: "up", icon: UserCheck },
+  ];
+
   return (
     <div className="grid gap-6 md:grid-cols-3 mb-8">
-      {mockHRMetrics.map((metric, index) => (
+      {metrics.map((metric, index) => (
         <HRAgentMetricCard key={index} {...metric} />
       ))}
     </div>

@@ -2,21 +2,22 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar'; // shadcn/ui calendar
 import { Content } from '@/types';
-import { mockContent } from '@/config/mockData';
-import { format, isSameDay } from 'date-fns';
+import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { useAppStore } from '@/lib/store';
 
 interface ContentCalendarProps {
   onContentClick?: (content: Content) => void;
 }
 
 const ContentCalendar: React.FC<ContentCalendarProps> = ({ onContentClick }) => {
+  const { content } = useAppStore();
   const [date, setDate] = React.useState<Date | undefined>(new Date());
 
   // Group content by date for easy lookup
   const contentByDate = React.useMemo(() => {
     const map = new Map<string, Content[]>();
-    mockContent.forEach(item => {
+    content.forEach(item => {
       const dateKey = format(item.scheduled_date, 'yyyy-MM-dd');
       if (!map.has(dateKey)) {
         map.set(dateKey, []);
@@ -24,7 +25,7 @@ const ContentCalendar: React.FC<ContentCalendarProps> = ({ onContentClick }) => 
       map.get(dateKey)?.push(item);
     });
     return map;
-  }, [mockContent]);
+  }, [content]);
 
   const modifiers = {
     hasContent: (day: Date) => {

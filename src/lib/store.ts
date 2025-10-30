@@ -1,7 +1,13 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric } from '@/types';
-import { mockActivities, mockLeads, mockMetrics } from '@/config/mockData';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport } from '@/types';
+import { mockMetrics } from '@/config/mockData'; // Keep mockMetrics for now as they are aggregated
 import { supabase } from './supabase'; // Import supabase client
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
+
+// Helper to map icon names to Lucide icons
+const iconMap: { [key: string]: React.ElementType } = {
+  Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText
+};
 
 interface AppState {
   // UI state
@@ -14,6 +20,12 @@ interface AppState {
   leads: Lead[];
   activities: Activity[];
   chatMessages: Message[];
+  agentStatuses: AgentStatus[];
+  content: Content[];
+  financials: Financials[];
+  jobPostings: JobPosting[];
+  applications: Application[];
+  ceoReports: CEOReport[];
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -23,6 +35,9 @@ interface AppState {
   addActivity: (activity: Activity) => Promise<void>;
   addChatMessage: (message: Message) => Promise<void>;
   clearChatMessages: () => Promise<void>;
+  addContent: (content: Omit<Content, 'id'>) => Promise<void>;
+  addJobPosting: (jobPosting: Omit<JobPosting, 'id' | 'applications_count' | 'posted_date'>) => Promise<void>;
+  addCEOReport: (report: Omit<CEOReport, 'id' | 'created_at'>) => Promise<void>;
   fetchInitialData: () => Promise<void>;
 }
 
@@ -31,9 +46,15 @@ export const useAppStore = create<AppState>((set, get) => ({
   chatOpen: false,
   currentAgent: null,
   metrics: mockMetrics, // Initialize with mock data, will be updated by fetchInitialData
-  leads: mockLeads, // Initialize with mock data, will be updated by fetchInitialData
-  activities: mockActivities, // Initialize with mock data, will be updated by fetchInitialData
+  leads: [],
+  activities: [],
   chatMessages: [],
+  agentStatuses: [],
+  content: [],
+  financials: [],
+  jobPostings: [],
+  applications: [],
+  ceoReports: [],
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -95,6 +116,64 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
+  addContent: async (content) => {
+    const { data, error } = await supabase
+      .from('content_queue')
+      .insert({
+        ...content,
+        scheduled_date: content.scheduled_date.toISOString(),
+      })
+      .select();
+
+    if (error) {
+      console.error("Supabase error adding content:", error);
+      throw new Error(`Failed to add content: ${error.message}`);
+    } else if (data && data.length > 0) {
+      set((state) => ({
+        content: [{ ...content, id: data[0].id, scheduled_date: new Date(data[0].scheduled_date) }, ...state.content]
+      }));
+    }
+  },
+
+  addJobPosting: async (jobPosting) => {
+    const { data, error } = await supabase
+      .from('job_postings')
+      .insert({
+        ...jobPosting,
+        applications_count: 0, // New postings start with 0 applications
+        posted_date: new Date().toISOString(),
+      })
+      .select();
+
+    if (error) {
+      console.error("Supabase error adding job posting:", error);
+      throw new Error(`Failed to add job posting: ${error.message}`);
+    } else if (data && data.length > 0) {
+      set((state) => ({
+        jobPostings: [{ ...jobPosting, id: data[0].id, applications_count: 0, posted_date: new Date(data[0].posted_date) }, ...state.jobPostings]
+      }));
+    }
+  },
+
+  addCEOReport: async (report) => {
+    const { data, error } = await supabase
+      .from('ceo_reports')
+      .insert({
+        ...report,
+        created_at: new Date().toISOString(),
+      })
+      .select();
+
+    if (error) {
+      console.error("Supabase error adding CEO report:", error);
+      throw new Error(`Failed to add CEO report: ${error.message}`);
+    } else if (data && data.length > 0) {
+      set((state) => ({
+        ceoReports: [{ ...report, id: data[0].id, created_at: new Date(data[0].created_at) }, ...state.ceoReports]
+      }));
+    }
+  },
+
   fetchInitialData: async () => {
     // Fetch Leads
     const { data: leadsData, error: leadsError } = await supabase
@@ -102,7 +181,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       .select('*')
       .order('created_at', { ascending: false });
     if (leadsError) console.error("Error fetching leads:", leadsError);
-    else set({ leads: leadsData.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) });
+    else set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
 
     // Fetch Activities
     const { data: activitiesData, error: activitiesError } = await supabase
@@ -110,7 +189,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       .select('*')
       .order('timestamp', { ascending: false });
     if (activitiesError) console.error("Error fetching activities:", activitiesError);
-    else set({ activities: activitiesData.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) });
+    else set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
 
     // Fetch Chat Messages
     const { data: chatMessagesData, error: chatMessagesError } = await supabase
@@ -118,9 +197,61 @@ export const useAppStore = create<AppState>((set, get) => ({
       .select('*')
       .order('timestamp', { ascending: true });
     if (chatMessagesError) console.error("Error fetching chat messages:", chatMessagesError);
-    else set({ chatMessages: chatMessagesData.map(msg => ({ ...msg, timestamp: new Date(msg.timestamp) })) });
+    else set({ chatMessages: chatMessagesData?.map(msg => ({ ...msg, timestamp: new Date(msg.timestamp) })) || [] });
 
-    // For other data like metrics, content, financials, job postings, etc.,
-    // you would add similar fetch calls here. For now, they remain mock data.
+    // Fetch Agent Statuses
+    const { data: agentStatusesData, error: agentStatusesError } = await supabase
+      .from('agent_statuses')
+      .select('*');
+    if (agentStatusesError) console.error("Error fetching agent statuses:", agentStatusesError);
+    else set({ agentStatuses: agentStatusesData?.map(status => ({
+      ...status,
+      icon: iconMap[status.icon_name] || Home, // Map string name to LucideIcon component
+      lastActionTime: status.last_action_time, // Keep as string for now
+    })) || [] });
+
+    // Fetch Content
+    const { data: contentData, error: contentError } = await supabase
+      .from('content_queue')
+      .select('*')
+      .order('scheduled_date', { ascending: false });
+    if (contentError) console.error("Error fetching content:", contentError);
+    else set({ content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
+
+    // Fetch Financials
+    const { data: financialsData, error: financialsError } = await supabase
+      .from('financials')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (financialsError) console.error("Error fetching financials:", financialsError);
+    else set({ financials: financialsData?.map(item => ({
+      ...item,
+      created_at: new Date(item.created_at),
+      transactions: item.transactions.map(t => ({ ...t, date: new Date(t.date) }))
+    })) || [] });
+
+    // Fetch Job Postings
+    const { data: jobPostingsData, error: jobPostingsError } = await supabase
+      .from('job_postings')
+      .select('*')
+      .order('posted_date', { ascending: false });
+    if (jobPostingsError) console.error("Error fetching job postings:", jobPostingsError);
+    else set({ jobPostings: jobPostingsData?.map(item => ({ ...item, posted_date: new Date(item.posted_date) })) || [] });
+
+    // Fetch Applications
+    const { data: applicationsData, error: applicationsError } = await supabase
+      .from('applications')
+      .select('*')
+      .order('applied_date', { ascending: false });
+    if (applicationsError) console.error("Error fetching applications:", applicationsError);
+    else set({ applications: applicationsData?.map(item => ({ ...item, applied_date: new Date(item.applied_date) })) || [] });
+
+    // Fetch CEO Reports
+    const { data: ceoReportsData, error: ceoReportsError } = await supabase
+      .from('ceo_reports')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (ceoReportsError) console.error("Error fetching CEO reports:", ceoReportsError);
+    else set({ ceoReports: ceoReportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
   },
 }));

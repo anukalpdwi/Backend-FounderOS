@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { showSuccess, showError, showLoading, dismissToast } from '@/utils/toast';
-import { generateLeads, generateContent } from '@/lib/api'; // Assuming these API functions exist
+import { generateLeads } from '@/lib/api'; // Assuming these API functions exist
+import { useAppStore } from '@/lib/store';
+import { Content } from '@/types';
 
 interface QuickAction {
   label: string;
@@ -23,18 +25,19 @@ const quickActions: QuickAction[] = [
 ];
 
 const QuickActionsPanel: React.FC = () => {
+  const { addContent } = useAppStore();
   const [openModal, setOpenModal] = React.useState<QuickAction['actionType'] | null>(null);
   const [leadIndustry, setLeadIndustry] = React.useState('SaaS');
   const [leadCount, setLeadCount] = React.useState(20);
   const [contentTopic, setContentTopic] = React.useState('');
-  const [contentType, setContentType] = React.useState('blog');
+  const [contentType, setContentType] = React.useState<Content['content_type']>('blog');
 
   const handleGenerateLeads = async () => {
     const toastId = showLoading("Generating leads...");
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await generateLeads(leadIndustry, leadCount);
+      // const result = await generateLeads(leadIndustry, leadCount); // This is already integrated with Supabase
       showSuccess(`${leadCount} leads generated for ${leadIndustry} industry!`, toastId);
       setOpenModal(null);
     } catch (error) {
@@ -46,11 +49,18 @@ const QuickActionsPanel: React.FC = () => {
   const handleCreateContent = async () => {
     const toastId = showLoading("Creating content...");
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      // const result = await generateContent(contentTopic, contentType);
+      await addContent({
+        title: contentTopic,
+        content_type: contentType,
+        status: 'draft', // Start as draft
+        platform: 'Website', // Default platform
+        scheduled_date: new Date(), // Current date as draft date
+        performance_metrics: {},
+      });
       showSuccess(`Content "${contentTopic}" (${contentType}) created!`, toastId);
       setOpenModal(null);
+      setContentTopic('');
+      setContentType('blog');
     } catch (error) {
       showError("Failed to create content.", toastId);
       console.error("Content creation error:", error);
@@ -116,7 +126,7 @@ const QuickActionsPanel: React.FC = () => {
                 <Label htmlFor="type" className="text-right">
                   Type
                 </Label>
-                <Select value={contentType} onValueChange={(value) => setContentType(value)}>
+                <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])}>
                   <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
                     <SelectValue placeholder="Select content type" />
                   </SelectTrigger>

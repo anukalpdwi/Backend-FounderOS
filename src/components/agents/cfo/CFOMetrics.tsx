@@ -2,7 +2,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight, DollarSign, TrendingUp, Wallet } from 'lucide-react';
-import { mockFinancials } from '@/config/mockData'; // Assuming mockFinancials exists in mockData.ts
+import { useAppStore } from '@/lib/store';
 
 interface CFOMetricCardProps {
   label: string;
@@ -42,13 +42,21 @@ const CFOMetricCard: React.FC<CFOMetricCardProps> = ({ label, value, change, tre
 };
 
 const CFOMetrics: React.FC = () => {
-  // Mock data for now, will integrate with store/API later
-  const financials = mockFinancials[0]; // Assuming there's at least one financial record
+  const { financials } = useAppStore();
+  const latestFinancials = financials[0]; // Get the most recent financial record
+
+  if (!latestFinancials) {
+    return (
+      <div className="grid gap-6 md:grid-cols-3 mb-8 text-gray-400">
+        No financial data available.
+      </div>
+    );
+  }
 
   const metrics = [
-    { label: "Current Balance", value: `$${financials.current_balance.toLocaleString()}`, icon: Wallet },
-    { label: "Monthly Burn Rate", value: `$${financials.monthly_burn_rate.toLocaleString()}`, change: -5, trend: "down", icon: DollarSign },
-    { label: "MRR Growth", value: `${financials.mrr_growth}%`, change: 2, trend: "up", icon: TrendingUp },
+    { label: "Current Balance", value: `$${latestFinancials.current_balance.toLocaleString()}`, icon: Wallet },
+    { label: "Monthly Burn Rate", value: `$${latestFinancials.monthly_burn_rate.toLocaleString()}`, change: -5, trend: "down", icon: DollarSign },
+    { label: "MRR Growth", value: `${latestFinancials.mrr_growth}%`, change: 2, trend: "up", icon: TrendingUp },
   ];
 
   return (
