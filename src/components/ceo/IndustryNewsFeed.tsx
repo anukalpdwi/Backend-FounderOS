@@ -10,7 +10,7 @@ import Modal from '@/components/common/Modal';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { showSuccess } from '@/utils/toast';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'; // Import ScrollBar
 
 const IndustryNewsFeed: React.FC = () => {
   const [filterCategory, setFilterCategory] = React.useState('all');

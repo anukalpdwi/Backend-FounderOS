@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Plus, Sparkles } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns'; // Import addDays
 
 interface WeeklyPlannerModalProps {
   isOpen: boolean;

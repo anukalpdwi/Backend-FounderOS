@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, Wallet } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns'; // Import subDays
 import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { showSuccess } from '@/utils/toast';
 
