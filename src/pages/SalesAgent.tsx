@@ -48,12 +48,6 @@ const SalesAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      {/* Temporary: Confirm SalesAgent is rendering */}
-      <div className="text-white text-center p-4 bg-blue-600/20 rounded-md mb-4">
-        Sales Agent Page is Rendering!
-      </div>
-      {/* End Temporary */}
-
       <h1 className="text-3xl font-bold text-white mb-6">Sales Agent</h1>
       <p className="text-gray-300 mb-8">Manage your leads and sales pipeline here.</p>
 
