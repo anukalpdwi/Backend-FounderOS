@@ -53,6 +53,16 @@ export interface Content {
   };
 }
 
+export interface Financials {
+  id: string;
+  created_at: Date;
+  current_balance: number;
+  monthly_burn_rate: number;
+  mrr_growth: number;
+  expenses: { category: string; amount: number }[];
+  transactions: { date: Date; description: string; category: string; amount: number }[];
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';

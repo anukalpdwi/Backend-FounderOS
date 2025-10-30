@@ -1,4 +1,4 @@
-import { Activity, AgentStatus, Content, Lead, Metric } from "@/types";
+import { Activity, AgentStatus, Content, Financials, Lead, Metric } from "@/types";
 import { Briefcase, DollarSign, Home, Megaphone, Target, Users } from "lucide-react";
 
 export const mockMetrics: Metric[] = [
@@ -36,4 +36,28 @@ export const mockContent: Content[] = [
   { id: "1", title: "The Rise of AI in Business", content_type: "blog", status: "published", platform: "Website", scheduled_date: new Date(2024, 9, 1), performance_metrics: { views: 1200, clicks: 150, engagement: 0.12 } },
   { id: "2", title: "5 Tips for Q4 Sales", content_type: "social", status: "scheduled", platform: "LinkedIn", scheduled_date: new Date(2024, 9, 15), performance_metrics: {} },
   { id: "3", title: "Weekly Newsletter: AI Updates", content_type: "email", status: "draft", platform: "Mailchimp", scheduled_date: new Date(2024, 9, 20), performance_metrics: {} },
+];
+
+export const mockFinancials: Financials[] = [
+  {
+    id: "fin1",
+    created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
+    current_balance: 150000,
+    monthly_burn_rate: 15000,
+    mrr_growth: 5,
+    expenses: [
+      { category: "Software", amount: 3000 },
+      { category: "Salaries", amount: 8000 },
+      { category: "Marketing", amount: 2000 },
+      { category: "Office", amount: 1000 },
+      { category: "Travel", amount: 500 },
+    ],
+    transactions: [
+      { date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), description: "AWS Hosting", category: "Software", amount: -250 },
+      { date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), description: "Salesforce Subscription", category: "Software", amount: -500 },
+      { date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), description: "Client Payment (InnovateX)", category: "Revenue", amount: 5000 },
+      { date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), description: "Google Ads Campaign", category: "Marketing", amount: -1000 },
+      { date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), description: "Office Rent", category: "Office", amount: -1000 },
+    ],
+  },
 ];

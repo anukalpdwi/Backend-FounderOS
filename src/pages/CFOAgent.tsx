@@ -1,14 +1,115 @@
 import React from 'react';
+import CFOMetrics from '@/components/agents/cfo/CFOMetrics';
+import ExpenseBreakdownChart from '@/components/agents/cfo/ExpenseBreakdownChart';
+import RecentTransactionsTable from '@/components/agents/cfo/RecentTransactionsTable';
+import { Button } from '@/components/ui/button';
+import { FileText, DollarSign, TrendingUp } from 'lucide-react';
+import Modal from '@/components/common/Modal';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { showSuccess, showError, showLoading } from '@/utils/toast';
+import { generateReport } from '@/lib/api'; // Assuming this API function exists
 
 const CFOAgent: React.FC = () => {
+  const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
+  const [reportType, setReportType] = React.useState('monthly');
+  const [reportPeriod, setReportPeriod] = React.useState('October 2024'); // Example
+
+  const handleGenerateReport = async () => {
+    const toastId = showLoading("Generating financial report...");
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      // const result = await generateReport(reportType, reportPeriod);
+      showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
+      setIsGenerateReportModalOpen(false);
+    } catch (error) {
+      showError("Failed to generate report.", toastId);
+      console.error("Report generation error:", error);
+    }
+  };
+
   return (
-    <div className="min-h-full p-4">
+    <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">CFO Agent</h1>
-      <p className="text-gray-300">Oversee your company's financials.</p>
-      <div className="mt-8 p-6 bg-white/10 backdrop-blur-lg rounded-xl border border-gray-700 text-center">
-        <h2 className="text-xl font-semibold text-white mb-4">CFO Agent Dashboard</h2>
-        <p className="text-gray-300">Financial overview, runway chart, and expense breakdown will appear here.</p>
+      <p className="text-gray-300 mb-8">Oversee your company's financials and manage budgets.</p>
+
+      <CFOMetrics />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="lg:col-span-2">
+          <RecentTransactionsTable />
+        </div>
+        <div className="flex flex-col space-y-6">
+          <ExpenseBreakdownChart />
+          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
+            <h3 className="text-xl font-semibold mb-4">Financial Actions</h3>
+            <div className="space-y-4">
+              <Button
+                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+                onClick={() => setIsGenerateReportModalOpen(true)}
+              >
+                <FileText className="h-5 w-5" /> Generate Report
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <DollarSign className="h-5 w-5" /> Adjust Budget
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <TrendingUp className="h-5 w-5" /> View Projections
+              </Button>
+            </div>
+          </Card>
+        </div>
       </div>
+
+      <Modal
+        isOpen={isGenerateReportModalOpen}
+        onClose={() => setIsGenerateReportModalOpen(false)}
+        title="Generate Financial Report"
+        description="Select the type and period for your financial report."
+      >
+        <div>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportType" className="text-right">
+                Report Type
+              </Label>
+              <Select value={reportType} onValueChange={setReportType}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select report type" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                    <SelectItem value="monthly">Monthly</SelectItem>
+                    <SelectItem value="quarterly">Quarterly</SelectItem>
+                    <SelectItem value="annual">Annual</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportPeriod" className="text-right">
+                Period
+              </Label>
+              <Input
+                id="reportPeriod"
+                value={reportPeriod}
+                onChange={(e) => setReportPeriod(e.target.value)}
+                className="col-span-3 bg-white/5 border-gray-600 text-white"
+              />
+            </div>
+          </div>
+          <Button onClick={handleGenerateReport} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            Generate Report
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 };
