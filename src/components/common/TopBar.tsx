@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
+import ThemeToggle from './ThemeToggle'; // Import the new ThemeToggle component
 
 const TopBar: React.FC = () => {
   const location = useLocation();
@@ -34,7 +35,7 @@ const TopBar: React.FC = () => {
         })}
       </nav>
 
-      {/* Search, Notifications, User */}
+      {/* Search, Notifications, User, Theme Toggle */}
       <div className="flex items-center space-x-4">
         {/* Search Bar */}
         <div className="relative">
@@ -53,6 +54,9 @@ const TopBar: React.FC = () => {
             3
           </Badge>
         </div>
+
+        {/* Theme Toggle */}
+        <ThemeToggle />
 
         {/* User Avatar Dropdown */}
         <DropdownMenu>
