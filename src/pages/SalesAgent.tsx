@@ -71,12 +71,14 @@ const SalesAgent: React.FC = () => {
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating email campaign send...")}
               >
                 <Send className="h-5 w-5" /> Send Campaign
               </Button>
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating sales analytics view...")}
               >
                 <BarChart3 className="h-5 w-5" /> View Analytics
               </Button>

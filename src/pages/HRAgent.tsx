@@ -77,12 +77,14 @@ const HRAgent: React.FC = () => {
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating applicant management interface...")}
               >
                 <Users className="h-5 w-5" /> Manage Applicants
               </Button>
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating HR report generation...")}
               >
                 <FileText className="h-5 w-5" /> Generate HR Report
               </Button>

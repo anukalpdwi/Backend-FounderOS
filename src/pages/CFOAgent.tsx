@@ -64,12 +64,14 @@ const CFOAgent: React.FC = () => {
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating budget adjustment interface...")}
               >
                 <DollarSign className="h-5 w-5" /> Adjust Budget
               </Button>
               <Button
                 variant="outline"
                 className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                onClick={() => showSuccess("Simulating financial projections view...")}
               >
                 <TrendingUp className="h-5 w-5" /> View Projections
               </Button>
