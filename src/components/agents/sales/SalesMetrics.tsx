@@ -2,7 +2,8 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDownRight, ArrowUpRight, CalendarDays, LineChart, Users } from 'lucide-react';
-import { SparklineChart } from '@/components/ui/chart'; // Assuming shadcn/ui chart component or similar
+import { SparklineChart } from '@/components/ui/chart';
+import { useAppStore } from '@/lib/store';
 
 interface SalesMetricCardProps {
   label: string;
@@ -61,11 +62,22 @@ const generateSparklineData = () => {
 };
 
 const SalesMetrics: React.FC = () => {
-  // Mock data for now
+  const { leads } = useAppStore();
+
+  // Calculate metrics from leads
+  const totalLeads = leads.length;
+  const meetingsBooked = leads.filter(lead => lead.status === 'meeting_booked').length;
+  const contactedLeads = leads.filter(lead => lead.status === 'contacted' || lead.status === 'qualified' || lead.status === 'meeting_booked').length;
+  const responseRate = totalLeads > 0 ? ((contactedLeads / totalLeads) * 100).toFixed(0) : 0;
+
+  // Mock change and trend for now, as historical data is not available
+  const mockChange = Math.floor(Math.random() * 20) + 1;
+  const mockTrend = Math.random() > 0.5 ? 'up' : 'down';
+
   const metrics = [
-    { label: "Leads Generated", value: 120, change: 15, trend: "up", icon: Users, data: generateSparklineData() },
-    { label: "Meetings Booked", value: 15, change: 5, trend: "up", icon: CalendarDays, data: generateSparklineData() },
-    { label: "Response Rate", value: "68%", change: -2, trend: "down", icon: LineChart, data: generateSparklineData() },
+    { label: "Leads Generated", value: totalLeads, change: mockChange, trend: mockTrend, icon: Users, data: generateSparklineData() },
+    { label: "Meetings Booked", value: meetingsBooked, change: mockChange, trend: mockTrend, icon: CalendarDays, data: generateSparklineData() },
+    { label: "Response Rate", value: `${responseRate}%`, change: mockChange, trend: mockTrend, icon: LineChart, data: generateSparklineData() },
   ];
 
   return (
