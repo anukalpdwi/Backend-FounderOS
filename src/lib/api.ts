@@ -109,18 +109,16 @@ export async function generateCEOReport(period: string, focus: string) {
 }
 
 export async function sendAIQuery(query: string) {
-  console.log(`Simulating API call for AI query: "${query}".`);
-  // In a real application, you would make a fetch call here:
-  // const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ query })
-  // });
-  // if (!response.ok) {
-  //   throw new Error(`API error: ${response.statusText}`);
-  // }
-  // return response.json();
-  return { success: true, response: `AI processed your query: "${query}".` };
+  console.log(`Sending AI query to n8n: "${query}".`);
+  const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query })
+  });
+  if (!response.ok) {
+    throw new Error(`API error: ${response.statusText}`);
+  }
+  return response.json();
 }
 
 // Add more API functions for each N8n workflow

@@ -6,62 +6,83 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import MessageDisplay from './MessageDisplay';
+import { sendAIQuery } from '@/lib/api'; // Import the API function
 
 const ChatWindow: React.FC = () => {
   const { chatOpen, setChatOpen, chatMessages, addChatMessage, clearChatMessages } = useAppStore();
   const [messageInput, setMessageInput] = React.useState('');
   const [isRecording, setIsRecording] = React.useState(false);
-  const [isTyping, setIsTyping] = React.useState(false); // Placeholder for AI typing indicator
+  const [isTyping, setIsTyping] = React.useState(false);
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (messageInput.trim()) {
+      const userMessage = messageInput;
       addChatMessage({
         id: Date.now().toString(),
         role: 'user',
-        content: messageInput,
+        content: userMessage,
         timestamp: new Date(),
       });
       setMessageInput('');
-      // Simulate AI response
       setIsTyping(true);
-      setTimeout(() => {
+
+      try {
+        const aiResponse = await sendAIQuery(userMessage);
         addChatMessage({
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `You said: "${messageInput}". I'm still under development, but I'm listening!`,
+          content: aiResponse.response || "I'm still under development, but I'm listening!",
           timestamp: new Date(),
         });
+      } catch (error) {
+        console.error("Error sending AI query:", error);
+        addChatMessage({
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: "I'm sorry, I couldn't process your request at the moment. Please try again.",
+          timestamp: new Date(),
+        });
+      } finally {
         setIsTyping(false);
-      }, 1500);
+      }
     }
   };
 
-  const handleVoiceInput = () => {
+  const handleVoiceInput = async () => {
     setIsRecording(!isRecording);
-    // Placeholder for Web Speech API integration
     if (!isRecording) {
       console.log("Starting voice recording...");
-      // Simulate transcription and sending
-      setTimeout(() => {
-        const transcribedText = "This is a simulated voice input.";
+      // Placeholder for Web Speech API integration
+      // For now, simulate transcription and send to AI
+      setIsTyping(true);
+      try {
+        const transcribedText = "This is a simulated voice input."; // Replace with actual speech-to-text
         addChatMessage({
           id: Date.now().toString(),
           role: 'user',
           content: transcribedText,
           timestamp: new Date(),
         });
+
+        const aiResponse = await sendAIQuery(transcribedText);
+        addChatMessage({
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: aiResponse.response || `I heard: "${transcribedText}". How can I help further?`,
+          timestamp: new Date(),
+        });
+      } catch (error) {
+        console.error("Error processing voice input:", error);
+        addChatMessage({
+          id: (Date.now() + 1).toString(),
+          role: 'assistant',
+          content: "I'm sorry, I couldn't process your voice input. Please try again.",
+          timestamp: new Date(),
+        });
+      } finally {
         setIsRecording(false);
-        setIsTyping(true);
-        setTimeout(() => {
-          addChatMessage({
-            id: (Date.now() + 1).toString(),
-            role: 'assistant',
-            content: `I heard: "${transcribedText}". How can I help further?`,
-            timestamp: new Date(),
-          });
-          setIsTyping(false);
-        }, 1500);
-      }, 3000);
+        setIsTyping(false);
+      }
     } else {
       console.log("Stopping voice recording.");
     }
