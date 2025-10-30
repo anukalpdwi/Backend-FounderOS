@@ -1,5 +1,6 @@
 import { supabase } from './supabase'; // Import supabase client
 import { useAppStore } from './store'; // Import useAppStore
+import { Tables } from './supabase'; // Import Tables type
 
 const N8N_BASE_URL = import.meta.env.VITE_N8N_URL || 'http://localhost:5678'; // Fallback for development
 
@@ -121,4 +122,29 @@ export async function sendAIQuery(query: string) {
   return response.json();
 }
 
-// Add more API functions for each N8n workflow
+export async function clearAllSupabaseData() {
+  console.log("Clearing all Supabase data...");
+  const tablesToClear: Array<keyof Tables> = [
+    'metrics',
+    'agent_statuses',
+    'agent_activity',
+    'sales_leads',
+    'content_queue',
+    'financials',
+    'job_postings',
+    'applications',
+    'ceo_reports',
+    'reports',
+    'chat_messages',
+  ];
+
+  for (const tableName of tablesToClear) {
+    console.log(`Clearing table: ${tableName}`);
+    const { error } = await supabase.from(tableName).delete().neq('id', '0'); // Delete all rows
+    if (error) {
+      console.error(`Error clearing table ${tableName}:`, error);
+      throw new Error(`Failed to clear table ${tableName}: ${error.message}`);
+    }
+  }
+  console.log("All Supabase data cleared.");
+}

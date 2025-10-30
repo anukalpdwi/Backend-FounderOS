@@ -1,6 +1,7 @@
 import React from 'react';
 import SettingsForm from '@/components/settings/SettingsForm';
 import IntegrationsPanel from '@/components/settings/IntegrationsPanel';
+import ClearDataButton from '@/components/settings/ClearDataButton'; // Import the new component
 
 const Settings: React.FC = () => {
   return (
@@ -11,6 +12,13 @@ const Settings: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SettingsForm />
         <IntegrationsPanel />
+      </div>
+
+      <div className="mt-8">
+        <h2 className="text-2xl font-bold text-white mb-4">Developer Tools</h2>
+        <div className="max-w-lg">
+          <ClearDataButton />
+        </div>
       </div>
     </div>
   );
