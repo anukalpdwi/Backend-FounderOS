@@ -29,7 +29,7 @@ const IndustryNewsFeed: React.FC<IndustryNewsFeedProps> = ({ news, onReadMore, o
   };
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col min-h-[450px] max-h-[600px]">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xl font-semibold">Industry News 📰</CardTitle>
         <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white" onClick={handleCustomizeFeed}>
