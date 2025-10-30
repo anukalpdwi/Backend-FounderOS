@@ -93,6 +93,14 @@ export interface CEOReport {
   action_items: string[];
 }
 
+export interface Report { // New interface for general reports
+  id: string;
+  created_at: Date;
+  report_type: string;
+  report_period: string;
+  content: string; // The actual report content
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';

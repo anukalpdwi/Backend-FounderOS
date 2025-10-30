@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
 
@@ -25,6 +25,7 @@ interface AppState {
   jobPostings: JobPosting[];
   applications: Application[];
   ceoReports: CEOReport[];
+  reports: Report[]; // New state for general reports
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -37,6 +38,7 @@ interface AppState {
   addContent: (content: Omit<Content, 'id'>) => Promise<void>;
   addJobPosting: (jobPosting: Omit<JobPosting, 'id' | 'applications_count' | 'posted_date'>) => Promise<void>;
   addCEOReport: (report: Omit<CEOReport, 'id' | 'created_at'>) => Promise<void>;
+  addReport: (report: Omit<Report, 'id' | 'created_at'>) => Promise<void>; // New action to add reports
   fetchInitialData: () => Promise<void>;
 }
 
@@ -54,6 +56,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   jobPostings: [],
   applications: [],
   ceoReports: [],
+  reports: [], // Initialize new reports state
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -173,6 +176,25 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
+  addReport: async (report) => {
+    const { data, error } = await supabase
+      .from('reports')
+      .insert({
+        ...report,
+        created_at: new Date().toISOString(),
+      })
+      .select();
+
+    if (error) {
+      console.error("Supabase error adding report:", error);
+      throw new Error(`Failed to add report: ${error.message}`);
+    } else if (data && data.length > 0) {
+      set((state) => ({
+        reports: [{ ...report, id: data[0].id, created_at: new Date(data[0].created_at) }, ...state.reports]
+      }));
+    }
+  },
+
   fetchInitialData: async () => {
     // Fetch Metrics
     const { data: metricsData, error: metricsError } = await supabase
@@ -264,5 +286,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       .order('created_at', { ascending: false });
     if (ceoReportsError) console.error("Error fetching CEO reports:", ceoReportsError);
     else set({ ceoReports: ceoReportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
+
+    // Fetch General Reports
+    const { data: reportsData, error: reportsError } = await supabase
+      .from('reports')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (reportsError) console.error("Error fetching general reports:", reportsError);
+    else set({ reports: reportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
   },
 }));

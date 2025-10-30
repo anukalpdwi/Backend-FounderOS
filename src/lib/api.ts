@@ -51,18 +51,23 @@ export async function generateContent(topic: string, type: string) {
 }
 
 export async function generateReport(reportType: string, reportPeriod: string) {
-  console.log(`Simulating API call to generate ${reportType} report for ${reportPeriod}.`);
-  // In a real application, you would make a fetch call here:
-  // const response = await fetch(`${N8N_BASE_URL}/webhook/cfo/generate-report`, {
-  //   method: 'POST',
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify({ reportType, reportPeriod })
-  // });
-  // if (!response.ok) {
-  //   throw new Error(`API error: ${response.statusText}`);
-  // }
-  // return response.json();
-  return { success: true, message: `Report generated for ${reportPeriod}.` };
+  console.log(`Generating ${reportType} report for ${reportPeriod} via Supabase.`);
+  const addReport = useAppStore.getState().addReport; // Get the action from the store
+
+  try {
+    // Simulate report content generation
+    const reportContent = `This is a detailed ${reportType} report for the period of ${reportPeriod}. It includes key financial summaries, performance indicators, and strategic recommendations.`;
+    
+    await addReport({
+      report_type: reportType,
+      report_period: reportPeriod,
+      content: reportContent,
+    });
+    return { success: true, message: `Report generated for ${reportPeriod}.` };
+  } catch (error) {
+    console.error("Error generating report via store:", error);
+    throw error;
+  }
 }
 
 export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: string; description: string; }) {

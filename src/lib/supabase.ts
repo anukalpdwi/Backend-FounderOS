@@ -95,6 +95,13 @@ export type Tables = {
     updated_at: string;
     sparkline_data?: { name: string; value: number }[]; // Added for historical data
   };
+  reports: { // New table for general reports
+    id: string;
+    created_at: string;
+    report_type: string;
+    report_period: string;
+    content: string;
+  };
 }
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
