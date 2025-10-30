@@ -5,9 +5,9 @@ import RecommendationCard from './RecommendationCard';
 
 const AIRecommendations: React.FC = () => {
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">Smart Suggestions 💡</CardTitle>
+        <CardTitle className="text-xl font-semibold text-foreground">Smart Suggestions 💡</CardTitle> {/* Updated text color */}
       </CardHeader>
       <CardContent className="flex-1 space-y-4">
         {mockRecommendations.map((rec) => (

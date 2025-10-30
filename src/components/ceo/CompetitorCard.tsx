@@ -17,16 +17,16 @@ const CompetitorCard: React.FC<CompetitorCardProps> = ({ competitor }) => {
   };
 
   return (
-    <div className="flex items-center justify-between p-4 border border-gray-700 rounded-lg bg-white/5">
+    <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-muted"> {/* Updated styling */}
       <div className="flex items-center gap-3">
         <img src={competitor.logoUrl} alt={`${competitor.name} logo`} className="h-8 w-8 rounded-md" />
         <div>
-          <h3 className="font-semibold text-white">{competitor.name}</h3>
-          <p className="text-sm text-gray-300 line-clamp-1">{competitor.recentActivity}</p>
-          <p className="text-xs text-gray-400">Updated {formatDistanceToNow(competitor.lastUpdated, { addSuffix: true })}</p>
+          <h3 className="font-semibold text-foreground">{competitor.name}</h3> {/* Updated text color */}
+          <p className="text-sm text-muted-foreground line-clamp-1">{competitor.recentActivity}</p> {/* Updated text color */}
+          <p className="text-xs text-muted-foreground">Updated {formatDistanceToNow(competitor.lastUpdated, { addSuffix: true })}</p> {/* Updated text color */}
         </div>
       </div>
-      <Button variant="ghost" size="sm" className="text-fos-blue hover:bg-white/10" onClick={handleViewProfile}>
+      <Button variant="ghost" size="sm" className="text-primary hover:bg-accent" onClick={handleViewProfile}> {/* Using primary for ghost button */}
         View Profile <ExternalLink className="h-3 w-3 ml-1" />
       </Button>
     </div>

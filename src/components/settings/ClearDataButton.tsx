@@ -38,21 +38,21 @@ const ClearDataButton: React.FC = () => {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="destructive" className="w-full bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-glow-red flex items-center justify-center gap-2">
+        <Button variant="destructive" className="w-full rounded-lg flex items-center justify-center gap-2"> {/* Using destructive variant */}
           <Trash2 className="h-5 w-5" /> Clear All Data
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-2xl text-white p-6 max-w-lg">
+      <AlertDialogContent className="bg-card border border-border rounded-xl shadow-lg text-card-foreground p-6 max-w-lg"> {/* Updated styling */}
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-2xl font-bold">Are you absolutely sure?</AlertDialogTitle>
-          <AlertDialogDescription className="text-gray-300 mt-2">
+          <AlertDialogTitle className="text-2xl font-bold text-foreground">Are you absolutely sure?</AlertDialogTitle> {/* Updated text color */}
+          <AlertDialogDescription className="text-muted-foreground mt-2"> {/* Updated text color */}
             This action cannot be undone. This will permanently delete all data from your Supabase tables and reset your application state.
             If in development mode, data will be re-seeded automatically.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white">Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleClearData} className="bg-red-600 hover:bg-red-700 text-white">
+          <AlertDialogCancel className="bg-secondary hover:bg-secondary/80 text-secondary-foreground">Cancel</AlertDialogCancel> {/* Using secondary button */}
+          <AlertDialogAction onClick={handleClearData} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"> {/* Using destructive button */}
             Delete All Data
           </AlertDialogAction>
         </AlertDialogFooter>

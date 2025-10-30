@@ -17,42 +17,42 @@ const FounderCommunityTab: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white">
+      <Card className="text-card-foreground"> {/* Removed direct bg, border, shadow, text-white */}
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-xl font-semibold">Founder Community</CardTitle>
+          <CardTitle className="text-xl font-semibold text-foreground">Founder Community</CardTitle> {/* Updated text color */}
           <Button
-            className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center gap-2" // Using primary button
             onClick={handlePostQuestion}
           >
             <Plus className="h-5 w-5" /> Post Question
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="p-4 bg-white/5 border border-gray-600 rounded-lg text-center space-y-2">
-            <MessageSquare className="h-12 w-12 text-fos-blue mx-auto" />
-            <p className="text-lg font-medium text-white">Connect with other founders!</p>
-            <p className="text-gray-300 text-sm">Share tips, ask questions, and learn from peers.</p>
+          <div className="p-4 bg-muted border border-border rounded-lg text-center space-y-2"> {/* Updated styling */}
+            <MessageSquare className="h-12 w-12 text-primary mx-auto" /> {/* Using primary for icon color */}
+            <p className="text-lg font-medium text-foreground">Connect with other founders!</p> {/* Updated text color */}
+            <p className="text-muted-foreground text-sm">Share tips, ask questions, and learn from peers.</p> {/* Updated text color */}
             <Button
-              className="mt-4 bg-fos-green hover:bg-green-700 text-white rounded-lg shadow-glow-green"
+              className="mt-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg" // Using primary button
               onClick={handleJoinDiscussion}
             >
               Join Discussion
             </Button>
           </div>
-          <div className="space-y-3 text-gray-300">
-            <h4 className="font-semibold text-white">Recent Discussions:</h4>
+          <div className="space-y-3 text-muted-foreground"> {/* Updated text color */}
+            <h4 className="font-semibold text-foreground">Recent Discussions:</h4> {/* Updated text color */}
             <ul className="space-y-2">
-              <li className="p-3 bg-white/5 border border-gray-700 rounded-md flex justify-between items-center">
-                <span>"Best tools for early-stage SaaS?"</span>
-                <span className="text-xs text-gray-400">5 replies</span>
+              <li className="p-3 bg-muted border border-border rounded-md flex justify-between items-center"> {/* Updated styling */}
+                <span className="text-foreground">"Best tools for early-stage SaaS?"</span> {/* Updated text color */}
+                <span className="text-xs text-muted-foreground">5 replies</span> {/* Updated text color */}
               </li>
-              <li className="p-3 bg-white/5 border border-gray-700 rounded-md flex justify-between items-center">
-                <span>"How to get first 100 users?"</span>
-                <span className="text-xs text-gray-400">12 replies</span>
+              <li className="p-3 bg-muted border border-border rounded-md flex justify-between items-center"> {/* Updated styling */}
+                <span className="text-foreground">"How to get first 100 users?"</span> {/* Updated text color */}
+                <span className="text-xs text-muted-foreground">12 replies</span> {/* Updated text color */}
               </li>
-              <li className="p-3 bg-white/5 border border-gray-700 rounded-md flex justify-between items-center">
-                <span>"Struggling with work-life balance"</span>
-                <span className="text-xs text-gray-400">8 replies</span>
+              <li className="p-3 bg-muted border border-border rounded-md flex justify-between items-center"> {/* Updated styling */}
+                <span className="text-foreground">"Struggling with work-life balance"</span> {/* Updated text color */}
+                <span className="text-xs text-muted-foreground">8 replies</span> {/* Updated text color */}
               </li>
             </ul>
           </div>

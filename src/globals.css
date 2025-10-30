@@ -6,81 +6,79 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Light Theme (Vercel-like) */
+    --background: 0 0% 100%; /* White */
+    --foreground: 220 14.3% 4.9%; /* Near black */
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%; /* White */
+    --card-foreground: 220 14.3% 4.9%; /* Near black */
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%; /* White */
+    --popover-foreground: 220 14.3% 4.9%; /* Near black */
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 220 100% 15%; /* Dark blue/purple for primary actions */
+    --primary-foreground: 0 0% 100%; /* White */
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 210 40% 96.1%; /* Light gray */
+    --secondary-foreground: 220 14.3% 4.9%; /* Near black */
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 210 40% 96.1%; /* Light gray */
+    --muted-foreground: 215.4 16.3% 46.9%; /* Medium gray */
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 210 40% 96.1%; /* Light gray */
+    --accent-foreground: 220 14.3% 4.9%; /* Near black */
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84.2% 60.2%; /* Red */
+    --destructive-foreground: 0 0% 100%; /* White */
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 214.3 31.8% 91.4%; /* Light gray border */
+    --input: 214.3 31.8% 91.4%; /* Light gray input background */
+    --ring: 220 100% 80%; /* Subtle blue/purple for focus ring */
 
     --radius: 0.5rem;
 
+    /* Sidebar specific colors (can be merged with main palette if desired) */
     --sidebar-background: 0 0% 98%;
-
     --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
+    --sidebar-primary: 220 100% 15%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 4.8% 95.9%;
-
     --sidebar-accent-foreground: 240 5.9% 10%;
-
     --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-ring: 220 100% 80%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    /* Dark Theme (Vercel-like) */
+    --background: 240 10% 3.9%; /* Very dark gray */
+    --foreground: 210 40% 98%; /* Off-white */
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 240 10% 3.9%; /* Very dark gray */
+    --card-foreground: 210 40% 98%; /* Off-white */
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 240 10% 3.9%; /* Very dark gray */
+    --popover-foreground: 210 40% 98%; /* Off-white */
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 210 40% 98%; /* Off-white for primary actions */
+    --primary-foreground: 240 10% 3.9%; /* Very dark gray */
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 217.2 32.6% 17.5%; /* Darker gray */
+    --secondary-foreground: 210 40% 98%; /* Off-white */
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 217.2 32.6% 17.5%; /* Darker gray */
+    --muted-foreground: 215 20.2% 65.1%; /* Medium gray */
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 217.2 32.6% 17.5%; /* Darker gray */
+    --accent-foreground: 210 40% 98%; /* Off-white */
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%; /* Darker red */
+    --destructive-foreground: 210 40% 98%; /* Off-white */
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 217.2 32.6% 17.5%; /* Dark gray border */
+    --input: 217.2 32.6% 17.5%; /* Dark gray input background */
+    --ring: 212.7 26.8% 83.9%; /* Light blue/purple for focus ring */
+
+    /* Sidebar specific colors */
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -98,31 +96,32 @@
   }
 
   body {
-    @apply bg-gradient-to-br from-gray-900 to-gray-950 text-foreground font-sans;
+    /* Use the new background variable */
+    @apply bg-background text-foreground font-sans;
   }
 }
 
-/* Custom scrollbar for glassmorphism */
+/* Custom scrollbar for glassmorphism - adjusting for new theme */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: hsl(var(--muted) / 0.3); /* Use muted color for track */
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: hsl(var(--muted-foreground) / 0.5); /* Use muted-foreground for thumb */
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: hsl(var(--muted-foreground) / 0.7);
 }
 
-/* Custom animations */
+/* Custom animations - removing aggressive pulse */
 @keyframes slide-in-from-top {
   from {
     opacity: 0;
@@ -138,17 +137,5 @@
   animation: slide-in-from-top 0.5s ease-out forwards;
 }
 
-@keyframes pulse-slow {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); /* fos-blue glow */
-  }
-  50% {
-    transform: scale(1.05);
-    box-shadow: 0 0 25px rgba(59, 130, 246, 0.8); /* stronger fos-blue glow */
-  }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 3s infinite ease-in-out;
-}
+/* Removed pulse-slow animation as it's not Vercel-like */
+/* Removed glow shadows as they are not Vercel-like */

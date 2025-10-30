@@ -53,8 +53,8 @@ const CMOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CMO Agent Dashboard</h1>
-      <p className="text-gray-300 mb-8">Your CMO Agent helps you automate your marketing efforts.</p>
+      <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-6">CMO Agent Dashboard</h1> {/* Updated text color */}
+      <p className="text-muted-foreground mb-8">Your CMO Agent helps you automate your marketing efforts.</p> {/* Updated text color */}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Left Column for Automation and Calendar */}
@@ -66,24 +66,24 @@ const CMOAgent: React.FC = () => {
         {/* Right Column for Performance and Other Actions */}
         <div className="flex flex-col gap-6">
           <ContentPerformanceCharts />
-          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
-            <h3 className="text-lg sm:text-xl font-semibold mb-4">Other Content Actions</h3>
+          <Card className="text-card-foreground p-6"> {/* Removed direct bg, border, shadow, text-white */}
+            <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-4">Other Content Actions</h3> {/* Updated text color */}
             <div className="space-y-4">
               <Button
-                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex items-center justify-center gap-2" // Using primary button
                 onClick={() => setIsContentGeneratorModalOpen(true)}
               >
                 <Plus className="h-5 w-5" /> Generate Generic Content
               </Button>
               <Button
                 variant="outline"
-                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
               >
                 <Share2 className="h-5 w-5" /> Schedule Email Campaign
               </Button>
               <Button
                 variant="outline"
-                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+                className="w-full rounded-lg flex items-center justify-center gap-2" // Using default outline button
               >
                 <CalendarDays className="h-5 w-5" /> Manage Content Calendar (Future)
               </Button>
@@ -112,7 +112,7 @@ const CMOAgent: React.FC = () => {
                 id="topic"
                 value={contentTopic}
                 onChange={(e) => setContentTopic(e.target.value)}
-                className="col-span-3 bg-white/5 border-gray-600 text-white"
+                className="col-span-3" // Removed direct bg, border, text-white
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
@@ -120,10 +120,10 @@ const CMOAgent: React.FC = () => {
                 Type
               </Label>
               <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])}>
-                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
                   <SelectValue placeholder="Select content type" />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                <SelectContent> {/* Removed direct bg, border, text-white */}
                     <SelectItem value="blog">Blog Post</SelectItem>
                     <SelectItem value="social">Social Media Post</SelectItem>
                     <SelectItem value="email">Email Campaign</SelectItem>
@@ -135,10 +135,10 @@ const CMOAgent: React.FC = () => {
                 Tone
               </Label>
               <Select value={contentTone} onValueChange={setContentTone}>
-                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
                   <SelectValue placeholder="Select tone" />
                 </SelectTrigger>
-                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                <SelectContent> {/* Removed direct bg, border, text-white */}
                     <SelectItem value="professional">Professional</SelectItem>
                     <SelectItem value="casual">Casual</SelectItem>
                     <SelectItem value="technical">Technical</SelectItem>
@@ -146,23 +146,23 @@ const CMOAgent: React.FC = () => {
               </Select>
             </div>
           </div>
-          <Button onClick={handleGenerateGenericContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue mb-4">
+          <Button onClick={handleGenerateGenericContent} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg mb-4"> {/* Using primary button */}
             Generate Draft
           </Button>
 
           {generatedContentPreview && (
-            <div className="mt-6 p-4 bg-white/5 border border-gray-600 rounded-lg">
-              <h4 className="text-lg font-semibold mb-2">Generated Content Preview:</h4>
+            <div className="mt-6 p-4 bg-muted border border-border rounded-lg"> {/* Using muted background and border */}
+              <h4 className="text-lg font-semibold text-foreground mb-2">Generated Content Preview:</h4> {/* Updated text color */}
               <Textarea
                 value={generatedContentPreview}
                 onChange={(e) => setGeneratedContentPreview(e.target.value)}
-                className="w-full h-40 bg-transparent border-gray-700 text-white resize-none"
+                className="w-full h-40 bg-transparent border-border text-foreground resize-none" // Updated border and text color
               />
               <div className="flex justify-end space-x-2 mt-4">
-                <Button variant="outline" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15">
+                <Button variant="outline" className="bg-secondary hover:bg-secondary/80 text-secondary-foreground"> {/* Using secondary button */}
                   Edit Further
                 </Button>
-                <Button onClick={handlePublishContent} className="bg-fos-green hover:bg-green-700 text-white rounded-lg">
+                <Button onClick={handlePublishContent} className="bg-fos-green hover:bg-green-700 text-white rounded-lg"> {/* Using fos-green for success */}
                   Publish Content
                 </Button>
               </div>

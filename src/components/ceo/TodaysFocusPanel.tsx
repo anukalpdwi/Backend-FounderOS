@@ -12,9 +12,9 @@ const TodaysFocusPanel: React.FC<TodaysFocusPanelProps> = ({ priorities, onDismi
   const activePriorities = priorities.filter(p => !p.isDismissed);
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+    <Card className="text-card-foreground h-full flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">What to Focus On Today 🎯</CardTitle>
+        <CardTitle className="text-xl font-semibold text-foreground">What to Focus On Today 🎯</CardTitle> {/* Updated text color */}
       </CardHeader>
       <CardContent className="flex-1 space-y-4">
         {activePriorities.length > 0 ? (
@@ -22,7 +22,7 @@ const TodaysFocusPanel: React.FC<TodaysFocusPanelProps> = ({ priorities, onDismi
             <PriorityAlert key={priority.id} priority={priority} onDismiss={onDismiss} />
           ))
         ) : (
-          <p className="text-gray-400 text-center py-8">No active priorities for today. Great job!</p>
+          <p className="text-muted-foreground text-center py-8">No active priorities for today. Great job!</p> {/* Updated text color */}
         )}
       </CardContent>
     </Card>

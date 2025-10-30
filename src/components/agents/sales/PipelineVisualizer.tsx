@@ -31,15 +31,15 @@ const PipelineVisualizer: React.FC = () => {
   }, [leads]);
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[300px] flex flex-col">
+    <Card className="text-card-foreground h-[300px] flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-center">Sales Pipeline</CardTitle>
+        <CardTitle className="text-xl font-semibold text-center text-foreground">Sales Pipeline</CardTitle> {/* Updated text color */}
       </CardHeader>
       <CardContent className="flex-1 flex flex-col items-center justify-center p-0">
         {pipelineData.every(item => item.value === 0) ? (
-          <div className="flex flex-col items-center justify-center h-full text-gray-400 text-center">
-            <p className="text-gray-400 text-center">No leads in the pipeline yet.</p>
-            <p className="text-sm text-gray-500 mt-2">Generate some leads to see the pipeline!</p>
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground text-center"> {/* Updated text color */}
+            <p className="text-muted-foreground text-center">No leads in the pipeline yet.</p> {/* Updated text color */}
+            <p className="text-sm text-muted-foreground mt-2">Generate some leads to see the pipeline!</p> {/* Updated text color */}
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -52,13 +52,13 @@ const PipelineVisualizer: React.FC = () => {
                 bottom: 5,
               }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-              <XAxis dataKey="name" stroke="rgba(255,255,255,0.7)" />
-              <YAxis stroke="rgba(255,255,255,0.7)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" /> {/* Using border color */}
+              <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
+              <YAxis stroke="hsl(var(--muted-foreground))" /> {/* Using muted-foreground color */}
               <Tooltip
-                cursor={{ fill: 'rgba(255,255,255,0.1)' }}
-                contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px' }}
-                itemStyle={{ color: '#fff' }}
+                cursor={{ fill: 'hsl(var(--accent))' }} // Using accent color for cursor
+                contentStyle={{ backgroundColor: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} // Using popover and border colors
+                itemStyle={{ color: 'hsl(var(--foreground))' }} // Using foreground color
               />
               <Bar dataKey="value" fill="#8884d8">
                 {pipelineData.map((entry, index) => (

@@ -21,10 +21,10 @@ interface QuickAction {
 }
 
 const quickActions: QuickAction[] = [
-  { label: "Generate Leads", icon: Target, actionType: 'generateLeads', description: "Find new prospects", colorClass: 'text-fos-blue', shadowClass: 'shadow-glow-blue' },
-  { label: "Create Content", icon: Megaphone, actionType: 'createContent', description: "Draft social posts, blogs", colorClass: 'text-purple-500', shadowClass: 'shadow-glow-blue' },
-  { label: "Check Finances", icon: DollarSign, actionType: 'checkFinances', description: "Review budget & runway", colorClass: 'text-fos-green', shadowClass: 'shadow-glow-green' },
-  { label: "Post Job", icon: Briefcase, actionType: 'postJob', description: "Hire new team members", colorClass: 'text-orange-500', shadowClass: 'shadow-glow-yellow' },
+  { label: "Generate Leads", icon: Target, actionType: 'generateLeads', description: "Find new prospects", colorClass: 'text-fos-blue' },
+  { label: "Create Content", icon: Megaphone, actionType: 'createContent', description: "Draft social posts, blogs", colorClass: 'text-fos-purple' },
+  { label: "Check Finances", icon: DollarSign, actionType: 'checkFinances', description: "Review budget & runway", colorClass: 'text-fos-green' },
+  { label: "Post Job", icon: Briefcase, actionType: 'postJob', description: "Hire new team members", colorClass: 'text-fos-yellow' },
 ];
 
 const QuickActionsPanel: React.FC = () => {
@@ -92,10 +92,10 @@ const QuickActionsPanel: React.FC = () => {
                   Industry
                 </Label>
                 <Select value={leadIndustry} onValueChange={(value) => setLeadIndustry(value)} disabled={isLoadingAction}>
-                  <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
                     <SelectValue placeholder="Select an industry" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                  <SelectContent> {/* Removed direct bg, border, text-white */}
                     <SelectItem value="SaaS">SaaS</SelectItem>
                     <SelectItem value="Healthcare">Healthcare</SelectItem>
                     <SelectItem value="E-commerce">E-commerce</SelectItem>
@@ -112,12 +112,12 @@ const QuickActionsPanel: React.FC = () => {
                   type="number"
                   value={leadCount}
                   onChange={(e) => setLeadCount(Number(e.target.value))}
-                  className="col-span-3 bg-white/5 border-gray-600 text-white"
+                  className="col-span-3" // Removed direct bg, border, text-white
                   disabled={isLoadingAction}
                 />
               </div>
             </div>
-            <Button onClick={handleGenerateLeads} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue" disabled={isLoadingAction}>
+            <Button onClick={handleGenerateLeads} className="w-full"> {/* Using default primary button */}
               Generate Leads
             </Button>
           </div>
@@ -134,7 +134,7 @@ const QuickActionsPanel: React.FC = () => {
                   id="topic"
                   value={contentTopic}
                   onChange={(e) => setContentTopic(e.target.value)}
-                  className="col-span-3 bg-white/5 border-gray-600 text-white"
+                  className="col-span-3" // Removed direct bg, border, text-white
                   disabled={isLoadingAction}
                 />
               </div>
@@ -143,10 +143,10 @@ const QuickActionsPanel: React.FC = () => {
                   Type
                 </Label>
                 <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])} disabled={isLoadingAction}>
-                  <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectTrigger className="col-span-3"> {/* Removed direct bg, border, text-white */}
                     <SelectValue placeholder="Select content type" />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                  <SelectContent> {/* Removed direct bg, border, text-white */}
                     <SelectItem value="blog">Blog Post</SelectItem>
                     <SelectItem value="social">Social Media Post</SelectItem>
                     <SelectItem value="email">Email Campaign</SelectItem>
@@ -154,7 +154,7 @@ const QuickActionsPanel: React.FC = () => {
                 </Select>
               </div>
             </div>
-            <Button onClick={handleCreateContent} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue" disabled={isLoadingAction}>
+            <Button onClick={handleCreateContent} className="w-full"> {/* Using default primary button */}
               Create Content
             </Button>
           </div>
@@ -162,9 +162,9 @@ const QuickActionsPanel: React.FC = () => {
       case 'checkFinances':
         return (
           <div className="text-center py-8">
-            <DollarSign className="h-16 w-16 text-fos-blue mx-auto mb-4" />
-            <p className="text-lg text-gray-300">Navigating to CFO Agent dashboard...</p>
-            <Button onClick={() => setOpenModal(null)} className="mt-4 bg-fos-blue hover:bg-blue-700 text-white rounded-lg">
+            <DollarSign className="h-16 w-16 text-primary mx-auto mb-4" /> {/* Using primary for icon color */}
+            <p className="text-lg text-muted-foreground">Navigating to CFO Agent dashboard...</p> {/* Updated text color */}
+            <Button onClick={() => setOpenModal(null)} className="mt-4"> {/* Using default primary button */}
               Go to CFO Dashboard
             </Button>
           </div>
@@ -172,9 +172,9 @@ const QuickActionsPanel: React.FC = () => {
       case 'postJob':
         return (
           <div className="text-center py-8">
-            <Briefcase className="h-16 w-16 text-fos-blue mx-auto mb-4" />
-            <p className="text-lg text-gray-300">Opening Job Posting form...</p>
-            <Button onClick={() => setOpenModal(null)} className="mt-4 bg-fos-blue hover:bg-blue-700 text-white rounded-lg">
+            <Briefcase className="h-16 w-16 text-primary mx-auto mb-4" /> {/* Using primary for icon color */}
+            <p className="text-lg text-muted-foreground">Opening Job Posting form...</p> {/* Updated text color */}
+            <Button onClick={() => setOpenModal(null)} className="mt-4"> {/* Using default primary button */}
               Go to HR Dashboard
             </Button>
           </div>
@@ -185,9 +185,9 @@ const QuickActionsPanel: React.FC = () => {
   };
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[450px] flex flex-col">
+    <Card className="text-card-foreground h-[450px] flex flex-col"> {/* Removed direct bg, border, shadow, text-white */}
       <CardHeader>
-        <CardTitle className="text-xl font-semibold">Quick Actions</CardTitle>
+        <CardTitle className="text-xl font-semibold text-foreground">Quick Actions</CardTitle> {/* Updated text color */}
       </CardHeader>
       <CardContent className="flex-1 flex flex-col justify-center space-y-4 p-6">
         {quickActions.map((action) => (
@@ -199,7 +199,7 @@ const QuickActionsPanel: React.FC = () => {
             onClick={() => setOpenModal(action.actionType)}
             loading={isLoadingAction && openModal === action.actionType}
             colorClass={action.colorClass}
-            shadowClass={action.shadowClass}
+            // Removed shadowClass as global shadows are refined
           />
         ))}
       </CardContent>
