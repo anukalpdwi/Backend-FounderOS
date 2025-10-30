@@ -1,1 +1,7 @@
-// This file will export all dashboard-related components.
+export { default as MetricCard } from './MetricCard';
+export { default as MetricsBar } from './MetricsBar';
+export { default as AgentStatusCard } from './AgentStatusCard';
+export { default as AgentStatusGrid } from './AgentStatusGrid';
+export { default as ActivityItem } from './ActivityItem';
+export { default as RecentActivityFeed } from './RecentActivityFeed';
+export { default as QuickActionsPanel } from './QuickActionsPanel';
