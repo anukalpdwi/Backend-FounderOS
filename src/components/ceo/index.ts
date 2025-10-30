@@ -14,5 +14,7 @@ export { default as CompetitorWatchTab } from './CompetitorWatchTab';
 export { default as FounderCommunityTab } from './FounderCommunityTab';
 export { default as NewsArticleModal } from './NewsArticleModal';
 export { default as GoalSettingModal } from './GoalSettingModal';
-export { default as NewsCard } from './NewsCard'; // New export
-export { default as PriorityAlert } from './PriorityAlert'; // New export
+export { default as NewsCard } from './NewsCard';
+export { default as PriorityAlert } from './PriorityAlert';
+export { default as WeeklyPlannerModal } from './WeeklyPlannerModal'; // Exporting the new component
+export { default as FinancialDeepDiveModal } from './FinancialDeepDiveModal'; // Exporting the new component

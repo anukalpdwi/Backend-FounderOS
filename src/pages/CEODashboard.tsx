@@ -25,6 +25,8 @@ import {
   FounderCommunityTab,
   NewsArticleModal,
   GoalSettingModal,
+  WeeklyPlannerModal, // Imported the new component
+  FinancialDeepDiveModal, // Imported the new component
 } from '@/components/ceo';
 
 // Import mock data (only for initial structure, actual data from store)
@@ -102,14 +104,14 @@ const CEODashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* LEFT COLUMN (40%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
-          <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} /> {/* Pass priorities and dismiss action */}
+          <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} />
           <CEOQuickActionsPanel />
           <UpcomingEventsWidget />
         </div>
 
         {/* MIDDLE COLUMN (35%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
-          <IndustryNewsFeed news={news} onReadMore={handleReadNewsArticle} onSave={saveNews} onShare={handleShareNewsArticle} /> {/* Pass news and actions */}
+          <IndustryNewsFeed news={news} onReadMore={handleReadNewsArticle} onSave={saveNews} onShare={handleShareNewsArticle} />
           <MarketInsightsWidget />
         </div>
 
@@ -138,7 +140,7 @@ const CEODashboard: React.FC = () => {
             <TeamActivityTab />
           </TabsContent>
           <TabsContent value="goal-tracker" className="mt-6">
-            <GoalTrackerTab goals={goals} onAddGoal={() => setIsGoalSettingModalOpen(true)} /> {/* Pass goals and addGoal action */}
+            <GoalTrackerTab goals={goals} onAddGoal={() => setIsGoalSettingModalOpen(true)} />
           </TabsContent>
           <TabsContent value="competitor-watch" className="mt-6">
             <CompetitorWatchTab />

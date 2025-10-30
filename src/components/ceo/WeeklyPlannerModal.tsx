@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Plus, Sparkles } from 'lucide-react';
 import { showSuccess, showError } from '@/utils/toast';
 import { format, addDays } from 'date-fns';
-import { ScrollArea } from '@/components/ui/scroll-area'; // Import ScrollArea
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface WeeklyPlannerModalProps {
   isOpen: boolean;
