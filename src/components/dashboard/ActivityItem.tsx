@@ -54,7 +54,7 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onActionClick }) 
   };
 
   return (
-    <div className="flex items-start space-x-4 group">
+    <div className="flex items-start space-x-4 group animate-slide-in-from-top"> {/* Apply animation class here */}
       <div className="flex flex-col items-center pt-1">
         <div className={cn("h-3 w-3 rounded-full", activity.agentColor)}></div>
         <div className="w-0.5 h-full bg-gray-700 my-1 group-last:h-0"></div> {/* Vertical line, hides for last item */}

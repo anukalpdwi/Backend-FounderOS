@@ -5,10 +5,11 @@ import { useUser } from '@clerk/clerk-react';
 import { AgentCard, ActivityFeed, QuickStatsBar } from '@/components/dashboard';
 import { MadeWithDyad } from '@/components/made-with-dyad';
 import { Rocket } from 'lucide-react'; // For the logo
+import { Skeleton } from '@/components/ui/skeleton'; // Import Skeleton component
 
 const Index: React.FC = () => {
   const { user } = useUser();
-  const { agentActionCards, activities } = useAppStore();
+  const { agentActionCards, activities, isLoading } = useAppStore(); // Get isLoading state
   const totalTasksToday = activities.filter(activity => format(activity.timestamp, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')).length;
 
   const userName = user?.firstName || user?.username || "Founder";
@@ -31,22 +32,67 @@ const Index: React.FC = () => {
       </div>
 
       {/* Quick Stats Bar */}
-      <QuickStatsBar />
+      {isLoading ? (
+        <div className="w-full whitespace-nowrap rounded-md border border-gray-700 bg-white/5 backdrop-blur-lg shadow-lg mb-8 p-4 flex space-x-4">
+          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
+          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
+          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
+          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
+        </div>
+      ) : (
+        <QuickStatsBar />
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Agent Action Grid */}
         <div className="lg:col-span-2">
           <h2 className="text-2xl font-bold text-white mb-6">Your AI Team</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {agentActionCards.map((card) => (
-              <AgentCard key={card.agent} agentCard={card} />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-[250px] rounded-xl bg-gray-700" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {agentActionCards.map((card) => (
+                <AgentCard key={card.agent} agentCard={card} />
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Right Column: Activity Feed */}
         <div className="lg:col-span-1">
-          <ActivityFeed />
+          {isLoading ? (
+            <div className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+              <div className="p-4 border-b border-gray-700">
+                <Skeleton className="h-6 w-1/2 bg-gray-700" />
+              </div>
+              <div className="grid grid-cols-3 gap-4 p-4 border-b border-gray-700">
+                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+              </div>
+              <div className="flex-1 px-6 py-4 space-y-4">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="flex items-start space-x-4">
+                    <div className="flex flex-col items-center pt-1">
+                      <Skeleton className="h-3 w-3 rounded-full bg-gray-700" />
+                      <Skeleton className="w-0.5 h-16 bg-gray-700 my-1" />
+                    </div>
+                    <div className="flex-1 p-4 bg-gray-800 rounded-lg space-y-2">
+                      <Skeleton className="h-4 w-3/4 bg-gray-700" />
+                      <Skeleton className="h-3 w-1/2 bg-gray-700" />
+                      <Skeleton className="h-3 w-1/4 bg-gray-700" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <ActivityFeed />
+          )}
         </div>
       </div>
       <MadeWithDyad />
