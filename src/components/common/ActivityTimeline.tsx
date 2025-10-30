@@ -1,6 +1,6 @@
 import React from 'react';
 import { Activity } from '@/types';
-import ActivityItem from '../dashboard/ActivityItem'; // Corrected import path
+import ActivityItem from '../dashboard/ActivityItem';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/lib/store';
@@ -28,7 +28,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    startActivityRefresh(); // Start the activity refresh interval
+    startActivityRefresh();
     return () => {
       // Cleanup interval on component unmount (handled in store.ts)
     };
@@ -46,8 +46,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
       tempActivities = tempActivities.filter(activity => {
         if (localFilterTime === 'today') return isToday(activity.timestamp);
         if (localFilterTime === 'yesterday') return isYesterday(activity.timestamp);
-        if (localFilterTime === 'this_week') return isThisWeek(activity.timestamp, { weekStartsOn: 1 }); // Monday as start of week
-        if (localFilterTime === 'earlier') return isPast(activity.timestamp, { refDate: subDays(now, 7) }); // Activities older than a week
+        if (localFilterTime === 'this_week') return isThisWeek(activity.timestamp, { weekStartsOn: 1 });
+        if (localFilterTime === 'earlier') return isPast(activity.timestamp, { refDate: subDays(now, 7) });
         return true;
       });
     }
@@ -55,7 +55,6 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
     return tempActivities.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
   }, [activities, localFilterAgent, localFilterTime]);
 
-  // Group activities by date category
   const groupedActivities = React.useMemo(() => {
     const groups: { [key: string]: Activity[] } = {
       'Today': [],
@@ -80,7 +79,6 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
     return groups;
   }, [filteredActivities]);
 
-  // Calculate activity statistics
   const totalTasksToday = activities.filter(activity => isToday(activity.timestamp)).length;
   const totalTasksThisWeek = activities.filter(activity => isThisWeek(activity.timestamp, { weekStartsOn: 1 })).length;
   const successRate = activities.length > 0
@@ -88,7 +86,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
     : 0;
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col max-h-[800px]">
       <CardHeader className="flex flex-row items-center justify-between p-4 border-b border-gray-700">
         <CardTitle className="text-xl font-semibold flex items-center gap-2">
           Recent Activity <span className="text-gray-400">📋</span>
