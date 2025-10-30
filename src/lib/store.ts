@@ -13,6 +13,8 @@ interface AppState {
   sidebarOpen: boolean;
   chatOpen: boolean;
   currentAgent: string | null;
+  isLoading: boolean; // New state
+  hasError: boolean; // New state
   
   // Data
   metrics: Metric[];
@@ -46,6 +48,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   sidebarOpen: true,
   chatOpen: false,
   currentAgent: null,
+  isLoading: true, // Default to true
+  hasError: false, // Default to false
   metrics: [], // Initialize as empty, will be populated by fetchInitialData
   leads: [],
   activities: [],
@@ -196,103 +200,145 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   fetchInitialData: async () => {
-    // Fetch Metrics
-    const { data: metricsData, error: metricsError } = await supabase
-      .from('metrics')
-      .select('*')
-      .order('updated_at', { ascending: false }); // Assuming we want the latest metrics
-    if (metricsError) console.error("Error fetching metrics:", metricsError);
-    else set({ metrics: metricsData?.map(metric => ({
-      ...metric,
-      icon: iconMap[metric.icon_name] || Home, // Map string name to LucideIcon component
-      sparkline_data: metric.sparkline_data || [], // Ensure sparkline_data is an array
-    })) || [] });
+    set({ isLoading: true, hasError: false }); // Start loading
+    try {
+      // Fetch Metrics
+      const { data: metricsData, error: metricsError } = await supabase
+        .from('metrics')
+        .select('*')
+        .order('updated_at', { ascending: false }); // Assuming we want the latest metrics
+      if (metricsError) {
+        console.error("Error fetching metrics:", metricsError);
+        throw metricsError; // Re-throw to be caught by outer try/catch
+      }
+      set({ metrics: metricsData?.map(metric => ({
+        ...metric,
+        icon: iconMap[metric.icon_name] || Home, // Map string name to LucideIcon component
+        sparkline_data: metric.sparkline_data || [], // Ensure sparkline_data is an array
+      })) || [] });
 
-    // Fetch Leads
-    const { data: leadsData, error: leadsError } = await supabase
-      .from('sales_leads')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (leadsError) console.error("Error fetching leads:", leadsError);
-    else set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
+      // Fetch Leads
+      const { data: leadsData, error: leadsError } = await supabase
+        .from('sales_leads')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (leadsError) {
+        console.error("Error fetching leads:", leadsError);
+        throw leadsError;
+      }
+      set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
 
-    // Fetch Activities
-    const { data: activitiesData, error: activitiesError } = await supabase
-      .from('agent_activity')
-      .select('*')
-      .order('timestamp', { ascending: false });
-    if (activitiesError) console.error("Error fetching activities:", activitiesError);
-    else set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
+      // Fetch Activities
+      const { data: activitiesData, error: activitiesError } = await supabase
+        .from('agent_activity')
+        .select('*')
+        .order('timestamp', { ascending: false });
+      if (activitiesError) {
+        console.error("Error fetching activities:", activitiesError);
+        throw activitiesError;
+      }
+      set({ activities: activitiesData?.map(activity => ({ ...activity, timestamp: new Date(activity.timestamp) })) || [] });
 
-    // Fetch Chat Messages
-    const { data: chatMessagesData, error: chatMessagesError } = await supabase
-      .from('chat_messages')
-      .select('*')
-      .order('timestamp', { ascending: true });
-    if (chatMessagesError) console.error("Error fetching chat messages:", chatMessagesError);
-    else set({ chatMessages: chatMessagesData?.map(msg => ({ ...msg, timestamp: new Date(msg.timestamp) })) || [] });
+      // Fetch Chat Messages
+      const { data: chatMessagesData, error: chatMessagesError } = await supabase
+        .from('chat_messages')
+        .select('*')
+        .order('timestamp', { ascending: true });
+      if (chatMessagesError) {
+        console.error("Error fetching chat messages:", chatMessagesError);
+        throw chatMessagesError;
+      }
+      set({ chatMessages: chatMessagesData?.map(msg => ({ ...msg, timestamp: new Date(msg.timestamp) })) || [] });
 
-    // Fetch Agent Statuses
-    const { data: agentStatusesData, error: agentStatusesError } = await supabase
-      .from('agent_statuses')
-      .select('*');
-    if (agentStatusesError) console.error("Error fetching agent statuses:", agentStatusesError);
-    else set({ agentStatuses: agentStatusesData?.map(status => ({
-      ...status,
-      icon: iconMap[status.icon_name] || Home, // Map string name to LucideIcon component
-      lastActionTime: status.last_action_time, // Keep as string for now
-    })) || [] });
+      // Fetch Agent Statuses
+      const { data: agentStatusesData, error: agentStatusesError } = await supabase
+        .from('agent_statuses')
+        .select('*');
+      if (agentStatusesError) {
+        console.error("Error fetching agent statuses:", agentStatusesError);
+        throw agentStatusesError;
+      }
+      set({ agentStatuses: agentStatusesData?.map(status => ({
+        ...status,
+        icon: iconMap[status.icon_name] || Home, // Map string name to LucideIcon component
+        lastActionTime: status.last_action_time, // Keep as string for now
+      })) || [] });
 
-    // Fetch Content
-    const { data: contentData, error: contentError } = await supabase
-      .from('content_queue')
-      .select('*')
-      .order('scheduled_date', { ascending: false });
-    if (contentError) console.error("Error fetching content:", contentError);
-    else set({ content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
+      // Fetch Content
+      const { data: contentData, error: contentError } = await supabase
+        .from('content_queue')
+        .select('*')
+        .order('scheduled_date', { ascending: false });
+      if (contentError) {
+        console.error("Error fetching content:", contentError);
+        throw contentError;
+      }
+      set({ content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
 
-    // Fetch Financials
-    const { data: financialsData, error: financialsError } = await supabase
-      .from('financials')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (financialsError) console.error("Error fetching financials:", financialsError);
-    else set({ financials: financialsData?.map(item => ({
-      ...item,
-      created_at: new Date(item.created_at),
-      transactions: item.transactions.map(t => ({ ...t, date: new Date(t.date) }))
-    })) || [] });
+      // Fetch Financials
+      const { data: financialsData, error: financialsError } = await supabase
+        .from('financials')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (financialsError) {
+        console.error("Error fetching financials:", financialsError);
+        throw financialsError;
+      }
+      set({ financials: financialsData?.map(item => ({
+        ...item,
+        created_at: new Date(item.created_at),
+        transactions: item.transactions.map(t => ({ ...t, date: new Date(t.date) }))
+      })) || [] });
 
-    // Fetch Job Postings
-    const { data: jobPostingsData, error: jobPostingsError } = await supabase
-      .from('job_postings')
-      .select('*')
-      .order('posted_date', { ascending: false });
-    if (jobPostingsError) console.error("Error fetching job postings:", jobPostingsError);
-    else set({ jobPostings: jobPostingsData?.map(item => ({ ...item, posted_date: new Date(item.posted_date) })) || [] });
+      // Fetch Job Postings
+      const { data: jobPostingsData, error: jobPostingsError } = await supabase
+        .from('job_postings')
+        .select('*')
+        .order('posted_date', { ascending: false });
+      if (jobPostingsError) {
+        console.error("Error fetching job postings:", jobPostingsError);
+        throw jobPostingsError;
+      }
+      set({ jobPostings: jobPostingsData?.map(item => ({ ...item, posted_date: new Date(item.posted_date) })) || [] });
 
-    // Fetch Applications
-    const { data: applicationsData, error: applicationsError } = await supabase
-      .from('applications')
-      .select('*')
-      .order('applied_date', { ascending: false });
-    if (applicationsError) console.error("Error fetching applications:", applicationsError);
-    else set({ applications: applicationsData?.map(item => ({ ...item, applied_date: new Date(item.applied_date) })) || [] });
+      // Fetch Applications
+      const { data: applicationsData, error: applicationsError } = await supabase
+        .from('applications')
+        .select('*')
+        .order('applied_date', { ascending: false });
+      if (applicationsError) {
+        console.error("Error fetching applications:", applicationsError);
+        throw applicationsError;
+      }
+      set({ applications: applicationsData?.map(item => ({ ...item, applied_date: new Date(item.applied_date) })) || [] });
 
-    // Fetch CEO Reports
-    const { data: ceoReportsData, error: ceoReportsError } = await supabase
-      .from('ceo_reports')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (ceoReportsError) console.error("Error fetching CEO reports:", ceoReportsError);
-    else set({ ceoReports: ceoReportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
+      // Fetch CEO Reports
+      const { data: ceoReportsData, error: ceoReportsError } = await supabase
+        .from('ceo_reports')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (ceoReportsError) {
+        console.error("Error fetching CEO reports:", ceoReportsError);
+        throw ceoReportsError;
+      }
+      set({ ceoReports: ceoReportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
 
-    // Fetch General Reports
-    const { data: reportsData, error: reportsError } = await supabase
-      .from('reports')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (reportsError) console.error("Error fetching general reports:", reportsError);
-    else set({ reports: reportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
+      // Fetch General Reports
+      const { data: reportsData, error: reportsError } = await supabase
+        .from('reports')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (reportsError) {
+        console.error("Error fetching general reports:", reportsError);
+        throw reportsError;
+      }
+      set({ reports: reportsData?.map(item => ({ ...item, created_at: new Date(item.created_at) })) || [] });
+
+    } catch (e) {
+      console.error("Failed to fetch initial data:", e);
+      set({ hasError: true });
+    } finally {
+      set({ isLoading: false }); // End loading
+    }
   },
 }));

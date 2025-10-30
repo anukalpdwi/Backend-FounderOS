@@ -19,10 +19,28 @@ const queryClient = new QueryClient();
 
 const App = () => {
   const fetchInitialData = useAppStore((state) => state.fetchInitialData);
+  const isLoading = useAppStore((state) => state.isLoading); // Get isLoading state
+  const hasError = useAppStore((state) => state.hasError);   // Get hasError state
 
   React.useEffect(() => {
     fetchInitialData();
   }, [fetchInitialData]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-white">
+        <p className="text-xl">Loading application data...</p>
+      </div>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-red-400">
+        <p className="text-xl text-center p-4">Error loading application. Please check your Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY in .env) and try again.</p>
+      </div>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
