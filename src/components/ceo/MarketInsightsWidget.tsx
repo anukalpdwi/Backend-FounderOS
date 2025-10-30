@@ -7,12 +7,12 @@ import { BarChart } from 'lucide-react';
 
 const MarketInsightsWidget: React.FC = () => {
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
+    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col min-h-[300px] max-h-[400px]">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-xl font-semibold">Your Industry Trends 📊</CardTitle>
         <BarChart className="h-6 w-6 text-gray-400" />
       </CardHeader>
-      <CardContent className="flex-1 space-y-6">
+      <CardContent className="flex-1 space-y-6 overflow-y-auto custom-scrollbar">
         {mockMarketInsights.map((insight) => (
           <div key={insight.id} className="space-y-2">
             <h3 className="font-semibold text-white">{insight.title}</h3>

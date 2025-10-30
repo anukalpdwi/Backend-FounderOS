@@ -51,7 +51,7 @@ const IndustryNewsFeed: React.FC<IndustryNewsFeedProps> = ({ news, onReadMore, o
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
         </Tabs>
-        <AutoScrollingScrollArea className="flex-1 p-4 space-y-4 custom-scrollbar">
+        <AutoScrollingScrollArea className="flex-1 p-4 space-y-4 custom-scrollbar" scrollSpeed={2}>
           {filteredNews.length > 0 ? (
             filteredNews.map((item) => (
               <NewsCard
