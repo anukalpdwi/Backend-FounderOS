@@ -60,7 +60,7 @@ const CEOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-3xl font-bold text-white mb-6">CEO Agent</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CEO Agent</h1>
       <p className="text-gray-300 mb-8">Executive overview and strategic management.</p>
 
       {latestReport ? (
@@ -82,7 +82,7 @@ const CEOAgent: React.FC = () => {
       </div>
 
       <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
-        <h3 className="text-xl font-semibold mb-4">CEO Actions</h3>
+        <h3 className="text-lg sm:text-xl font-semibold mb-4">CEO Actions</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Button
             className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
@@ -113,8 +113,8 @@ const CEOAgent: React.FC = () => {
       >
         <div>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="reportPeriod" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportPeriod" className="sm:text-right">
                 Period
               </Label>
               <Select value={reportPeriod} onValueChange={setReportPeriod}>
@@ -130,8 +130,8 @@ const CEOAgent: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="reportFocus" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="reportFocus" className="sm:text-right">
                 Focus
               </Label>
               <Select value={reportFocus} onValueChange={setReportFocus}>

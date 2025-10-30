@@ -20,24 +20,24 @@ const Index: React.FC = () => {
     <div className="min-h-full">
       {/* Welcome Header */}
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-white mb-2">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-2">
           Hey {userName}, what should we work on today? 👋
         </h1>
-        <p className="text-lg text-gray-300">
+        <p className="text-base sm:text-lg text-gray-300">
           Your AI team completed <span className="font-semibold text-fos-blue">{totalTasksToday} tasks</span> today.
         </p>
-        <p className="text-sm text-gray-400 mt-1">
+        <p className="text-xs sm:text-sm text-gray-400 mt-1">
           {currentDate} • {currentTime}
         </p>
       </div>
 
       {/* Quick Stats Bar */}
       {isLoading ? (
-        <div className="w-full whitespace-nowrap rounded-md border border-gray-700 bg-white/5 backdrop-blur-lg shadow-lg mb-8 p-4 flex space-x-4">
-          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
-          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
-          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
-          <Skeleton className="h-[80px] w-[200px] rounded-lg bg-gray-700" />
+        <div className="w-full whitespace-nowrap rounded-md border border-gray-700 bg-white/5 backdrop-blur-lg shadow-lg mb-8 p-4 flex space-x-4 overflow-hidden">
+          <Skeleton className="h-[80px] w-[150px] sm:w-[200px] rounded-lg bg-gray-700 flex-shrink-0" />
+          <Skeleton className="h-[80px] w-[150px] sm:w-[200px] rounded-lg bg-gray-700 flex-shrink-0" />
+          <Skeleton className="h-[80px] w-[150px] sm:w-[200px] rounded-lg bg-gray-700 flex-shrink-0" />
+          <Skeleton className="h-[80px] w-[150px] sm:w-[200px] rounded-lg bg-gray-700 flex-shrink-0" />
         </div>
       ) : (
         <QuickStatsBar />
@@ -46,7 +46,7 @@ const Index: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: Agent Action Grid */}
         <div className="lg:col-span-2">
-          <h2 className="text-2xl font-bold text-white mb-6">Your AI Team</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-6">Your AI Team</h2>
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Array.from({ length: 6 }).map((_, i) => (

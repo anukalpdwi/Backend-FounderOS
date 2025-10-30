@@ -19,7 +19,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <div
         className={cn(
           "flex-1 flex flex-col transition-all duration-300",
-          sidebarOpen ? "ml-[280px]" : "ml-0 md:ml-[80px]" // Adjust for collapsed sidebar if implemented later
+          // On mobile, no left margin. On md+, adjust based on sidebarOpen
+          "ml-0 md:ml-[80px] lg:ml-[280px]",
+          !sidebarOpen && "lg:ml-[80px]" // Collapsed state for large screens
         )}
       >
         <TopBar />

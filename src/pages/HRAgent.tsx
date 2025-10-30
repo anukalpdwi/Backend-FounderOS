@@ -54,7 +54,7 @@ const HRAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-3xl font-bold text-white mb-6">HR Agent</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">HR Agent</h1>
       <p className="text-gray-300 mb-8">Manage your team's talent acquisition and human resources.</p>
 
       <HRAgentMetrics />
@@ -66,7 +66,7 @@ const HRAgent: React.FC = () => {
         <div className="flex flex-col space-y-6">
           <ApplicationsOverview />
           <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
-            <h3 className="text-xl font-semibold mb-4">HR Actions</h3>
+            <h3 className="text-lg sm:text-xl font-semibold mb-4">HR Actions</h3>
             <div className="space-y-4">
               <Button
                 className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
@@ -103,8 +103,8 @@ const HRAgent: React.FC = () => {
       >
         <div>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="jobTitle" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobTitle" className="sm:text-right">
                 Title
               </Label>
               <Input
@@ -114,8 +114,8 @@ const HRAgent: React.FC = () => {
                 className="col-span-3 bg-white/5 border-gray-600 text-white"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="jobDepartment" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobDepartment" className="sm:text-right">
                 Department
               </Label>
               <Select value={jobDepartment} onValueChange={setJobDepartment}>
@@ -132,8 +132,8 @@ const HRAgent: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="jobLocation" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobLocation" className="sm:text-right">
                 Location
               </Label>
               <Select value={jobLocation} onValueChange={setJobLocation}>
@@ -148,8 +148,8 @@ const HRAgent: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="jobExperienceLevel" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobExperienceLevel" className="sm:text-right">
                 Experience
               </Label>
               <Select value={jobExperienceLevel} onValueChange={(value) => setJobExperienceLevel(value as JobPosting['experience_level'])}>
@@ -163,8 +163,8 @@ const HRAgent: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="jobDescription" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="jobDescription" className="sm:text-right">
                 Description
               </Label>
               <Textarea

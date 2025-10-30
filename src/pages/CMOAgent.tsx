@@ -55,7 +55,7 @@ const CMOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <h1 className="text-3xl font-bold text-white mb-6">CMO Agent</h1>
+      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CMO Agent</h1>
       <p className="text-gray-300 mb-8">Your CMO Agent helps you automate your marketing efforts.</p>
 
       <div className="grid grid-cols-1 gap-6 mb-8">
@@ -64,7 +64,7 @@ const CMOAgent: React.FC = () => {
 
       {/* Keeping a generic content generator for now, but it can be removed if not needed */}
       <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 mt-8">
-        <h3 className="text-xl font-semibold mb-4">Other Content Actions</h3>
+        <h3 className="text-lg sm:text-xl font-semibold mb-4">Other Content Actions</h3>
         <div className="space-y-4">
           <Button
             className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
@@ -99,8 +99,8 @@ const CMOAgent: React.FC = () => {
       >
         <div>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="topic" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="topic" className="sm:text-right">
                 Topic
               </Label>
               <Input
@@ -110,8 +110,8 @@ const CMOAgent: React.FC = () => {
                 className="col-span-3 bg-white/5 border-gray-600 text-white"
               />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="type" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="type" className="sm:text-right">
                 Type
               </Label>
               <Select value={contentType} onValueChange={(value) => setContentType(value as Content['content_type'])}>
@@ -125,8 +125,8 @@ const CMOAgent: React.FC = () => {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="tone" className="text-right">
+            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
+              <Label htmlFor="tone" className="sm:text-right">
                 Tone
               </Label>
               <Select value={contentTone} onValueChange={setContentTone}>
