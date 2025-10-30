@@ -2,11 +2,12 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Settings2 } from 'lucide-react';
-import NewsCard from './NewsCard'; // Use new NewsCard component
+import NewsCard from './NewsCard';
 import { NewsItem } from '@/types';
 import { showSuccess } from '@/utils/toast';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'; // Import ScrollBar
+import AutoScrollingScrollArea from '@/components/common/AutoScrollingScrollArea'; // Import the new component
 
 interface IndustryNewsFeedProps {
   news: NewsItem[];
@@ -50,7 +51,7 @@ const IndustryNewsFeed: React.FC<IndustryNewsFeedProps> = ({ news, onReadMore, o
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
         </Tabs>
-        <ScrollArea className="flex-1 p-4 space-y-4 custom-scrollbar">
+        <AutoScrollingScrollArea className="flex-1 p-4 space-y-4 custom-scrollbar">
           {filteredNews.length > 0 ? (
             filteredNews.map((item) => (
               <NewsCard
@@ -65,7 +66,7 @@ const IndustryNewsFeed: React.FC<IndustryNewsFeedProps> = ({ news, onReadMore, o
           ) : (
             <p className="text-gray-400 text-center py-8">No news found for this category.</p>
           )}
-        </ScrollArea>
+        </AutoScrollingScrollArea>
       </CardContent>
     </Card>
   );

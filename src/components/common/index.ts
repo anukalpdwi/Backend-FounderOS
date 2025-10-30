@@ -5,5 +5,6 @@ export { default as TopBar } from './TopBar';
 export { default as Modal } from './Modal';
 export { default as ThemeProvider } from './ThemeProvider';
 export { default as ThemeToggle } from './ThemeToggle';
-export { default as ActivityTimeline } from './ActivityTimeline'; // New export
-export { default as QuickActionButton } from './QuickActionButton'; // New export
+export { default as ActivityTimeline } from './ActivityTimeline';
+export { default as QuickActionButton } from './QuickActionButton';
+export { default as AutoScrollingScrollArea } from './AutoScrollingScrollArea'; // New export
