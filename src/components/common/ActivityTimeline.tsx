@@ -1,6 +1,6 @@
 import React from 'react';
 import { Activity } from '@/types';
-import ActivityItem from './ActivityItem';
+import ActivityItem from '../dashboard/ActivityItem'; // Corrected import path
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/lib/store';
