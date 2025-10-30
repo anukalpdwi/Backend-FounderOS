@@ -1,14 +1,120 @@
 import React from 'react';
+import SalesMetrics from '@/components/agents/sales/SalesMetrics';
+import LeadsTable from '@/components/agents/sales/LeadsTable';
+import PipelineVisualizer from '@/components/agents/sales/PipelineVisualizer';
+import { Button } from '@/components/ui/button';
+import { Plus, Send, BarChart3 } from 'lucide-react';
+import Modal from '@/components/common/Modal';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { showSuccess, showError, showLoading } from '@/utils/toast';
+import { generateLeads } from '@/lib/api';
 
 const SalesAgent: React.FC = () => {
+  const [isGenerateLeadsModalOpen, setIsGenerateLeadsModalOpen] = React.useState(false);
+  const [leadIndustry, setLeadIndustry] = React.useState('SaaS');
+  const [leadCount, setLeadCount] = React.useState(20);
+
+  const handleGenerateLeads = async () => {
+    const toastId = showLoading("Generating leads...");
+    try {
+      const result = await generateLeads(leadIndustry, leadCount);
+      if (result.success) {
+        showSuccess(`${leadCount} leads generated for ${leadIndustry} industry!`, toastId);
+        // In a real app, you'd fetch updated leads here
+      } else {
+        showError("Failed to generate leads.", toastId);
+      }
+      setIsGenerateLeadsModalOpen(false);
+    } catch (error) {
+      showError("Failed to generate leads. Please try again.", toastId);
+      console.error("Lead generation error:", error);
+    }
+  };
+
   return (
-    <div className="min-h-full p-4">
+    <div className="min-h-full">
       <h1 className="text-3xl font-bold text-white mb-6">Sales Agent</h1>
-      <p className="text-gray-300">Manage your leads and sales pipeline here.</p>
-      <div className="mt-8 p-6 bg-white/10 backdrop-blur-lg rounded-xl border border-gray-700 text-center">
-        <h2 className="text-xl font-semibold text-white mb-4">Sales Agent Dashboard</h2>
-        <p className="text-gray-300">Leads table, pipeline visualizer, and actions will appear here.</p>
+      <p className="text-gray-300 mb-8">Manage your leads and sales pipeline here.</p>
+
+      <SalesMetrics />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="lg:col-span-2">
+          <LeadsTable />
+        </div>
+        <div className="flex flex-col space-y-6">
+          <PipelineVisualizer />
+          <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6">
+            <h3 className="text-xl font-semibold mb-4">Sales Actions</h3>
+            <div className="space-y-4">
+              <Button
+                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
+                onClick={() => setIsGenerateLeadsModalOpen(true)}
+              >
+                <Plus className="h-5 w-5" /> Generate Leads
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <Send className="h-5 w-5" /> Send Campaign
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
+              >
+                <BarChart3 className="h-5 w-5" /> View Analytics
+              </Button>
+            </div>
+          </Card>
+        </div>
       </div>
+
+      <Modal
+        isOpen={isGenerateLeadsModalOpen}
+        onClose={() => setIsGenerateLeadsModalOpen(false)}
+        title="Generate New Leads"
+        description="Configure your lead generation parameters."
+      >
+        <div>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="industry" className="text-right">
+                Industry
+              </Label>
+              <Select value={leadIndustry} onValueChange={(value) => setLeadIndustry(value)}>
+                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Select an industry" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                  <SelectItem value="SaaS">SaaS</SelectItem>
+                  <SelectItem value="Healthcare">Healthcare</SelectItem>
+                  <SelectItem value="E-commerce">E-commerce</SelectItem>
+                  <SelectItem value="Fintech">Fintech</SelectItem>
+                  <SelectItem value="AI">AI</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="count" className="text-right">
+                Count
+              </Label>
+              <Input
+                id="count"
+                type="number"
+                value={leadCount}
+                onChange={(e) => setLeadCount(Number(e.target.value))}
+                className="col-span-3 bg-white/5 border-gray-600 text-white"
+              />
+            </div>
+          </div>
+          <Button onClick={handleGenerateLeads} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
+            Generate Leads
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 };
