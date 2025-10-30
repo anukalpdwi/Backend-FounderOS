@@ -580,8 +580,8 @@ export const mockActivities: Activity[] = [
     agent: "Social Media Agent",
     agentIcon: iconMap.Megaphone,
     agentColor: "bg-purple-500",
+    details: `"What's your biggest challenge as a solopreneur?"`,
     action: "Created Twitter poll",
-    details: '"What's your biggest challenge as a solopreneur?"',
     timestamp: subDays(addHours(new Date(), -20), 5), // 5 days ago
     status: 'success',
     actionType: 'post',
