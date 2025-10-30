@@ -1,12 +1,7 @@
 import { create } from 'zustand'
 import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText } from "lucide-react";
-
-// Helper to map icon names to Lucide icons
-const iconMap: { [key: string]: React.ElementType } = {
-  Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText
-};
+import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 
 interface AppState {
   // UI state

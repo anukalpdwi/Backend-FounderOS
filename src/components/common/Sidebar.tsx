@@ -1,18 +1,12 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Briefcase, DollarSign, Home, Megaphone, Settings, Target, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
-import { AgentStatus } from '@/types';
 import { useUser } from '@clerk/clerk-react'; // Import useUser from Clerk
 import { sidebarNav, NavItem } from '@/config/sidebarNav'; // Import sidebarNav config
-
-// Map icon_name string to LucideIcon component (kept here as it's used by store.ts for fetching)
-const iconMap: { [key: string]: React.ElementType } = {
-  Briefcase, DollarSign, Home, Megaphone, Target, Users, Settings
-};
+import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
@@ -23,7 +17,7 @@ const Sidebar: React.FC = () => {
   const fullNavItems: NavItem[] = React.useMemo(() => {
     const agentNavItems: NavItem[] = agentStatuses.map(agent => ({
       name: agent.name,
-      icon: iconMap[agent.icon_name] || Briefcase, // Use mapped icon, fallback to Briefcase
+      icon: iconMap[agent.icon_name] || iconMap.Briefcase, // Use mapped icon, fallback to Briefcase
       path: `/${agent.name.toLowerCase().replace(/\s/g, '')}`, // e.g., /ceoagent
       isAgent: true,
     }));
