@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@radix-ui/react-tooltip"; // Corrected import
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import Layout from "./components/common/Layout";
@@ -10,6 +10,7 @@ import CMOAgent from "./pages/CMOAgent";
 import CFOAgent from "./pages/CFOAgent";
 import HRAgent from "./pages/HRAgent";
 import CEOAgent from "./pages/CEOAgent";
+import CEODashboard from "./pages/CEODashboard"; // Import the new CEO Dashboard page
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 import { useAppStore } from "./lib/store";
@@ -87,6 +88,7 @@ const ClerkWithRoutes = () => {
                   <Layout>
                     <Routes>
                       <Route path="/" element={<Index />} /> {/* New homepage route */}
+                      <Route path="/ceodashboard" element={<CEODashboard />} /> {/* New CEO Dashboard route */}
                       <Route path="/ceoagent" element={<CEOAgent />} />
                       <Route path="/salesagent" element={<SalesAgent />} />
                       <Route path="/cmoagent" element={<CMOAgent />} />

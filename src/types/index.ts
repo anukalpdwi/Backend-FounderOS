@@ -131,3 +131,91 @@ export interface QuickStat {
   icon: LucideIcon;
   path: string; // Path to navigate to on click
 }
+
+// NEW INTERFACES FOR CEO DASHBOARD
+export interface CEOMetric {
+  label: string;
+  value: string;
+  trendText: string;
+  trendColor: 'text-fos-green' | 'text-fos-red' | 'text-fos-yellow' | 'text-fos-blue' | 'text-purple-500';
+  chartData?: { name: string; value: number }[];
+  chartColor?: string;
+  path?: string; // Path to navigate to on click
+}
+
+export interface PriorityItem {
+  id: string;
+  level: 'urgent' | 'important' | 'opportunity';
+  title: string;
+  suggestedActions: string[];
+  buttonText: string;
+  buttonAction: () => void; // Function to execute on button click
+}
+
+export interface UpcomingEvent {
+  id: string;
+  time: string; // e.g., "10:00 AM"
+  title: string;
+  participants: string[];
+  isVideoCall: boolean;
+  joinUrl?: string;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  category: 'startup' | 'tech' | 'funding' | 'ai' | 'market' | 'your_industry';
+  summary: string;
+  url: string;
+  publishedAt: Date;
+  relevance: number; // How relevant to user's industry
+}
+
+export interface MarketInsight {
+  id: string;
+  title: string;
+  description: string;
+  chartData?: { name: string; value: number }[];
+  chartColor?: string;
+  source: string;
+}
+
+export interface RecommendationItem {
+  id: string;
+  title: string;
+  why: string;
+  buttonText: string;
+  buttonAction: () => void;
+}
+
+export interface FounderResource {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  category: 'article' | 'podcast' | 'tool' | 'template' | 'community';
+}
+
+export interface WeeklyReportHighlight {
+  id: string;
+  text: string;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  target: number;
+  current: number;
+  unit: string; // e.g., "$", "leads", "tasks"
+  status: 'on_track' | 'behind' | 'at_risk';
+  deadline: Date;
+}
+
+export interface Competitor {
+  id: string;
+  name: string;
+  logoUrl: string;
+  recentActivity: string;
+  lastUpdated: Date;
+}
