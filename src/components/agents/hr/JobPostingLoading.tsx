@@ -121,11 +121,11 @@ const JobPostingLoading: React.FC<JobPostingLoadingProps> = ({
           <div className="p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-orange-500">{jobTitle}</p>
             <p className="text-sm text-gray-300">Job Title</p>
-          </div>
+          </CardContent>
           <div className="p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-fos-blue">Open</p>
             <p className="text-sm text-gray-300">Status</p>
-          </div>
+          </CardContent>
         </div>
 
         <h3 className="text-lg font-semibold text-white mt-6 mb-3">Activity Log:</h3>

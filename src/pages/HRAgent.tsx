@@ -21,10 +21,11 @@ import JobPostingCTA from '@/components/agents/hr/JobPostingCTA';
 import JobCriteriaForm from '@/components/agents/hr/JobCriteriaForm';
 import JobPostingLoading from '@/components/agents/hr/JobPostingLoading';
 import JobPostingPreview from '@/components/agents/hr/JobPostingPreview';
+import HRAgentHeader from '@/components/agents/hr/HRAgentHeader'; // Import new header
 
 const HRAgent: React.FC = () => {
   const navigate = useNavigate();
-  const { addJobPosting, hrWizardStep, setHrWizardStep, postedJobDetails, setPostedJobDetails, addActivity } = useAppStore();
+  const { addJobPosting, hrWizardStep, setHrWizardStep, postedJobDetails, setPostedJobDetails, addActivity, updateSalesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
 
   const [currentJobCriteria, setCurrentJobCriteria] = React.useState({
     title: '',
@@ -37,11 +38,13 @@ const HRAgent: React.FC = () => {
 
   const handleStartJobPosting = () => {
     setHrWizardStep(1); // Move to Job Criteria Form
+    updateSalesAgentStatus('active', 'Defining job criteria');
   };
 
   const handlePostJobSubmit = async (jobDetails: { title: string; department: string; location: string; experience_level: JobPosting['experience_level']; description: string; }) => {
     setCurrentJobCriteria(jobDetails);
     setHrWizardStep(2); // Move to Loading State
+    updateSalesAgentStatus('active', `Posting job: "${jobDetails.title}"`);
 
     try {
       const result = await postJob(jobDetails);
@@ -69,22 +72,26 @@ const HRAgent: React.FC = () => {
       } else {
         showError("Failed to post job.");
         setHrWizardStep(1); // Go back to form on error
+        updateSalesAgentStatus('idle', 'Job posting failed');
       }
     } catch (error) {
       showError("Failed to post job. Please try again.", error);
       console.error("Job posting error:", error);
       setHrWizardStep(1); // Go back to form on error
+      updateSalesAgentStatus('idle', 'Job posting failed');
     }
   };
 
   const handleCancelPosting = () => {
     showSuccess("Job posting cancelled.");
     setHrWizardStep(1); // Go back to form
+    updateSalesAgentStatus('idle', 'Job posting cancelled');
   };
 
   const handleJobPostingComplete = (activities: Activity[]) => {
     setLoadingActivities(activities); // Store activities from loading state
     setHrWizardStep(3); // Move to Job Posting Preview
+    updateSalesAgentStatus('active', `Job posted: "${postedJobDetails?.title}"`);
   };
 
   const handleSaveJobTemplate = (jobDetails: { title: string; department: string; location: string; experience_level: JobPosting['experience_level']; description: string; }) => {
@@ -104,19 +111,7 @@ const HRAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <div className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button onClick={() => navigate('/')} className="text-gray-400 hover:text-white transition-colors">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white flex items-center gap-2">
-            HR Agent <Users className="h-8 w-8 text-orange-500" />
-          </h1>
-        </div>
-        <p className="text-gray-300 mb-8">Manage your team's talent acquisition and human resources.</p>
-      </div>
-
-      <HRAgentMetrics />
+      <HRAgentHeader />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="lg:col-span-2">

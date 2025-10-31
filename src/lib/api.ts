@@ -337,7 +337,7 @@ This report provides a comprehensive overview of the company's financial perform
   return { success: true, message: `Report generated for ${reportPeriod}.`, data: { ...data[0], created_at: new Date(data[0].created_at) } };
 }
 
-export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: Tables['job_postings']['Row']['experience_level']; description: string; }) {
+export async function postJob(jobDetails: { title: string; department: string; location: string; experience_level: Tables['job_postings']['Row']['experience_level']; description: string; }): Promise<{ success: true; message: string; data: Tables['job_postings']['Row'] | null }> {
   console.log(`Posting new job: "${jobDetails.title}" via Supabase.`);
 
   const newJobPosting = {

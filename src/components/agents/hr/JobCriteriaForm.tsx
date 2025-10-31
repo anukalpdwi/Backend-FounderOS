@@ -36,7 +36,7 @@ const JobCriteriaForm: React.FC<JobCriteriaFormProps> = ({ onSubmit, onSaveTempl
       showError("Please fill in the job title and description.");
       return;
     }
-    onSubmit({ jobTitle, jobDepartment, jobLocation, jobExperienceLevel, jobDescription });
+    onSubmit({ title: jobTitle, department: jobDepartment, location: jobLocation, experience_level: jobExperienceLevel, description: jobDescription });
   };
 
   const handleSave = () => {
@@ -44,7 +44,7 @@ const JobCriteriaForm: React.FC<JobCriteriaFormProps> = ({ onSubmit, onSaveTempl
       showError("Please enter a job title to save as a template.");
       return;
     }
-    onSaveTemplate({ jobTitle, jobDepartment, jobLocation, jobExperienceLevel, jobDescription });
+    onSaveTemplate({ title: jobTitle, department: jobDepartment, location: jobLocation, experience_level: jobExperienceLevel, description: jobDescription });
     showSuccess("Job posting criteria saved as template!");
   };
 
@@ -137,7 +137,7 @@ const JobCriteriaForm: React.FC<JobCriteriaFormProps> = ({ onSubmit, onSaveTempl
 
           <div className="flex justify-between items-center text-sm text-gray-400 mt-6">
             <span>Estimated posting time: ~1 minute</span>
-            <Button variant="ghost" className="text-orange-500 hover:bg-white/10" onClick={handleSave}>
+            <Button variant="ghost" className="text-orange-500 hover:bg-white/10" onClick={handleSave} type="button">
               Save as Template
             </Button>
           </div>
