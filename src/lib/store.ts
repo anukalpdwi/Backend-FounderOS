@@ -118,6 +118,7 @@ interface AppState {
   updateContentInLibrary: (contentId: string, updates: Partial<ContentLibraryItem>) => void;
   deleteContentFromLibrary: (contentId: string) => void;
   addContentTemplate: (template: ContentTemplate) => void;
+  deleteContentTemplate: (templateId: string) => void; // New action
   updateCMOAgentStatus: (status: AppState['cmoAgentStatus']['status'], lastAction: string) => void;
   addContentIdea: (idea: string) => void; // New action
 
@@ -959,6 +960,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   })),
   addContentTemplate: (template) => set((state) => ({
     cmoContentTemplates: [...state.cmoContentTemplates, template]
+  })),
+  deleteContentTemplate: (templateId) => set((state) => ({
+    cmoContentTemplates: state.cmoContentTemplates.filter(template => template.id !== templateId)
   })),
   updateCMOAgentStatus: (status, lastAction) => set({ cmoAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
   addContentIdea: (idea) => set((state) => ({

@@ -8,6 +8,7 @@ import { format, isToday, isTomorrow, isThisWeek } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { showSuccess } from '@/utils/toast';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
+import PostCard from './PostCard'; // Import PostCard
 
 interface CMOSidebarProps {
   contentLibrary: ContentLibraryItem[];
@@ -36,6 +37,21 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   const scheduledPosts = contentLibrary
     .filter(c => c.status === 'scheduled' && c.scheduled_date && new Date(c.scheduled_date) > new Date())
     .sort((a, b) => new Date(a.scheduled_date!).getTime() - new Date(b.scheduled_date!).getTime());
+
+  // Group content by date for calendar modifiers
+  const contentByDate = React.useMemo(() => {
+    const map = new Map<string, ContentLibraryItem[]>();
+    contentLibrary.forEach(item => {
+      if (item.scheduled_date) {
+        const dateKey = format(item.scheduled_date, 'yyyy-MM-dd');
+        if (!map.has(dateKey)) {
+          map.set(dateKey, []);
+        }
+        map.get(dateKey)?.push(item);
+      }
+    });
+    return map;
+  }, [contentLibrary]);
 
   const getScheduledPostsForDate = (date: Date) => {
     return contentLibrary.filter(content =>
@@ -119,23 +135,13 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
               <ScrollArea className="flex-1 custom-scrollbar pr-2">
                 <div className="space-y-3">
                   {scheduledPosts.slice(0, 5).map(content => ( // Show next 5 upcoming
-                    <div key={content.id} className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-2">
-                      <p className="text-xs text-gray-400">
-                        {format(content.scheduled_date!, 'MMM dd, hh:mm a')}
-                      </p>
-                      <h4 className="font-medium text-white">{content.title}</h4>
-                      <p className="text-sm text-gray-300">
-                        {content.platforms?.join(' • ') || content.platform}
-                      </p>
-                      <div className="flex gap-2 mt-2">
-                        <Button variant="ghost" size="sm" className="text-purple-400 hover:bg-white/10" onClick={() => onEditScheduledContent(content.id)}>
-                          Edit
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-fos-red hover:bg-white/10" onClick={() => onCancelScheduledContent(content.id)}>
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
+                    <PostCard
+                      key={content.id}
+                      contentItem={content}
+                      onView={onViewPostDetails}
+                      onEdit={onEditScheduledContent}
+                      onDelete={onCancelScheduledContent} // Use onDelete for cancelling scheduled content
+                    />
                   ))}
                 </div>
               </ScrollArea>

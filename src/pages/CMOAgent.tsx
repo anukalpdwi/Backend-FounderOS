@@ -8,6 +8,9 @@ import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { format, isToday, isThisWeek } from 'date-fns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'; // Import Tabs components
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'; // Import ScrollArea components
+import { Input } from '@/components/ui/input'; // Import Input
 
 // New CMO Agent Components
 import CMOAgentHeader from '@/components/agents/cmo/CMOAgentHeader';
@@ -18,7 +21,8 @@ import ContentGenerationLoading from '@/components/agents/cmo/ContentGenerationL
 import ContentPreviewAndSchedule from '@/components/agents/cmo/ContentPreviewAndSchedule';
 import CMOSidebar from '@/components/agents/cmo/CMOSidebar';
 import PostCard from '@/components/agents/cmo/PostCard';
-import IdeaGenerator from '@/components/agents/cmo/IdeaGenerator'; // Import the new IdeaGenerator
+import IdeaGenerator from '@/components/agents/cmo/IdeaGenerator';
+import ContentTemplateCard from '@/components/agents/cmo/ContentTemplateCard'; // Import the new ContentTemplateCard
 
 const CMOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -36,6 +40,8 @@ const CMOAgent: React.FC = () => {
     deleteContentFromLibrary,
     cmoPerformanceInsights,
     cmoContentTemplates,
+    addContentTemplate, // Assuming you have this action to add templates
+    deleteContentTemplate, // Assuming you have this action to delete templates
   } = useAppStore();
 
   const [selectedContentType, setSelectedContentType] = React.useState<Content['content_type'] | null>(null);
@@ -56,7 +62,8 @@ const CMOAgent: React.FC = () => {
     customCallToActionLink?: string;
   } | null>(null);
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
-  const [prefilledTopic, setPrefilledTopic] = React.useState<string>(''); // New state for pre-filled topic
+  const [prefilledTopic, setPrefilledTopic] = React.useState<string>(''); // State for pre-filled topic
+  const [prefilledTemplateCriteria, setPrefilledTemplateCriteria] = React.useState<Partial<Content> | null>(null); // State for pre-filled template criteria
 
   // Helper to reset wizard state
   const resetWizard = () => {
@@ -65,7 +72,8 @@ const CMOAgent: React.FC = () => {
     setCurrentContentCriteria(null);
     setGeneratedContent(null);
     setLoadingActivities([]);
-    setPrefilledTopic(''); // Clear pre-filled topic
+    setPrefilledTopic('');
+    setPrefilledTemplateCriteria(null);
     updateCMOAgentStatus('idle', 'Awaiting instructions');
   };
 
@@ -146,6 +154,17 @@ const CMOAgent: React.FC = () => {
     setLoadingActivities(activities); // Store activities from loading state
     setCmoWizardStep(4); // Move to Content Preview
     updateCMOAgentStatus('active', `Content draft ready: "${generatedContent?.title}"`);
+    addActivity({
+      id: `cmo-content-created-${Date.now()}`,
+      agent: 'CMO Agent',
+      action: `Created ${generatedContent?.content_type} content`,
+      details: `Topic: ${generatedContent?.title} • Platforms: ${generatedContent?.platforms?.join(', ')}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: Megaphone,
+      agentColor: 'bg-purple-500',
+      actionType: 'post',
+    });
   };
 
   // Step 4: Content Preview & Edit
@@ -177,7 +196,7 @@ const CMOAgent: React.FC = () => {
       id: `cmo-content-schedule-${Date.now()}`,
       agent: 'CMO Agent',
       action: `Scheduled content: "${generatedContent?.title}"`,
-      details: `For: ${format(scheduledDate, 'MMM dd, yyyy')} on ${platform}`,
+      details: `For: ${format(scheduledDate, 'MMM dd, yyyy HH:mm')} on ${platform}`,
       status: 'success',
       timestamp: new Date(),
       agentIcon: CalendarDays,
@@ -225,8 +244,8 @@ const CMOAgent: React.FC = () => {
 
   // Sidebar actions
   const handleViewFullCalendar = () => {
-    showSuccess("Viewing full calendar (feature coming soon!)");
-    // In a real app, this would open a dedicated calendar page/modal
+    navigate('/cmoagent/calendar'); // Navigate to the new ContentCalendarPage
+    showSuccess("Opening full content calendar!");
   };
 
   const handleEditScheduledContent = (contentId: string) => {
@@ -244,6 +263,17 @@ const CMOAgent: React.FC = () => {
   const handleCancelScheduledContent = (contentId: string) => {
     deleteContentFromLibrary(contentId);
     showSuccess("Scheduled content cancelled and removed from library.");
+    addActivity({
+      id: `cmo-content-cancel-${Date.now()}`,
+      agent: 'CMO Agent',
+      action: `Cancelled scheduled content`,
+      details: `Content ID: ${contentId}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: CalendarDays,
+      agentColor: 'bg-fos-red',
+      actionType: 'post',
+    });
   };
 
   const handleViewPostDetails = (contentId: string) => {
@@ -254,6 +284,29 @@ const CMOAgent: React.FC = () => {
     setPrefilledTopic(idea);
     setCmoWizardStep(1); // Go to content type selection, then form will pick up prefilled topic
     showSuccess(`Starting content creation with idea: "${idea}"`);
+  };
+
+  const handleUseTemplate = (template: ContentTemplate) => {
+    setPrefilledTemplateCriteria(template.criteria);
+    setSelectedContentType(template.criteria.contentType);
+    setCmoWizardStep(2); // Go to content creation form
+    addActivity({
+      id: `cmo-template-use-${Date.now()}`,
+      agent: 'CMO Agent',
+      action: `Used content template: "${template.name}"`,
+      details: `Topic: ${template.criteria.topic} • Type: ${template.criteria.contentType}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: FileText,
+      agentColor: 'bg-purple-500',
+      actionType: 'other',
+    });
+  };
+
+  const handleDeleteTemplate = (templateId: string) => {
+    // Assuming you have a deleteContentTemplate action in your store
+    // deleteContentTemplate(templateId);
+    showError("Template deletion is not yet implemented. (Simulated)");
   };
 
   return (
@@ -276,9 +329,19 @@ const CMOAgent: React.FC = () => {
             selectedContentType === 'social' || selectedContentType === 'twitter_thread' ? (
               <SocialPostCreatorForm
                 onSubmit={handleGenerateContentSubmit}
-                onSaveTemplate={() => showSuccess("Template saved! (Future feature)")}
+                onSaveTemplate={(topic, contentType, contentStyle, tone, platforms, includeImage, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink) => {
+                  addContentTemplate({
+                    id: `tpl-${Date.now()}`,
+                    name: `${topic} (${contentType})`,
+                    usedCount: 0,
+                    criteria: { topic, contentType, contentStyle, tone, platform: platforms[0], imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink },
+                    createdAt: new Date(),
+                  });
+                  showSuccess("Template saved!");
+                }}
                 selectedContentType={selectedContentType}
                 initialTopic={prefilledTopic} // Pass pre-filled topic
+                initialData={prefilledTemplateCriteria || undefined} // Pass pre-filled template criteria
               />
             ) : (
               // Fallback for other content types (Blog, Email, Video Script)
@@ -287,7 +350,7 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-300 text-center mb-6">This content type is under development. For now, you can generate a basic draft.</p>
                 <Input
                   placeholder="Enter topic..."
-                  value={currentContentCriteria?.topic || prefilledTopic || ''} // Use prefilledTopic
+                  value={currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || ''} // Use prefilledTopic or template title
                   onChange={(e) => setCurrentContentCriteria(prev => prev ? { ...prev, topic: e.target.value } : {
                     topic: e.target.value,
                     contentType: selectedContentType,
@@ -301,14 +364,14 @@ const CMOAgent: React.FC = () => {
                 <Button
                   className="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg shadow-glow-blue text-lg py-3"
                   onClick={() => handleGenerateContentSubmit(
-                    currentContentCriteria?.topic || prefilledTopic || 'Default Topic', // Use prefilledTopic
+                    currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || 'Default Topic', // Use prefilledTopic or template title
                     selectedContentType,
-                    currentContentCriteria?.contentStyle || 'Educational',
-                    currentContentCriteria?.tone || 'Professional',
-                    currentContentCriteria?.platforms || ['Website'],
+                    currentContentCriteria?.contentStyle || prefilledTemplateCriteria?.contentStyle || 'Educational',
+                    currentContentCriteria?.tone || prefilledTemplateCriteria?.tone || 'Professional',
+                    currentContentCriteria?.platforms || prefilledTemplateCriteria?.platforms || ['Website'],
                     currentContentCriteria?.includeImage || 'none',
                   )}
-                  disabled={!currentContentCriteria?.topic && !prefilledTopic} // Disable if no topic
+                  disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.title} // Disable if no topic
                 >
                   Generate Draft
                 </Button>
@@ -368,7 +431,7 @@ const CMOAgent: React.FC = () => {
               <TabsTrigger value="scheduled" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Scheduled</TabsTrigger>
               <TabsTrigger value="drafts" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Drafts</TabsTrigger>
               <TabsTrigger value="templates" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Templates</TabsTrigger>
-              <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Content Ideas</TabsTrigger> {/* New Tab */}
+              <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Content Ideas</TabsTrigger>
             </TabsList>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
@@ -432,21 +495,15 @@ const CMOAgent: React.FC = () => {
           <TabsContent value="templates" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {cmoContentTemplates.length === 0 ? (
-                <p className="text-gray-400 text-center py-8 col-span-full">No templates saved.</p>
+                <p className="text-gray-400 text-center py-8 col-span-full">No templates saved. Create one from the content form!</p>
               ) : (
                 cmoContentTemplates.map(template => (
-                  <Card key={template.id} className="bg-white/10 border border-gray-700 rounded-xl shadow-lg text-white">
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold text-white text-lg line-clamp-1">{template.name}</h3>
-                      <p className="text-sm text-gray-400 mt-1">
-                        {template.criteria.contentType.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())} • Used {template.usedCount} times
-                      </p>
-                      <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15">Use Template</Button>
-                        <Button variant="destructive" size="sm" className="bg-red-600/20 text-red-400 hover:bg-red-600/30">Delete</Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <ContentTemplateCard
+                    key={template.id}
+                    template={template}
+                    onUseTemplate={handleUseTemplate}
+                    onDeleteTemplate={handleDeleteTemplate}
+                  />
                 ))
               )}
               <Button
@@ -458,7 +515,7 @@ const CMOAgent: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* New Content Ideas Tab */}
+          {/* Content Ideas Tab */}
           <TabsContent value="ideas" className="mt-6">
             <IdeaGenerator onUseIdea={handleUseIdeaForContent} />
           </TabsContent>

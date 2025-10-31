@@ -16,3 +16,4 @@ export { default as PostCard } from './PostCard'; // New export
 export { default as ImageOptions } from './content-creation/ImageOptions'; // New export
 export { default as ContentCalendarPage } from '../ContentCalendarPage'; // New export
 export { default as IdeaGenerator } from './IdeaGenerator'; // New export
+export { default as ContentTemplateCard } from './ContentTemplateCard'; // New export
