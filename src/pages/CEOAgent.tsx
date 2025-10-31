@@ -20,7 +20,8 @@ import CEOReportGenerationCTA from '@/components/agents/ceo/CEOReportGenerationC
 import CEOReportCriteriaForm from '@/components/agents/ceo/CEOReportCriteriaForm';
 import CEOReportGenerationLoading from '@/components/agents/ceo/CEOReportGenerationLoading';
 import CEOReportPreview from '@/components/agents/ceo/CEOReportPreview';
-import { Activity } from '@/types'; // Import Activity type
+import CEOReportHistory from '@/components/agents/ceo/CEOReportHistory'; // Import the new component
+import { Activity, CEOReport } from '@/types'; // Import Activity and CEOReport types
 
 const CEOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -31,6 +32,9 @@ const CEOAgent: React.FC = () => {
     reportFocus: 'Overall Performance',
   });
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
+  const [isReportPreviewModalOpen, setIsReportPreviewModalOpen] = React.useState(false);
+  const [selectedReportForPreview, setSelectedReportForPreview] = React.useState<CEOReport | null>(null);
+
 
   // For now, use the latest report from the store if no wizard-generated report
   const latestReportFromStore = ceoReports[0];
@@ -89,6 +93,11 @@ const CEOAgent: React.FC = () => {
   const handleGenerateAnotherReport = () => {
     setGeneratedCEOReport(null); // Clear previous report
     setCeoWizardStep(1); // Go back to the criteria form
+  };
+
+  const handleViewReportFromHistory = (report: CEOReport) => {
+    setSelectedReportForPreview(report);
+    setIsReportPreviewModalOpen(true);
   };
 
   return (
@@ -173,6 +182,42 @@ const CEOAgent: React.FC = () => {
           </div>
         </Card>
       )}
+
+      {/* CEO Report History */}
+      {ceoWizardStep === 0 && (
+        <div className="mt-8">
+          <CEOReportHistory onViewReport={handleViewReportFromHistory} />
+        </div>
+      )}
+
+      {/* Modal for viewing historical reports */}
+      <Modal
+        isOpen={isReportPreviewModalOpen}
+        onClose={() => setIsReportPreviewModalOpen(false)}
+        title={selectedReportForPreview?.summary || "CEO Report Details"}
+        description={`Generated on: ${selectedReportForPreview ? format(selectedReportForPreview.created_at, 'MMM dd, yyyy HH:mm') : ''}`}
+      >
+        <div className="prose prose-invert max-w-none custom-scrollbar max-h-[60vh] overflow-y-auto">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            {selectedReportForPreview?.fullContent || selectedReportForPreview?.summary || "No content available."}
+          </ReactMarkdown>
+        </div>
+        <div className="flex justify-end gap-2 mt-4">
+          <Button
+            variant="outline"
+            className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg"
+            onClick={() => selectedReportForPreview && handleDownloadReport(selectedReportForPreview)}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download PDF
+          </Button>
+          <Button
+            className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg"
+            onClick={() => setIsReportPreviewModalOpen(false)}
+          >
+            Close
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 };

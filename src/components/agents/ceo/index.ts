@@ -24,3 +24,4 @@ export { default as CEOReportGenerationCTA } from './CEOReportGenerationCTA'; //
 export { default as CEOReportCriteriaForm } from './CEOReportCriteriaForm'; // New
 export { default as CEOReportGenerationLoading } from './CEOReportGenerationLoading'; // New
 export { default as CEOReportPreview } from './CEOReportPreview'; // New
+export { default as CEOReportHistory } from './CEOReportHistory'; // New export
