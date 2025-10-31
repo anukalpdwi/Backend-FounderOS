@@ -44,6 +44,10 @@ interface AppState {
   activeSalesCampaigns: Campaign[];
   salesCampaignHistory: Campaign[];
   salesAgentStatus: { status: 'active' | 'idle' | 'running_campaign'; lastAction: string; lastActionTime: Date; };
+
+  // NEW: CFO Agent specific state
+  cfoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
+  generatedReport: Report | null;
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -80,6 +84,10 @@ interface AppState {
   updateSalesCampaign: (campaignId: string, updates: Partial<Campaign>) => void;
   addSalesCampaignActivity: (campaignId: string, activity: Activity) => void;
   updateSalesAgentStatus: (status: AppState['salesAgentStatus']['status'], lastAction: string) => void;
+
+  // NEW: CFO Agent specific actions
+  setCfoWizardStep: (step: number) => void;
+  setGeneratedReport: (report: Report | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -120,6 +128,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   activeSalesCampaigns: [],
   salesCampaignHistory: [],
   salesAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
+
+  // NEW: CFO Agent specific state initialization
+  cfoWizardStep: 0,
+  generatedReport: null,
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -455,6 +467,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeSalesCampaigns: [],
       salesCampaignHistory: [],
       salesAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
+      // NEW: CFO Agent specific state reset
+      cfoWizardStep: 0,
+      generatedReport: null,
     });
   },
 
@@ -495,4 +510,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     ),
   })),
   updateSalesAgentStatus: (status, lastAction) => set({ salesAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
+
+  // NEW: CFO Agent specific actions
+  setCfoWizardStep: (step) => set({ cfoWizardStep: step }),
+  setGeneratedReport: (report) => set({ generatedReport: report }),
 }));

@@ -3,46 +3,110 @@ import CFOMetrics from '@/components/agents/cfo/CFOMetrics';
 import ExpenseBreakdownChart from '@/components/agents/cfo/ExpenseBreakdownChart';
 import RecentTransactionsTable from '@/components/agents/cfo/RecentTransactionsTable';
 import { Button } from '@/components/ui/button';
-import { FileText, DollarSign, TrendingUp } from 'lucide-react';
+import { FileText, DollarSign, TrendingUp, ArrowLeft } from 'lucide-react';
 import Modal from '@/components/common/Modal';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
-import { generateReport } from '@/lib/api'; // Assuming this API function exists
+import { generateReport } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
-import { Card } from '@/components/ui/card'; // Import Card component
+import { Card } from '@/components/ui/card';
+import { useNavigate } from 'react-router-dom';
+
+// New CFO Agent Components
+import ReportGenerationCTA from '@/components/agents/cfo/ReportGenerationCTA';
+import ReportCriteriaForm from '@/components/agents/cfo/ReportCriteriaForm';
+import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading';
+import ReportPreview from '@/components/agents/cfo/ReportPreview';
+import { Activity } from '@/types'; // Import Activity type
 
 const CFOAgent: React.FC = () => {
-  const { addReport } = useAppStore();
-  const [isGenerateReportModalOpen, setIsGenerateReportModalOpen] = React.useState(false);
-  const [reportType, setReportType] = React.useState('monthly');
-  const [reportPeriod, setReportPeriod] = React.useState('October 2024'); // Example
+  const navigate = useNavigate();
+  const { addReport, cfoWizardStep, setCfoWizardStep, generatedReport, setGeneratedReport, addActivity } = useAppStore();
 
-  const handleGenerateReport = async () => {
-    const toastId = showLoading("Generating financial report...");
+  const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
+    reportType: 'Monthly',
+    reportPeriod: 'October 2024',
+    reportFocus: 'Overall Performance',
+  });
+  const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
+
+  const handleStartReportGeneration = () => {
+    setCfoWizardStep(1); // Move to Report Criteria Form
+  };
+
+  const handleGenerateReportSubmit = async (reportType: string, reportPeriod: string, reportFocus: string) => {
+    setCurrentReportCriteria({ reportType, reportPeriod, reportFocus });
+    setCfoWizardStep(2); // Move to Loading State
+
     try {
-      const result = await generateReport(reportType, reportPeriod);
+      const result = await generateReport(reportType, reportPeriod, reportFocus);
       if (result.success && result.data) {
         addReport({
           ...result.data,
-          created_at: new Date(result.data.created_at), // Convert string to Date
+          created_at: new Date(result.data.created_at),
         });
-        showSuccess(`${reportType} report for ${reportPeriod} generated!`, toastId);
-        setIsGenerateReportModalOpen(false);
+        setGeneratedReport({
+          ...result.data,
+          created_at: new Date(result.data.created_at),
+        });
+        addActivity({
+          id: `cfo-report-gen-${Date.now()}`,
+          agent: 'CFO Agent',
+          action: `Generated ${reportType} financial report`,
+          details: `Period: ${reportPeriod} • Focus: ${reportFocus}`,
+          status: 'success',
+          timestamp: new Date(),
+          agentIcon: FileText,
+          agentColor: 'bg-fos-green',
+          actionType: 'finance',
+        });
+        // The onComplete for loading will handle setting step 3
       } else {
-        showError("Failed to generate report.", toastId);
+        showError("Failed to generate report.");
+        setCfoWizardStep(1); // Go back to form on error
       }
     } catch (error) {
-      showError("Failed to generate report. Please try again.", toastId);
+      showError("Failed to generate report. Please try again.");
       console.error("Report generation error:", error);
+      setCfoWizardStep(1); // Go back to form on error
     }
+  };
+
+  const handleCancelGeneration = () => {
+    showSuccess("Report generation cancelled.");
+    setCfoWizardStep(1); // Go back to form
+  };
+
+  const handleReportGenerationComplete = (activities: Activity[]) => {
+    setLoadingActivities(activities); // Store activities from loading state
+    setCfoWizardStep(3); // Move to Report Preview
+  };
+
+  const handleSaveReportTemplate = (reportType: string, reportPeriod: string, reportFocus: string) => {
+    showSuccess("Report criteria saved as template!");
+    // In a real app, this would save to Supabase or local storage
+  };
+
+  const handleGenerateAnotherReport = () => {
+    setGeneratedReport(null); // Clear previous report
+    setCfoWizardStep(1); // Go back to the criteria form
   };
 
   return (
     <div className="min-h-full">
-      <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6">CFO Agent</h1>
-      <p className="text-gray-300 mb-8">Oversee your company's financials and manage budgets.</p>
+      <div className="mb-8">
+        <div className="flex items-center gap-4 mb-4">
+          <button onClick={() => navigate('/')} className="text-gray-400 hover:text-white transition-colors">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white flex items-center gap-2">
+            CFO Agent <DollarSign className="h-8 w-8 text-fos-green" />
+          </h1>
+        </div>
+        <p className="text-gray-300 mb-8">Oversee your company's financials and manage budgets.</p>
+      </div>
 
       <CFOMetrics />
 
@@ -56,8 +120,8 @@ const CFOAgent: React.FC = () => {
             <h3 className="text-lg sm:text-xl font-semibold mb-4">Financial Actions</h3>
             <div className="space-y-4">
               <Button
-                className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue flex items-center justify-center gap-2"
-                onClick={() => setIsGenerateReportModalOpen(true)}
+                className="w-full bg-fos-green hover:bg-green-700 text-white rounded-lg shadow-glow-green flex items-center justify-center gap-2"
+                onClick={handleStartReportGeneration}
               >
                 <FileText className="h-5 w-5" /> Generate Report
               </Button>
@@ -80,46 +144,34 @@ const CFOAgent: React.FC = () => {
         </div>
       </div>
 
-      <Modal
-        isOpen={isGenerateReportModalOpen}
-        onClose={() => setIsGenerateReportModalOpen(false)}
-        title="Generate Financial Report"
-        description="Select the type and period for your financial report."
-      >
-        <div>
-          <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
-              <Label htmlFor="reportType" className="sm:text-right">
-                Report Type
-              </Label>
-              <Select value={reportType} onValueChange={setReportType}>
-                <SelectTrigger className="col-span-3 bg-white/5 border-gray-600 text-white">
-                  <SelectValue placeholder="Select report type" />
-                </SelectTrigger>
-                <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                    <SelectItem value="quarterly">Quarterly</SelectItem>
-                    <SelectItem value="annual">Annual</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 items-center gap-4">
-              <Label htmlFor="reportPeriod" className="sm:text-right">
-                Period
-              </Label>
-              <Input
-                id="reportPeriod"
-                value={reportPeriod}
-                onChange={(e) => setReportPeriod(e.target.value)}
-                className="col-span-3 bg-white/5 border-gray-600 text-white"
-              />
-            </div>
-          </div>
-          <Button onClick={handleGenerateReport} className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue">
-            Generate Report
-          </Button>
-        </div>
-      </Modal>
+      {/* CFO Report Generation Wizard */}
+      {cfoWizardStep === 0 && (
+        <ReportGenerationCTA onGenerateReportClick={handleStartReportGeneration} />
+      )}
+
+      {cfoWizardStep === 1 && (
+        <ReportCriteriaForm
+          onSubmit={handleGenerateReportSubmit}
+          onSaveTemplate={handleSaveReportTemplate}
+        />
+      )}
+
+      {cfoWizardStep === 2 && (
+        <ReportGenerationLoading
+          reportType={currentReportCriteria.reportType}
+          reportPeriod={currentReportCriteria.reportPeriod}
+          reportFocus={currentReportCriteria.reportFocus}
+          onCancel={handleCancelGeneration}
+          onComplete={handleReportGenerationComplete}
+        />
+      )}
+
+      {cfoWizardStep === 3 && generatedReport && (
+        <ReportPreview
+          report={generatedReport}
+          onGenerateAnotherReport={handleGenerateAnotherReport}
+        />
+      )}
     </div>
   );
 };
