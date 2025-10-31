@@ -19,7 +19,7 @@ import { useNavigate } from 'react-router-dom';
 // New HR Agent Components
 import JobPostingCTA from '@/components/agents/hr/JobPostingCTA';
 import JobCriteriaForm from '@/components/agents/hr/JobCriteriaForm';
-import JobPostingLoading from '@/components/agents/hr/JobPostingLoading';
+// import JobPostingLoading from '@/components/agents/hr/JobPostingLoading'; // Removed
 import JobPostingPreview from '@/components/agents/hr/JobPostingPreview';
 import HRAgentHeader from '@/components/agents/hr/HRAgentHeader'; // Import new header
 
@@ -43,7 +43,7 @@ const HRAgent: React.FC = () => {
 
   const handlePostJobSubmit = async (jobDetails: { title: string; department: string; location: string; experience_level: JobPosting['experience_level']; description: string; }) => {
     setCurrentJobCriteria(jobDetails);
-    setHrWizardStep(2); // Move to Loading State
+    // setHrWizardStep(2); // Removed: Skip loading step
     updateSalesAgentStatus('active', `Posting job: "${jobDetails.title}"`);
 
     try {
@@ -68,7 +68,9 @@ const HRAgent: React.FC = () => {
           agentColor: 'bg-orange-500',
           actionType: 'job_post',
         });
-        // The onComplete for loading will handle setting step 3
+        // Directly move to step 3 (preview) after successful post
+        setHrWizardStep(3);
+        updateSalesAgentStatus('active', `Job posted: "${result.data.title}"`);
       } else {
         showError("Failed to post job.");
         setHrWizardStep(1); // Go back to form on error
@@ -88,11 +90,12 @@ const HRAgent: React.FC = () => {
     updateSalesAgentStatus('idle', 'Job posting cancelled');
   };
 
-  const handleJobPostingComplete = (activities: Activity[]) => {
-    setLoadingActivities(activities); // Store activities from loading state
-    setHrWizardStep(3); // Move to Job Posting Preview
-    updateSalesAgentStatus('active', `Job posted: "${postedJobDetails?.title}"`);
-  };
+  // Removed handleJobPostingComplete as loading step is skipped
+  // const handleJobPostingComplete = (activities: Activity[]) => {
+  //   setLoadingActivities(activities); // Store activities from loading state
+  //   setHrWizardStep(3); // Move to Job Posting Preview
+  //   updateSalesAgentStatus('active', `Job posted: "${postedJobDetails?.title}"`);
+  // };
 
   const handleSaveJobTemplate = (jobDetails: { title: string; department: string; location: string; experience_level: JobPosting['experience_level']; description: string; }) => {
     showSuccess("Job posting criteria saved as template!");
@@ -159,13 +162,14 @@ const HRAgent: React.FC = () => {
         />
       )}
 
-      {hrWizardStep === 2 && (
+      {/* Removed JobPostingLoading component */}
+      {/* {hrWizardStep === 2 && (
         <JobPostingLoading
           jobTitle={currentJobCriteria.title}
           onCancel={handleCancelPosting}
           onComplete={handleJobPostingComplete}
         />
-      )}
+      )} */}
 
       {hrWizardStep === 3 && postedJobDetails && (
         <JobPostingPreview
