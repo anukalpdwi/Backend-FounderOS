@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm'; // For GitHub Flavored Markdown
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, XCircle, Clock, Robot, User } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, Bot, User } from 'lucide-react'; // Changed Robot to Bot
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
@@ -27,7 +27,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
       case 'welcome':
         return (
           <div className="text-center space-y-4 py-4">
-            <Robot className="h-16 w-16 text-purple-500 mx-auto" />
+            <Bot className="h-16 w-16 text-purple-500 mx-auto" /> {/* Changed Robot to Bot */}
             <p className="text-xl font-bold text-white">Hey! I'm Jarvis 👋</p>
             <p className="text-gray-300">Your AI assistant. I can help you with:</p>
             {msg.data && msg.data.quickActions && (
@@ -210,7 +210,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
       {!isUser && (
         <Avatar className="h-8 w-8 mr-2 mt-auto">
           <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" />
-          <AvatarFallback className="bg-purple-500 text-white"><Robot className="h-4 w-4" /></AvatarFallback>
+          <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-4 w-4" /></AvatarFallback> {/* Changed Robot to Bot */}
         </Avatar>
       )}
       <div

@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Robot, User,
+  MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User, // Changed Robot to Bot
   LayoutDashboard, Target, Briefcase, CalendarDays, Palette, DollarSign, Lightbulb, CheckCircle, Clock, FileText,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -290,7 +290,7 @@ Which one are you using? 👇'`;
       const generated = await generateLeads(criteria);
       setGeneratedLeads(generated.data);
 
-      responseContent = `✓ Found ${numLeleads} qualified leads!\nAverage lead score: 76/100\n\nTop companies:\n• TechCorp (Score: 92)\n• DataPro (Score: 88)\n• CloudSys (Score: 85)`;
+      responseContent = `✓ Found ${numLeads} qualified leads!\nAverage lead score: 76/100\n\nTop companies:\n• TechCorp (Score: 92)\n• DataPro (Score: 88)\n• CloudSys (Score: 85)`;
       responseType = 'text';
       responseActions = [
         { label: "View All Leads", onClick: () => navigate('/salesagent') },
@@ -711,7 +711,7 @@ Ad 3: Dynamic illustration style`;
             <div className="flex items-center space-x-3">
               <Avatar className="h-9 w-9">
                 <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" />
-                <AvatarFallback className="bg-purple-500 text-white"><Robot className="h-5 w-5" /></AvatarFallback>
+                <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-5 w-5" /></AvatarFallback> {/* Changed Robot to Bot */}
               </Avatar>
               <div>
                 <h3 className="text-lg font-semibold text-white">Jarvis</h3>
