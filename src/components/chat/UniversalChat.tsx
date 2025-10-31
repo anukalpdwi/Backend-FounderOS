@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User, // Changed Robot to Bot
+  MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User,
   LayoutDashboard, Target, Briefcase, CalendarDays, Palette, DollarSign, Lightbulb, CheckCircle, Clock, FileText,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -20,6 +20,7 @@ import { showSuccess, showError } from '@/utils/toast';
 import { generateLeads, generateContent, postJob, generateReport, generateCEOReport } from '@/lib/api'; // Import API functions
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
+import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
 
 // Mock data for welcome quick actions
 const welcomeQuickActions: ChatQuickActionCard[] = [
@@ -59,6 +60,9 @@ const UniversalChat: React.FC = () => {
     addContentToLibrary,
     addReport,
     addCEOReport,
+    isVoiceOutputEnabled, // From store
+    voiceSpeed, // From store
+    selectedVoice, // From store
   } = useAppStore();
 
   const [messageInput, setMessageInput] = useState('');
@@ -146,13 +150,22 @@ const UniversalChat: React.FC = () => {
   };
 
   const speakText = (text: string) => {
-    if ('speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      window.speechSynthesis.speak(utterance);
-    } else {
-      console.warn('Text-to-speech not supported in this browser.');
+    if (!isVoiceOutputEnabled || !('speechSynthesis' in window)) {
+      return;
     }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = voiceSpeed;
+
+    if (selectedVoice) {
+      const voices = window.speechSynthesis.getVoices();
+      const voice = voices.find(v => v.voiceURI === selectedVoice);
+      if (voice) {
+        utterance.voice = voice;
+      }
+    }
+    window.speechSynthesis.speak(utterance);
   };
 
   const simulateJarvisResponse = async (userQuery: string): Promise<AssistantMessage> => {
@@ -711,7 +724,7 @@ Ad 3: Dynamic illustration style`;
             <div className="flex items-center space-x-3">
               <Avatar className="h-9 w-9">
                 <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" />
-                <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-5 w-5" /></AvatarFallback> {/* Changed Robot to Bot */}
+                <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-5 w-5" /></AvatarFallback>
               </Avatar>
               <div>
                 <h3 className="text-lg font-semibold text-white">Jarvis</h3>
@@ -722,12 +735,7 @@ Ad 3: Dynamic illustration style`;
               </div>
             </div>
             <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" aria-label="Toggle voice output">
-                <Volume2 className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" aria-label="Chat settings">
-                <Settings className="h-4 w-4" />
-              </Button>
+              <ChatSettingsDropdown /> {/* Integrated the new settings dropdown */}
               <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={handleMinimize} aria-label="Minimize chat">
                 <Minimize2 className="h-4 w-4" />
               </Button>

@@ -70,6 +70,11 @@ interface AppState {
   // NEW: CEO Agent specific state
   ceoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   generatedCEOReport: CEOReport | null;
+
+  // NEW: Chat Voice Settings
+  isVoiceOutputEnabled: boolean;
+  voiceSpeed: number; // 0.1 to 10, default 1
+  selectedVoice: string | null; // voiceURI of the selected voice
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -129,6 +134,11 @@ interface AppState {
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step: number) => void;
   setGeneratedCEOReport: (report: CEOReport | null) => void;
+
+  // NEW: Chat Voice Settings Actions
+  setVoiceOutputEnabled: (enabled: boolean) => void;
+  setVoiceSpeed: (speed: number) => void;
+  setSelectedVoice: (voiceURI: string | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -533,6 +543,11 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CEO Agent specific state initialization
   ceoWizardStep: 0,
   generatedCEOReport: null,
+
+  // NEW: Chat Voice Settings
+  isVoiceOutputEnabled: true, // Default to true
+  voiceSpeed: 1.0, // Default speed
+  selectedVoice: null, // Default to browser's default voice
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -898,6 +913,10 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CEO Agent specific state reset
       ceoWizardStep: 0,
       generatedCEOReport: null,
+      // NEW: Chat Voice Settings Reset
+      isVoiceOutputEnabled: true,
+      voiceSpeed: 1.0,
+      selectedVoice: null,
     });
   },
 
@@ -982,4 +1001,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step) => set({ ceoWizardStep: step }),
   setGeneratedCEOReport: (report) => set({ generatedCEOReport: report }),
+
+  // NEW: Chat Voice Settings Actions
+  setVoiceOutputEnabled: (enabled) => set({ isVoiceOutputEnabled: enabled }),
+  setVoiceSpeed: (speed) => set({ voiceSpeed: speed }),
+  setSelectedVoice: (voiceURI) => set({ selectedVoice: voiceURI }),
 }));
