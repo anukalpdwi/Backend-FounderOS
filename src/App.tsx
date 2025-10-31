@@ -18,6 +18,8 @@ import React from "react";
 import ThemeProvider from "./components/common/ThemeProvider"; // Import ThemeProvider
 import { seedAllData } from "./lib/seedData"; // Import seedAllData
 import ContentCalendarPage from "./pages/ContentCalendarPage"; // Import new ContentCalendarPage
+import LoadingSpinner from "./components/common/LoadingSpinner"; // Import LoadingSpinner
+import ErrorDisplay from "./components/common/ErrorDisplay"; // Import ErrorDisplay
 
 // Clerk imports
 import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
@@ -52,15 +54,19 @@ const ClerkWithRoutes = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-white">
-        <p className="text-xl">Loading application data...</p>
+        <LoadingSpinner size="xl" text="Loading application data..." />
       </div>
     );
   }
 
   if (hasError) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950 text-red-400">
-        <p className="text-xl text-center p-4">Error loading application. Please check your Supabase configuration (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY in .env) and try again.</p>
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-950">
+        <ErrorDisplay
+          message="Error loading application. Please ensure your Supabase environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) are correctly set in your .env file and try again."
+          onRetry={fetchInitialData}
+          className="max-w-lg"
+        />
       </div>
     );
   }

@@ -7,4 +7,6 @@ export { default as ThemeProvider } from './ThemeProvider';
 export { default as ThemeToggle } from './ThemeToggle';
 export { default as ActivityTimeline } from './ActivityTimeline';
 export { default as QuickActionButton } from './QuickActionButton';
-export { default as AutoScrollingScrollArea } from './AutoScrollingScrollArea'; // New export
+export { default as AutoScrollingScrollArea } from './AutoScrollingScrollArea';
+export { default as LoadingSpinner } from './LoadingSpinner'; // New export
+export { default as ErrorDisplay } from './ErrorDisplay'; // New export
