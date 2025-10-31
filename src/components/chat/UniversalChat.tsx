@@ -132,6 +132,12 @@ const UniversalChat: React.FC = () => {
     }
   }, []);
 
+  const stopSpeaking = () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
   const handleVoiceInputToggle = () => {
     if (!recognition) {
       showError("Voice input not supported in your browser.");
@@ -153,6 +159,8 @@ const UniversalChat: React.FC = () => {
     if (!isVoiceOutputEnabled || !('speechSynthesis' in window)) {
       return;
     }
+
+    stopSpeaking(); // Stop any ongoing speech before starting a new one
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
@@ -666,10 +674,12 @@ Ad 3: Dynamic illustration style`;
   };
 
   const handleMinimize = () => {
+    stopSpeaking(); // Stop speaking when minimizing
     setChatOpen(false);
   };
 
   const handleClose = () => {
+    stopSpeaking(); // Stop speaking when closing
     setChatOpen(false);
     clearChatMessages();
   };
