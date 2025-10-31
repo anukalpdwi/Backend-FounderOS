@@ -17,6 +17,7 @@ import SocialPostCreatorForm from '@/components/agents/cmo/content-creation/Soci
 import ContentGenerationLoading from '@/components/agents/cmo/ContentGenerationLoading';
 import ContentPreviewAndSchedule from '@/components/agents/cmo/ContentPreviewAndSchedule';
 import CMOSidebar from '@/components/agents/cmo/CMOSidebar';
+import PostCard from '@/components/agents/cmo/PostCard'; // Import the new PostCard
 
 const CMOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ const CMOAgent: React.FC = () => {
     updateContentInLibrary,
     deleteContentFromLibrary,
     cmoPerformanceInsights,
+    cmoContentTemplates, // Get templates from store
   } = useAppStore();
 
   const [selectedContentType, setSelectedContentType] = React.useState<Content['content_type'] | null>(null);
@@ -361,27 +363,13 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-400 text-center py-8 col-span-full">No published content yet.</p>
               ) : (
                 cmoContentLibrary.filter(c => c.status === 'published').map(contentItem => (
-                  <Card key={contentItem.id} className="bg-white/10 border border-gray-700 rounded-xl shadow-lg text-white">
-                    <CardContent className="p-4">
-                      {contentItem.generatedImageUrl && (
-                        <img src={contentItem.generatedImageUrl} alt={contentItem.title} className="w-full h-32 object-cover rounded-md mb-3" />
-                      )}
-                      <h3 className="font-semibold text-white text-lg line-clamp-1">{contentItem.title}</h3>
-                      <p className="text-sm text-gray-400 mt-1">
-                        {contentItem.platforms?.join(' • ') || contentItem.platform} • {format(contentItem.scheduled_date!, 'MMM dd, yyyy')}
-                      </p>
-                      <div className="flex items-center justify-between text-sm text-gray-300 mt-3">
-                        <span>👁 {contentItem.performance_metrics.views || 0}</span>
-                        <span>❤️ {contentItem.performance_metrics.engagement ? (contentItem.performance_metrics.engagement * 100).toFixed(0) : 0} likes</span>
-                        <span>💬 {contentItem.performance_metrics.clicks || 0} comments</span>
-                      </div>
-                      <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15">View</Button>
-                        <Button variant="outline" size="sm" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15">Repost</Button>
-                        <Button variant="destructive" size="sm" className="bg-red-600/20 text-red-400 hover:bg-red-600/30">Delete</Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <PostCard
+                    key={contentItem.id}
+                    contentItem={contentItem}
+                    onView={handleViewPostDetails}
+                    onRepost={handleGenerateAnotherContent} // Repost can lead to new generation
+                    onDelete={deleteContentFromLibrary}
+                  />
                 ))
               )}
             </div>
@@ -393,18 +381,13 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-400 text-center py-8 col-span-full">No content scheduled yet.</p>
               ) : (
                 cmoContentLibrary.filter(c => c.status === 'scheduled').map(contentItem => (
-                  <Card key={contentItem.id} className="bg-white/10 border border-gray-700 rounded-xl shadow-lg text-white">
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold text-white text-lg line-clamp-1">{contentItem.title}</h3>
-                      <p className="text-sm text-gray-400 mt-1">
-                        {contentItem.platforms?.join(' • ') || contentItem.platform} • Scheduled: {format(contentItem.scheduled_date!, 'MMM dd, hh:mm a')}
-                      </p>
-                      <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15" onClick={() => handleEditScheduledContent(contentItem.id)}>Edit</Button>
-                        <Button variant="destructive" size="sm" className="bg-red-600/20 text-red-400 hover:bg-red-600/30" onClick={() => handleCancelScheduledContent(contentItem.id)}>Cancel</Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <PostCard
+                    key={contentItem.id}
+                    contentItem={contentItem}
+                    onView={handleViewPostDetails}
+                    onEdit={handleEditScheduledContent}
+                    onDelete={deleteContentFromLibrary}
+                  />
                 ))
               )}
             </div>
@@ -416,18 +399,15 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-400 text-center py-8 col-span-full">No drafts saved.</p>
               ) : (
                 cmoContentLibrary.filter(c => c.status === 'draft').map(contentItem => (
-                  <Card key={contentItem.id} className="bg-white/10 border border-gray-700 rounded-xl shadow-lg text-white">
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold text-white text-lg line-clamp-1">{contentItem.title}</h3>
-                      <p className="text-sm text-gray-400 mt-1">
-                        {contentItem.platforms?.join(' • ') || contentItem.platform} • Created: {format(contentItem.scheduled_date!, 'MMM dd, yyyy')}
-                      </p>
-                      <div className="flex gap-2 mt-4">
-                        <Button variant="outline" size="sm" className="bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15" onClick={() => handleEditScheduledContent(contentItem.id)}>Continue Editing</Button>
-                        <Button variant="destructive" size="sm" className="bg-red-600/20 text-red-400 hover:bg-red-600/30" onClick={() => deleteContentFromLibrary(contentItem.id)}>Delete</Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <PostCard
+                    key={contentItem.id}
+                    contentItem={contentItem}
+                    onView={handleViewPostDetails}
+                    onEdit={handleEditScheduledContent} // Continue editing
+                    onPublishNow={handlePublishGeneratedContent}
+                    onSchedule={handleScheduleGeneratedContent}
+                    onDelete={deleteContentFromLibrary}
+                  />
                 ))
               )}
             </div>
@@ -435,10 +415,10 @@ const CMOAgent: React.FC = () => {
 
           <TabsContent value="templates" className="mt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {useAppStore.getState().cmoContentTemplates.length === 0 ? (
+              {cmoContentTemplates.length === 0 ? (
                 <p className="text-gray-400 text-center py-8 col-span-full">No templates saved.</p>
               ) : (
-                useAppStore.getState().cmoContentTemplates.map(template => (
+                cmoContentTemplates.map(template => (
                   <Card key={template.id} className="bg-white/10 border border-gray-700 rounded-xl shadow-lg text-white">
                     <CardContent className="p-4">
                       <h3 className="font-semibold text-white text-lg line-clamp-1">{template.name}</h3>

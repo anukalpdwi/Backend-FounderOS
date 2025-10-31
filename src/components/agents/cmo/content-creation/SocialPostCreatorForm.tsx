@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Textarea } from '@/components/ui/textarea';
-import { Sparkles, Hash, Smile, Link, Users2, ChevronDown, ChevronUp, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Image as ImageIcon, Palette, PenTool, Lightbulb } from 'lucide-react';
+import { Sparkles, Hash, Smile, Link, Users2, ChevronDown, ChevronUp, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Image as ImageIcon, Palette, PenTool, Lightbulb, SlidersHorizontal } from 'lucide-react'; // Added SlidersHorizontal
 import { Content, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
 import { cn } from '@/lib/utils';
 import { showSuccess, showError } from '@/utils/toast';

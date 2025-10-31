@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, Share2, Edit, CalendarDays, Send, ArrowLeft, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { Download, Share2, Edit, CalendarDays, Send, ArrowLeft, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Sparkles, ChevronDown, ChevronUp, CalendarCheck } from 'lucide-react'; // Added CalendarCheck
 import { Content, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -10,12 +10,13 @@ import { useNavigate } from 'react-router-dom';
 import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, setHours, setMinutes } from 'date-fns'; // Added setHours, setMinutes
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input'; // Added Input for time
 
 interface ContentPreviewAndScheduleProps {
   content: Content;
@@ -74,6 +75,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const [isEditing, setIsEditing] = React.useState(false);
   const [editableContent, setEditableContent] = React.useState(content.fullContent || content.title);
   const [scheduledDate, setScheduledDate] = React.useState<Date | undefined>(content.scheduled_date || new Date());
+  const [scheduledTime, setScheduledTime] = React.useState<string>(format(content.scheduled_date || new Date(), 'HH:mm'));
   const [activePlatformTab, setActivePlatformTab] = React.useState(content.platforms?.[0] || content.platform || 'Twitter/X');
   const [isAdvancedEditOpen, setIsAdvancedEditOpen] = React.useState(false);
 
@@ -88,6 +90,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   React.useEffect(() => {
     setEditableContent(content.fullContent || content.title);
     setScheduledDate(content.scheduled_date || new Date());
+    setScheduledTime(format(content.scheduled_date || new Date(), 'HH:mm'));
     setActivePlatformTab(content.platforms?.[0] || content.platform || 'Twitter/X');
     setEditTone(content.tone || "Professional");
     setEditEmojiOption(content.emojiOption || "Moderate");
@@ -110,11 +113,15 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   };
 
   const handleSchedule = (platformName: string) => {
-    if (scheduledDate) {
-      onScheduleContent(content.id, scheduledDate, platformName);
-      showSuccess(`Content scheduled for ${format(scheduledDate, 'MMM dd, yyyy')} on ${platformName}!`);
+    if (scheduledDate && scheduledTime) {
+      const [hours, minutes] = scheduledTime.split(':').map(Number);
+      let finalScheduledDate = setHours(scheduledDate, hours);
+      finalScheduledDate = setMinutes(finalScheduledDate, minutes);
+
+      onScheduleContent(content.id, finalScheduledDate, platformName);
+      showSuccess(`Content scheduled for ${format(finalScheduledDate, 'MMM dd, yyyy HH:mm')} on ${platformName}!`);
     } else {
-      showError("Please select a date to schedule.");
+      showError("Please select a date and time to schedule.");
     }
   };
 
@@ -391,6 +398,14 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
                     initialFocus
                     className="rounded-md border-none bg-transparent text-white"
                   />
+                  <div className="p-2 border-t border-gray-700">
+                    <Input
+                      type="time"
+                      value={scheduledTime}
+                      onChange={(e) => setScheduledTime(e.target.value)}
+                      className="w-full bg-white/5 border-gray-600 text-white"
+                    />
+                  </div>
                 </PopoverContent>
               </Popover>
               {(content.platforms || [content.platform]).map(platformName => {
@@ -404,7 +419,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
               <Button
                 className="w-full bg-fos-blue hover:bg-blue-700 text-white rounded-lg shadow-glow-blue"
                 onClick={() => (content.platforms || [content.platform]).forEach(p => handleSchedule(p))}
-                disabled={!scheduledDate}
+                disabled={!scheduledDate || !scheduledTime}
               >
                 Schedule
               </Button>

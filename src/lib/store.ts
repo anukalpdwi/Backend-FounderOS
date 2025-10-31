@@ -4,7 +4,7 @@ import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
 import { toast } from 'sonner'; // Import toast for real-time simulation
-import { isToday, isThisWeek, isYesterday, subDays, isPast } from 'date-fns';
+import { isToday, isThisWeek, isYesterday, subDays, isPast, addDays, addHours, subHours } from 'date-fns'; // Added addDays, addHours, subHours
 
 interface AppState {
   // UI state
@@ -61,6 +61,7 @@ interface AppState {
     suggestedTopics: string[];
   };
   cmoAgentStatus: { status: 'active' | 'idle' | 'generating_content' | 'posting_content'; lastAction: string; lastActionTime: Date; };
+  cmoContentIdeas: string[]; // New state for content ideas
 
   // NEW: HR Agent specific state
   hrWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
@@ -118,6 +119,7 @@ interface AppState {
   deleteContentFromLibrary: (contentId: string) => void;
   addContentTemplate: (template: ContentTemplate) => void;
   updateCMOAgentStatus: (status: AppState['cmoAgentStatus']['status'], lastAction: string) => void;
+  addContentIdea: (idea: string) => void; // New action
 
   // NEW: HR Agent specific actions
   setHrWizardStep: (step: number) => void;
@@ -174,7 +176,106 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific state initialization
   cmoWizardStep: 0,
   generatedContent: null,
-  cmoContentLibrary: [],
+  cmoContentLibrary: [
+    {
+      id: 'cmo-content-1',
+      title: '5 AI Tools for Solopreneurs',
+      content_type: 'social',
+      status: 'published',
+      platform: 'LinkedIn',
+      platforms: ['LinkedIn', 'Twitter/X'],
+      scheduled_date: subDays(new Date(), 2),
+      performance_metrics: { views: 2345, clicks: 120, engagement: 0.048 },
+      fullContent: `Discover 5 AI tools that can save solopreneurs hours every week! From content creation to scheduling, these tools are game-changers. #AI #Solopreneur #Productivity`,
+      generatedImageUrl: 'https://via.placeholder.com/400x200?text=AI+Tools+Graphic',
+      contentStyle: 'Educational',
+      tone: 'Professional',
+    },
+    {
+      id: 'cmo-content-2',
+      title: 'Startup Lessons from a First-Time Founder',
+      content_type: 'blog',
+      status: 'published',
+      platform: 'Website',
+      platforms: ['Website'],
+      scheduled_date: subDays(new Date(), 5),
+      performance_metrics: { views: 1800, clicks: 80, engagement: 0.035 },
+      fullContent: `My journey as a first-time founder has been a rollercoaster. Here are the top 3 lessons I learned the hard way so you don't have to!`,
+      generatedImageUrl: 'https://via.placeholder.com/800x400?text=Startup+Lessons+Blog',
+      contentStyle: 'Story',
+      tone: 'Casual',
+    },
+    {
+      id: 'cmo-content-3',
+      title: 'Upcoming Feature: AI-Powered Analytics',
+      content_type: 'social',
+      status: 'scheduled',
+      platform: 'Twitter/X',
+      platforms: ['Twitter/X'],
+      scheduled_date: addDays(new Date(), 1),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+      fullContent: `Get ready for a game-changer! Our new AI-Powered Analytics feature is launching soon. Stay tuned for smarter insights! #ProductLaunch #AIAnalytics`,
+      generatedImageUrl: 'https://via.placeholder.com/400x200?text=Feature+Launch',
+      contentStyle: 'Promotional',
+      tone: 'Witty',
+    },
+    {
+      id: 'cmo-content-4',
+      title: 'Q4 Marketing Strategy Brainstorm',
+      content_type: 'email',
+      status: 'draft',
+      platform: 'Mailchimp',
+      platforms: ['Mailchimp'],
+      scheduled_date: addDays(new Date(), 7), // Draft, but has a target date
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+      fullContent: `Here's the initial draft for our Q4 marketing strategy. Please review and provide feedback by EOD.`,
+      generatedImageUrl: '',
+      contentStyle: 'Educational',
+      tone: 'Professional',
+    },
+    {
+      id: 'cmo-content-5',
+      title: 'Boost Your Productivity with FounderOS',
+      content_type: 'social',
+      status: 'published',
+      platform: 'Facebook',
+      platforms: ['Facebook', 'Instagram'],
+      scheduled_date: subDays(new Date(), 1),
+      performance_metrics: { views: 1500, clicks: 90, engagement: 0.052 },
+      fullContent: `Struggling to keep up? FounderOS helps you streamline your operations and boost productivity. Try it today!`,
+      generatedImageUrl: 'https://via.placeholder.com/400x200?text=Productivity+Tips',
+      contentStyle: 'Promotional',
+      tone: 'Casual',
+    },
+    {
+      id: 'cmo-content-6',
+      title: 'The Art of Delegation for Founders',
+      content_type: 'blog',
+      status: 'draft',
+      platform: 'Website',
+      platforms: ['Website'],
+      scheduled_date: addDays(new Date(), 10),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+      fullContent: `Delegation is a superpower for founders. Learn how to effectively delegate tasks and free up your time for strategic work.`,
+      generatedImageUrl: 'https://via.placeholder.com/800x400?text=Delegation+Blog',
+      contentStyle: 'Educational',
+      tone: 'Informative',
+    },
+    {
+      id: 'cmo-content-7',
+      title: 'Weekly Founder Tip: Time Management',
+      content_type: 'social',
+      status: 'scheduled',
+      platform: 'LinkedIn',
+      platforms: ['LinkedIn'],
+      scheduled_date: addHours(new Date(), 24),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+      fullContent: `Master your time, master your startup! This week's tip: Block out deep work sessions. #TimeManagement #FounderTips`,
+      generatedImageUrl: 'https://via.placeholder.com/400x200?text=Time+Management',
+      contentStyle: 'Educational',
+      tone: 'Professional',
+    },
+  ],
   cmoContentTemplates: [
     {
       id: 'tpl-1',
@@ -211,19 +312,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   ],
   cmoPerformanceInsights: {
     topPerformingPost: {
-      id: 'post-1',
-      title: "How I Built My Startup",
+      id: 'cmo-content-1',
+      title: "5 AI Tools for Solopreneurs",
       platform: "LinkedIn",
       timeAgo: "2 days ago",
       impressions: "2,345",
       engagement: "4.8%",
-      thumbnailUrl: "/placeholder.svg",
+      thumbnailUrl: "https://via.placeholder.com/400x200?text=AI+Tools+Graphic",
     },
     bestPlatform: { name: "LinkedIn", engagementMultiplier: 2.3 },
     bestTimeToPost: "Tuesday at 10 AM",
     suggestedTopics: ["Startup stories", "Productivity tips", "AI & automation"],
   },
   cmoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
+  cmoContentIdeas: [], // Initialize new state
 
   // NEW: HR Agent specific state initialization
   hrWizardStep: 0,
@@ -462,7 +564,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         throw contentError;
       }
       set({ content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
-      set({ cmoContentLibrary: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
+      // set({ cmoContentLibrary: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] }); // Keep existing mock data for now
 
 
       // Fetch Financials
@@ -575,7 +677,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CMO Agent specific state reset
       cmoWizardStep: 0,
       generatedContent: null,
-      cmoContentLibrary: [],
+      cmoContentLibrary: [], // Clear library on full reset
       cmoContentTemplates: [],
       cmoPerformanceInsights: {
         topPerformingPost: null,
@@ -584,6 +686,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         suggestedTopics: [],
       },
       cmoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
+      cmoContentIdeas: [], // Clear ideas on full reset
       // NEW: HR Agent specific state reset
       hrWizardStep: 0,
       postedJobDetails: null,
@@ -638,9 +741,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step) => set({ cmoWizardStep: step }),
   setGeneratedContent: (content) => set({ generatedContent: content }),
-  addContentToLibrary: (content) => set((state) => ({
-    cmoContentLibrary: [...state.cmoContentLibrary, content]
-  })),
+  addContentToLibrary: (content) => set((state) => {
+    // Check if content already exists, if so, update it
+    const existingIndex = state.cmoContentLibrary.findIndex(item => item.id === content.id);
+    if (existingIndex > -1) {
+      const updatedLibrary = [...state.cmoContentLibrary];
+      updatedLibrary[existingIndex] = { ...updatedLibrary[existingIndex], ...content };
+      return { cmoContentLibrary: updatedLibrary };
+    }
+    return { cmoContentLibrary: [...state.cmoContentLibrary, content] };
+  }),
   updateContentInLibrary: (contentId, updates) => set((state) => ({
     cmoContentLibrary: state.cmoContentLibrary.map(item =>
       item.id === contentId ? { ...item, ...updates } : item
@@ -653,6 +763,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     cmoContentTemplates: [...state.cmoContentTemplates, template]
   })),
   updateCMOAgentStatus: (status, lastAction) => set({ cmoAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
+  addContentIdea: (idea) => set((state) => ({
+    cmoContentIdeas: [...state.cmoContentIdeas, idea]
+  })),
 
   // NEW: HR Agent specific actions
   setHrWizardStep: (step) => set({ hrWizardStep: step }),

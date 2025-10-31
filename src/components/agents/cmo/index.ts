@@ -12,3 +12,4 @@ export { default as ContentCreationHero } from './content-creation/ContentCreati
 export { default as ContentTypeSelector } from './content-creation/ContentTypeSelector';
 export { default as SocialPostCreatorForm } from './content-creation/SocialPostCreatorForm';
 export { default as CMOSidebar } from './CMOSidebar';
+export { default as PostCard } from './PostCard'; // New export
