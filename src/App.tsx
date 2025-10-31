@@ -17,6 +17,7 @@ import { useAppStore } from "./lib/store";
 import React from "react";
 import ThemeProvider from "./components/common/ThemeProvider"; // Import ThemeProvider
 import { seedAllData } from "./lib/seedData"; // Import seedAllData
+import ContentCalendarPage from "./pages/ContentCalendarPage"; // Import new ContentCalendarPage
 
 // Clerk imports
 import { ClerkProvider, SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
@@ -92,6 +93,7 @@ const ClerkWithRoutes = () => {
                       <Route path="/ceoagent" element={<CEOAgent />} />
                       <Route path="/salesagent" element={<SalesAgent />} />
                       <Route path="/cmoagent" element={<CMOAgent />} />
+                      <Route path="/cmoagent/calendar" element={<ContentCalendarPage />} /> {/* New Content Calendar Page route */}
                       <Route path="/cfoagent" element={<CFOAgent />} />
                       <Route path="/hragent" element={<HRAgent />} />
                       <Route path="/settings" element={<Settings />} />

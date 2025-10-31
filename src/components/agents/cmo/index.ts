@@ -13,3 +13,5 @@ export { default as ContentTypeSelector } from './content-creation/ContentTypeSe
 export { default as SocialPostCreatorForm } from './content-creation/SocialPostCreatorForm';
 export { default as CMOSidebar } from './CMOSidebar';
 export { default as PostCard } from './PostCard'; // New export
+export { default as ImageOptions } from './content-creation/ImageOptions'; // New export
+export { default as ContentCalendarPage } from '../ContentCalendarPage'; // New export

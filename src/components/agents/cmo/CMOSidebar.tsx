@@ -7,6 +7,7 @@ import { Content, ContentLibraryItem, TopPerformingPost } from '@/types';
 import { format, isToday, isTomorrow, isThisWeek } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { showSuccess } from '@/utils/toast';
+import { useNavigate } from 'react-router-dom'; // Import useNavigate
 
 interface CMOSidebarProps {
   contentLibrary: ContentLibraryItem[];
@@ -30,6 +31,8 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   onCancelScheduledContent,
   onViewPostDetails,
 }) => {
+  const navigate = useNavigate(); // Initialize useNavigate
+
   const scheduledPosts = contentLibrary
     .filter(c => c.status === 'scheduled' && c.scheduled_date && new Date(c.scheduled_date) > new Date())
     .sort((a, b) => new Date(a.scheduled_date!).getTime() - new Date(b.scheduled_date!).getTime());
@@ -43,7 +46,10 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   };
 
   const modifiers = {
-    hasContent: (day: Date) => getScheduledPostsForDate(day).length > 0,
+    hasContent: (day: Date) => {
+      const dateKey = format(day, 'yyyy-MM-dd');
+      return contentByDate.has(dateKey) && contentByDate.get(dateKey)!.length > 0;
+    },
   };
 
   const modifiersClassNames = {
@@ -51,7 +57,7 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   };
 
   const handleViewFullCalendarClick = () => {
-    onViewFullCalendar();
+    navigate('/cmoagent/calendar'); // Navigate to the new ContentCalendarPage
     showSuccess("Opening full content calendar!");
   };
 
@@ -113,7 +119,7 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
               <ScrollArea className="flex-1 custom-scrollbar pr-2">
                 <div className="space-y-3">
                   {scheduledPosts.slice(0, 5).map(content => ( // Show next 5 upcoming
-                    <div key={content.id} className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-1">
+                    <div key={content.id} className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-2">
                       <p className="text-xs text-gray-400">
                         {format(content.scheduled_date!, 'MMM dd, hh:mm a')}
                       </p>

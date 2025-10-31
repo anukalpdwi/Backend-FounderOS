@@ -17,6 +17,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input'; // Added Input for time
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'; // Added Collapsible
 
 interface ContentPreviewAndScheduleProps {
   content: Content;
@@ -78,6 +79,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const [scheduledTime, setScheduledTime] = React.useState<string>(format(content.scheduled_date || new Date(), 'HH:mm'));
   const [activePlatformTab, setActivePlatformTab] = React.useState(content.platforms?.[0] || content.platform || 'Twitter/X');
   const [isAdvancedEditOpen, setIsAdvancedEditOpen] = React.useState(false);
+  const [selectedVersion, setSelectedVersion] = React.useState('Version 1'); // For alternative versions
 
   // State for editing advanced options
   const [editTone, setEditTone] = React.useState<ContentTone>(content.tone || "Professional");
@@ -224,7 +226,20 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left: Main Content Editor/Preview */}
           <div className="bg-white/5 border border-gray-600 rounded-lg p-4 flex flex-col">
-            <h3 className="text-lg font-semibold text-white mb-3">Content Editor</h3>
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-lg font-semibold text-white">Content Editor</h3>
+              {/* Alternative Versions Placeholder */}
+              <Select value={selectedVersion} onValueChange={setSelectedVersion}>
+                <SelectTrigger className="w-[150px] bg-white/5 border-gray-600 text-white">
+                  <SelectValue placeholder="Version" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                  <SelectItem value="Version 1">Version 1</SelectItem>
+                  <SelectItem value="Version 2">Version 2 (AI Alt)</SelectItem>
+                  <SelectItem value="Version 3">Version 3 (Shorter)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             {isEditing ? (
               <>
                 <Textarea

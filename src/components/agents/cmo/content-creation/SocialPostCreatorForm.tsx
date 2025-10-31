@@ -13,6 +13,7 @@ import { Sparkles, Hash, Smile, Link, Users2, ChevronDown, ChevronUp, Twitter, L
 import { Content, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
 import { cn } from '@/lib/utils';
 import { showSuccess, showError } from '@/utils/toast';
+import ImageOptions from './ImageOptions'; // Import the new ImageOptions component
 
 interface SocialPostCreatorFormProps {
   onSubmit: (
@@ -364,59 +365,17 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
             </div>
           </div>
 
-          {/* Include Image */}
-          <div className="grid gap-2">
-            <Label className="text-gray-300 flex items-center gap-2">
-              <ImageIcon className="h-4 w-4" /> Include Image
-            </Label>
-            <RadioGroup value={includeImage} onValueChange={(value: 'ai' | 'upload' | 'none') => setIncludeImage(value)} className="grid grid-cols-3 gap-4">
-              <div className="flex items-center space-x-2 p-3 bg-white/5 border border-gray-600 rounded-lg">
-                <RadioGroupItem value="ai" id="image-ai" />
-                <Label htmlFor="image-ai" className="text-gray-200 cursor-pointer">Generate AI image</Label>
-              </div>
-              <div className="flex items-center space-x-2 p-3 bg-white/5 border border-gray-600 rounded-lg">
-                <RadioGroupItem value="upload" id="image-upload" />
-                <Label htmlFor="image-upload" className="text-gray-200 cursor-pointer">Use my own image</Label>
-              </div>
-              <div className="flex items-center space-x-2 p-3 bg-white/5 border border-gray-600 rounded-lg">
-                <RadioGroupItem value="none" id="image-none" />
-                <Label htmlFor="image-none" className="text-gray-200 cursor-pointer">No image</Label>
-              </div>
-            </RadioGroup>
-            {includeImage === 'upload' && (
-              <Input type="file" className="mt-2 bg-white/5 border-gray-600 text-white" />
-            )}
-            {includeImage === 'ai' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="image-style" className="text-gray-300">Image Style</Label>
-                  <Select value={imageStyle} onValueChange={(value: ImageStyle) => setImageStyle(value)}>
-                    <SelectTrigger className="bg-white/5 border-gray-600 text-white">
-                      <SelectValue placeholder="Select style" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                      {imageStyles.map(style => (
-                        <SelectItem key={style.value} value={style.value}>{style.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="color-scheme" className="text-gray-300">Color Scheme</Label>
-                  <Select value={colorScheme} onValueChange={(value: ColorScheme) => setColorScheme(value)}>
-                    <SelectTrigger className="bg-white/5 border-gray-600 text-white">
-                      <SelectValue placeholder="Select scheme" />
-                    </SelectTrigger>
-                    <SelectContent className="bg-gray-800 border-gray-700 text-white">
-                      {colorSchemes.map(scheme => (
-                        <SelectItem key={scheme.value} value={scheme.value}>{scheme.label}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            )}
-          </div>
+          {/* Include Image - Using new ImageOptions component */}
+          <ImageOptions
+            includeImage={includeImage}
+            setIncludeImage={setIncludeImage}
+            imageStyle={imageStyle}
+            setImageStyle={setImageStyle}
+            colorScheme={colorScheme}
+            setColorScheme={setColorScheme}
+            // onRegenerateImage={() => showSuccess("Simulating image regeneration!")} // Optional: add a handler
+            // generatedImageUrl={initialData?.generatedImageUrl} // Pass existing image if any
+          />
 
           {/* Advanced Options */}
           <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen} className="space-y-2">
