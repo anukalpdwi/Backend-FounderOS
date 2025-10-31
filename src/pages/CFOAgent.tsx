@@ -19,11 +19,12 @@ import ReportGenerationCTA from '@/components/agents/cfo/ReportGenerationCTA';
 import ReportCriteriaForm from '@/components/agents/cfo/ReportCriteriaForm';
 import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading';
 import ReportPreview from '@/components/agents/cfo/ReportPreview';
+import CFOAgentHeader from '@/components/agents/cfo/CFOAgentHeader'; // Import new header
 import { Activity } from '@/types'; // Import Activity type
 
 const CFOAgent: React.FC = () => {
   const navigate = useNavigate();
-  const { addReport, cfoWizardStep, setCfoWizardStep, generatedReport, setGeneratedReport, addActivity } = useAppStore();
+  const { addReport, cfoWizardStep, setCfoWizardStep, generatedReport, setGeneratedReport, addActivity, updateSalesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
 
   const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
     reportType: 'Monthly',
@@ -34,23 +35,19 @@ const CFOAgent: React.FC = () => {
 
   const handleStartReportGeneration = () => {
     setCfoWizardStep(1); // Move to Report Criteria Form
+    updateSalesAgentStatus('active', 'Defining report criteria');
   };
 
   const handleGenerateReportSubmit = async (reportType: string, reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportType, reportPeriod, reportFocus });
     setCfoWizardStep(2); // Move to Loading State
+    updateSalesAgentStatus('active', `Generating ${reportType} report: ${reportFocus}`);
 
     try {
       const result = await generateReport(reportType, reportPeriod, reportFocus);
       if (result.success && result.data) {
-        addReport({
-          ...result.data,
-          created_at: new Date(result.data.created_at),
-        });
-        setGeneratedReport({
-          ...result.data,
-          created_at: new Date(result.data.created_at),
-        });
+        addReport(result.data);
+        setGeneratedReport(result.data);
         addActivity({
           id: `cfo-report-gen-${Date.now()}`,
           agent: 'CFO Agent',
@@ -66,22 +63,26 @@ const CFOAgent: React.FC = () => {
       } else {
         showError("Failed to generate report.");
         setCfoWizardStep(1); // Go back to form on error
+        updateSalesAgentStatus('idle', 'Report generation failed');
       }
     } catch (error) {
       showError("Failed to generate report. Please try again.");
       console.error("Report generation error:", error);
       setCfoWizardStep(1); // Go back to form on error
+      updateSalesAgentStatus('idle', 'Report generation failed');
     }
   };
 
   const handleCancelGeneration = () => {
     showSuccess("Report generation cancelled.");
     setCfoWizardStep(1); // Go back to form
+    updateSalesAgentStatus('idle', 'Report generation cancelled');
   };
 
   const handleReportGenerationComplete = (activities: Activity[]) => {
     setLoadingActivities(activities); // Store activities from loading state
     setCfoWizardStep(3); // Move to Report Preview
+    updateSalesAgentStatus('active', `Financial report ready`);
   };
 
   const handleSaveReportTemplate = (reportType: string, reportPeriod: string, reportFocus: string) => {
@@ -96,19 +97,7 @@ const CFOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <div className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button onClick={() => navigate('/')} className="text-gray-400 hover:text-white transition-colors">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white flex items-center gap-2">
-            CFO Agent <DollarSign className="h-8 w-8 text-fos-green" />
-          </h1>
-        </div>
-        <p className="text-gray-300 mb-8">Oversee your company's financials and manage budgets.</p>
-      </div>
-
-      <CFOMetrics />
+      <CFOAgentHeader />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="lg:col-span-2">

@@ -129,11 +129,11 @@ const ReportGenerationLoading: React.FC<ReportGenerationLoadingProps> = ({
           <div className="p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-fos-green">{reportType}</p>
             <p className="text-sm text-gray-300">Report Type</p>
-          </div>
+          </CardContent>
           <div className="p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-fos-blue">{reportPeriod}</p>
             <p className="text-sm text-gray-300">Period</p>
-          </div>
+          </CardContent>
         </div>
 
         <h3 className="text-lg font-semibold text-white mt-6 mb-3">Activity Log:</h3>

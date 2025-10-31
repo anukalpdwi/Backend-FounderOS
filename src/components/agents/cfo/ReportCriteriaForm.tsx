@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CalendarIcon, FileText, DollarSign, Lightbulb } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { showSuccess } from '@/utils/toast';
+import { showSuccess, showError } from '@/utils/toast';
 import { Report } from '@/types';
 
 interface ReportCriteriaFormProps {
@@ -49,6 +49,7 @@ const ReportCriteriaForm: React.FC<ReportCriteriaFormProps> = ({ onSubmit, onSav
 
   const handleSave = () => {
     onSaveTemplate(reportType, reportPeriod, reportFocus);
+    showSuccess("Report criteria saved as template!");
   };
 
   return (
