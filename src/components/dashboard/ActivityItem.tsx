@@ -57,36 +57,36 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onActionClick }) 
     <div className="flex items-start space-x-4 group animate-slide-in-from-top"> {/* Apply animation class here */}
       <div className="flex flex-col items-center pt-1">
         <div className={cn("h-3 w-3 rounded-full", activity.agentColor)}></div>
-        <div className="w-0.5 h-full bg-border my-1 group-last:h-0"></div> {/* Vertical line, hides for last item */}
+        <div className="w-0.5 h-full bg-gray-700 my-1 group-last:h-0"></div> {/* Vertical line, hides for last item */}
       </div>
-      <div className="flex-1 bg-card border border-border rounded-lg p-4 mb-4 shadow-sm transition-all duration-200 hover:border-primary hover:shadow-md"> {/* Updated colors and shadow */}
+      <div className="flex-1 bg-white/5 backdrop-blur-lg border border-gray-700 rounded-lg p-4 mb-4 transition-all duration-200 hover:border-fos-blue hover:shadow-md">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             <div className={cn("p-1 rounded-full", activity.agentColor)}>
               <AgentIcon className="h-4 w-4 text-white" />
             </div>
-            <p className="text-foreground font-medium">{activity.agent}</p>
+            <p className="text-gray-200 font-medium">{activity.agent}</p>
           </div>
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-gray-400">
             {formatDistanceToNow(activity.timestamp, { addSuffix: true })}
           </span>
         </div>
-        <p className="text-foreground text-base mt-2">{activity.action}</p>
+        <p className="text-white text-base mt-2">{activity.action}</p>
         {activity.details && (
           <div className="mt-2">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="flex items-center text-primary text-sm hover:underline focus:outline-none"
+              className="flex items-center text-sm text-fos-blue hover:underline focus:outline-none"
             >
               {isExpanded ? 'Show Less' : 'Show More'} Details
               {isExpanded ? <ChevronUp className="ml-1 h-4 w-4" /> : <ChevronDown className="ml-1 h-4 w-4" />}
             </button>
             {isExpanded && (
-              <p className="text-sm text-muted-foreground mt-2">{activity.details}</p>
+              <p className="text-sm text-gray-300 mt-2">{activity.details}</p>
             )}
           </div>
         )}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-800">
           <Badge
             className={cn(
               "text-xs font-normal flex items-center gap-1",
@@ -99,7 +99,7 @@ const ActivityItem: React.FC<ActivityItemProps> = ({ activity, onActionClick }) 
           <Button
             variant="ghost"
             size="sm"
-            className="text-primary hover:bg-accent hover:text-primary-foreground"
+            className="text-fos-blue hover:bg-white/10 hover:text-white"
             onClick={handleQuickAction}
           >
             {getActionButtonText(activity.actionType)}

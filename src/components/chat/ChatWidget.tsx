@@ -14,7 +14,7 @@ const ChatWidget: React.FC = () => {
     <Button
       onClick={() => setChatOpen(true)}
       className={cn(
-        "fixed bottom-8 left-8 h-16 w-16 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-all duration-300", // Updated colors and shadow
+        "fixed bottom-8 left-8 h-16 w-16 rounded-full bg-gradient-to-br from-purple-500 to-purple-700 text-white shadow-glow-blue flex items-center justify-center transition-all duration-300",
         "animate-pulse-slow group relative" // Custom animation for gentle pulse, and relative for badge positioning
       )}
       aria-label="Open chat with Jarvis"
@@ -22,7 +22,7 @@ const ChatWidget: React.FC = () => {
       <MessageSquare className="h-8 w-8" /> {/* Changed icon to MessageSquare */}
       <Badge
         variant="secondary"
-        className="absolute -top-2 -right-2 px-2 py-1 text-xs font-semibold bg-secondary text-secondary-foreground rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" // Updated colors
+        className="absolute -top-2 -right-2 px-2 py-1 text-xs font-semibold bg-purple-800 text-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       >
         Ask Jarvis
       </Badge>

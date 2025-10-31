@@ -22,29 +22,30 @@ const AgentCard: React.FC<AgentCardProps> = ({ agentCard }) => {
   return (
     <Card
       className={cn(
-        "relative overflow-hidden bg-card p-6 rounded-xl shadow-md text-card-foreground cursor-pointer transition-all duration-300 ease-in-out", // Updated colors and shadow
-        "hover:scale-[1.02] hover:shadow-lg hover:border-primary" // Added hover border
+        "relative overflow-hidden bg-gradient-to-br p-6 rounded-xl shadow-lg text-white cursor-pointer transition-all duration-300 ease-in-out",
+        agentCard.gradient,
+        "hover:scale-[1.02] hover:shadow-2xl"
       )}
       onClick={handleClick}
     >
-      <div className="absolute inset-0 opacity-10"> {/* Reduced opacity for subtle effect */}
+      <div className="absolute inset-0 opacity-20">
         <AgentIcon className="h-full w-full object-cover opacity-10" />
       </div>
       <CardHeader className="relative z-10 flex flex-row items-center justify-between space-y-0 pb-2">
-        <div className={cn("p-3 rounded-full bg-primary/20 backdrop-blur-sm")}> {/* Updated background */}
-          <AgentIcon className="h-6 w-6 text-primary" /> {/* Icon color from primary */}
+        <div className={cn("p-3 rounded-full bg-white/20 backdrop-blur-sm")}>
+          <AgentIcon className="h-6 w-6 text-white" />
         </div>
-        <CardTitle className="text-lg font-semibold text-foreground">{agentCard.agent}</CardTitle>
+        <CardTitle className="text-lg font-semibold text-white">{agentCard.agent}</CardTitle>
       </CardHeader>
       <CardContent className="relative z-10 mt-4 space-y-3">
-        <h3 className="text-xl font-bold text-foreground">{agentCard.title}</h3>
-        <p className="text-sm text-muted-foreground">{agentCard.description}</p>
-        <p className="text-xs text-muted-foreground">
+        <h3 className="text-xl font-bold">{agentCard.title}</h3>
+        <p className="text-sm text-gray-200">{agentCard.description}</p>
+        <p className="text-xs text-gray-300">
           <span className="font-medium">Last activity:</span> {agentCard.lastActivity} • {formatDistanceToNow(agentCard.lastActivityTime, { addSuffix: true })}
         </p>
         <Button
           variant="secondary"
-          className="w-full mt-4 bg-secondary hover:bg-secondary/80 border border-border text-secondary-foreground rounded-lg flex items-center justify-center gap-2 shadow-sm" // Updated colors and shadow
+          className="w-full mt-4 bg-white/20 border border-white/30 text-white hover:bg-white/30 rounded-lg flex items-center justify-center gap-2"
           onClick={handleClick}
         >
           {agentCard.buttonText} <ChevronRight className="h-4 w-4" />

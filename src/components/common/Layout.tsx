@@ -14,7 +14,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { sidebarOpen, chatOpen } = useAppStore();
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground"> {/* Changed to use theme background */}
+    <div className="flex min-h-screen bg-gradient-to-br from-gray-900 to-gray-950 text-white">
       <Sidebar />
       <div
         className={cn(

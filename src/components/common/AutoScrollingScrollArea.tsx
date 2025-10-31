@@ -24,11 +24,11 @@ const AutoScrollingScrollArea = React.forwardRef<
           const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
           if (viewport) {
             // DEBUG LOGS
-            // console.log('AutoScrollingScrollArea Debug:');
-            // console.log('  scrollHeight:', viewport.scrollHeight);
-            // console.log('  clientHeight:', viewport.clientHeight);
-            // console.log('  scrollTop:', viewport.scrollTop);
-            // console.log('  isOverflowing:', viewport.scrollHeight > viewport.clientHeight);
+            console.log('AutoScrollingScrollArea Debug:');
+            console.log('  scrollHeight:', viewport.scrollHeight);
+            console.log('  clientHeight:', viewport.clientHeight);
+            console.log('  scrollTop:', viewport.scrollTop);
+            console.log('  isOverflowing:', viewport.scrollHeight > viewport.clientHeight);
 
             if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight) {
               // Reached bottom, scroll to top
@@ -37,7 +37,7 @@ const AutoScrollingScrollArea = React.forwardRef<
               viewport.scrollTop += scrollSpeed;
             }
           } else {
-            // console.log('AutoScrollingScrollArea Debug: Viewport element not found.');
+            console.log('AutoScrollingScrollArea Debug: Viewport element not found.');
           }
         }
       }, intervalTime);
