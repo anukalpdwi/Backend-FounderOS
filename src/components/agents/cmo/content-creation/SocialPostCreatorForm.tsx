@@ -50,6 +50,7 @@ interface SocialPostCreatorFormProps {
   ) => void;
   initialData?: Partial<Content>;
   selectedContentType: Content['content_type'];
+  initialTopic?: string; // New prop for pre-filling topic
 }
 
 const contentStyles: { label: string; value: ContentStyle }[] = [
@@ -147,8 +148,9 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   onSaveTemplate,
   initialData,
   selectedContentType,
+  initialTopic = '', // Default to empty string
 }) => {
-  const [topic, setTopic] = React.useState(initialData?.title || '');
+  const [topic, setTopic] = React.useState(initialData?.title || initialTopic || '');
   const [contentStyle, setContentStyle] = React.useState<ContentStyle>(initialData?.contentStyle || "Educational");
   const [tone, setTone] = React.useState<ContentTone>(initialData?.tone || "Professional");
   const [toneSliderValue, setToneSliderValue] = React.useState(tones.find(t => t.value === (initialData?.tone || "Professional"))?.position || 50);
@@ -163,6 +165,13 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   const [customCallToActionLink, setCustomCallToActionLink] = React.useState('');
   const [audience, setAudience] = React.useState<AudienceType>(initialData?.audience || "General");
   const [isAdvancedOpen, setIsAdvancedOpen] = React.useState(false);
+
+  // Update topic if initialTopic changes
+  React.useEffect(() => {
+    if (initialTopic && initialTopic !== topic) {
+      setTopic(initialTopic);
+    }
+  }, [initialTopic]);
 
   const handleTopicSuggestion = (suggestedTopic: string) => {
     setTopic(suggestedTopic);

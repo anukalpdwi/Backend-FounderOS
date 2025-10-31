@@ -237,6 +237,8 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
                   <SelectItem value="Version 1">Version 1</SelectItem>
                   <SelectItem value="Version 2">Version 2 (AI Alt)</SelectItem>
                   <SelectItem value="Version 3">Version 3 (Shorter)</SelectItem>
+                  <SelectItem value="Version 4">Version 4 (More Emojis)</SelectItem>
+                  <SelectItem value="Version 5">Version 5 (Different CTA)</SelectItem>
                 </SelectContent>
               </Select>
             </div>

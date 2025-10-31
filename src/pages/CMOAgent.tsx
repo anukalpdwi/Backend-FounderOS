@@ -17,7 +17,8 @@ import SocialPostCreatorForm from '@/components/agents/cmo/content-creation/Soci
 import ContentGenerationLoading from '@/components/agents/cmo/ContentGenerationLoading';
 import ContentPreviewAndSchedule from '@/components/agents/cmo/ContentPreviewAndSchedule';
 import CMOSidebar from '@/components/agents/cmo/CMOSidebar';
-import PostCard from '@/components/agents/cmo/PostCard'; // Import the new PostCard
+import PostCard from '@/components/agents/cmo/PostCard';
+import IdeaGenerator from '@/components/agents/cmo/IdeaGenerator'; // Import the new IdeaGenerator
 
 const CMOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ const CMOAgent: React.FC = () => {
     updateContentInLibrary,
     deleteContentFromLibrary,
     cmoPerformanceInsights,
-    cmoContentTemplates, // Get templates from store
+    cmoContentTemplates,
   } = useAppStore();
 
   const [selectedContentType, setSelectedContentType] = React.useState<Content['content_type'] | null>(null);
@@ -55,6 +56,7 @@ const CMOAgent: React.FC = () => {
     customCallToActionLink?: string;
   } | null>(null);
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
+  const [prefilledTopic, setPrefilledTopic] = React.useState<string>(''); // New state for pre-filled topic
 
   // Helper to reset wizard state
   const resetWizard = () => {
@@ -63,6 +65,7 @@ const CMOAgent: React.FC = () => {
     setCurrentContentCriteria(null);
     setGeneratedContent(null);
     setLoadingActivities([]);
+    setPrefilledTopic(''); // Clear pre-filled topic
     updateCMOAgentStatus('idle', 'Awaiting instructions');
   };
 
@@ -191,6 +194,11 @@ const CMOAgent: React.FC = () => {
       ...generatedContent,
       status: 'published' as Content['status'],
       scheduled_date: new Date(), // Set published date to now
+      performance_metrics: { // Simulate some performance metrics on publish
+        views: Math.floor(Math.random() * 1000) + 500,
+        clicks: Math.floor(Math.random() * 50) + 20,
+        engagement: parseFloat((Math.random() * 0.03 + 0.02).toFixed(3)), // 2-5% engagement
+      },
       platforms: generatedContent.platforms?.includes(platform) ? generatedContent.platforms : [...(generatedContent.platforms || []), platform],
     };
     setGeneratedContent(updatedContent);
@@ -242,6 +250,12 @@ const CMOAgent: React.FC = () => {
     showSuccess(`Viewing post details for ${contentId} (feature coming soon!)`);
   };
 
+  const handleUseIdeaForContent = (idea: string) => {
+    setPrefilledTopic(idea);
+    setCmoWizardStep(1); // Go to content type selection, then form will pick up prefilled topic
+    showSuccess(`Starting content creation with idea: "${idea}"`);
+  };
+
   return (
     <div className="min-h-full flex flex-col">
       <CMOAgentHeader />
@@ -264,6 +278,7 @@ const CMOAgent: React.FC = () => {
                 onSubmit={handleGenerateContentSubmit}
                 onSaveTemplate={() => showSuccess("Template saved! (Future feature)")}
                 selectedContentType={selectedContentType}
+                initialTopic={prefilledTopic} // Pass pre-filled topic
               />
             ) : (
               // Fallback for other content types (Blog, Email, Video Script)
@@ -272,7 +287,7 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-300 text-center mb-6">This content type is under development. For now, you can generate a basic draft.</p>
                 <Input
                   placeholder="Enter topic..."
-                  value={currentContentCriteria?.topic || ''}
+                  value={currentContentCriteria?.topic || prefilledTopic || ''} // Use prefilledTopic
                   onChange={(e) => setCurrentContentCriteria(prev => prev ? { ...prev, topic: e.target.value } : {
                     topic: e.target.value,
                     contentType: selectedContentType,
@@ -286,14 +301,14 @@ const CMOAgent: React.FC = () => {
                 <Button
                   className="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg shadow-glow-blue text-lg py-3"
                   onClick={() => handleGenerateContentSubmit(
-                    currentContentCriteria?.topic || 'Default Topic',
+                    currentContentCriteria?.topic || prefilledTopic || 'Default Topic', // Use prefilledTopic
                     selectedContentType,
                     currentContentCriteria?.contentStyle || 'Educational',
                     currentContentCriteria?.tone || 'Professional',
                     currentContentCriteria?.platforms || ['Website'],
                     currentContentCriteria?.includeImage || 'none',
                   )}
-                  disabled={!currentContentCriteria?.topic}
+                  disabled={!currentContentCriteria?.topic && !prefilledTopic} // Disable if no topic
                 >
                   Generate Draft
                 </Button>
@@ -353,6 +368,7 @@ const CMOAgent: React.FC = () => {
               <TabsTrigger value="scheduled" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Scheduled</TabsTrigger>
               <TabsTrigger value="drafts" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Drafts</TabsTrigger>
               <TabsTrigger value="templates" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Templates</TabsTrigger>
+              <TabsTrigger value="ideas" className="data-[state=active]:bg-purple-500 data-[state=active]:text-white">Content Ideas</TabsTrigger> {/* New Tab */}
             </TabsList>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
@@ -440,6 +456,11 @@ const CMOAgent: React.FC = () => {
                 <Plus className="h-5 w-5 mr-2" /> Create New Template
               </Button>
             </div>
+          </TabsContent>
+
+          {/* New Content Ideas Tab */}
+          <TabsContent value="ideas" className="mt-6">
+            <IdeaGenerator onUseIdea={handleUseIdeaForContent} />
           </TabsContent>
         </Tabs>
       </div>
