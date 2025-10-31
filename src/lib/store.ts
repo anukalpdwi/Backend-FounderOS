@@ -854,6 +854,25 @@ export const useAppStore = create<AppState>((set, get) => ({
         goals: generateMockGoals(4),
       });
 
+      // After fetching all other data, try to set a default voice
+      if (window.speechSynthesis) {
+        const populateDefaultVoice = () => {
+          const voices = window.speechSynthesis.getVoices();
+          const defaultEnglishVoice = voices.find(v => v.lang.startsWith('en'));
+          if (defaultEnglishVoice) {
+            set({ selectedVoice: defaultEnglishVoice.voiceURI });
+          }
+        };
+
+        // If voices are already loaded, populate immediately
+        if (window.speechSynthesis.getVoices().length > 0) {
+          populateDefaultVoice();
+        } else {
+          // Otherwise, wait for them to load
+          window.speechSynthesis.onvoiceschanged = populateDefaultVoice;
+        }
+      }
+
     } catch (e) {
       console.error("Failed to fetch initial data:", e);
       set({ hasError: true });

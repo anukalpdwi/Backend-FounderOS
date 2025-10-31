@@ -163,16 +163,25 @@ const UniversalChat: React.FC = () => {
     stopSpeaking(); // Stop any ongoing speech before starting a new one
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
+    utterance.lang = 'en-US'; // Default language
     utterance.rate = voiceSpeed;
 
+    const voices = window.speechSynthesis.getVoices();
+    let voiceToUse: SpeechSynthesisVoice | undefined;
+
     if (selectedVoice) {
-      const voices = window.speechSynthesis.getVoices();
-      const voice = voices.find(v => v.voiceURI === selectedVoice);
-      if (voice) {
-        utterance.voice = voice;
-      }
+      voiceToUse = voices.find(v => v.voiceURI === selectedVoice);
     }
+
+    // Fallback to a default English voice if selectedVoice is not found or not set
+    if (!voiceToUse) {
+      voiceToUse = voices.find(v => v.lang.startsWith('en'));
+    }
+
+    if (voiceToUse) {
+      utterance.voice = voiceToUse;
+    }
+
     window.speechSynthesis.speak(utterance);
   };
 
