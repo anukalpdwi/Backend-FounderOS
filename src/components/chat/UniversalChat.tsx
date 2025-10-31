@@ -21,6 +21,7 @@ import { generateLeads, generateContent, postJob, generateReport, generateCEORep
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'; // Import Avatar components
 
 // Mock data for welcome quick actions
 const welcomeQuickActions: ChatQuickActionCard[] = [
