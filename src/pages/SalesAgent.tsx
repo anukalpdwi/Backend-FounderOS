@@ -11,7 +11,7 @@ import { iconMap } from '@/config/iconMap'; // Import iconMap
 import SalesHeader from '@/components/agents/sales/SalesHeader';
 import LeadGenerationCTA from '@/components/agents/sales/LeadGenerationCTA';
 import LeadCriteriaForm from '@/components/agents/sales/LeadCriteriaForm';
-import LeadGenerationLoading from '@/components/agents/sales/LeadGenerationLoading';
+// import LeadGenerationLoading from '@/components/agents/sales/LeadGenerationLoading'; // Removed
 import LeadPreviewTable from '@/components/agents/sales/LeadPreviewTable';
 import CampaignOptionCard from '@/components/agents/sales/CampaignOptionCard';
 import SalesSidebar from '@/components/agents/sales/SalesSidebar'; // New sidebar component
@@ -42,7 +42,7 @@ const SalesAgent: React.FC = () => {
   const responseRate = totalLeads > 0 ? parseFloat(((contactedLeads / totalLeads) * 100).toFixed(0)) : 0;
 
   const [currentLeadCriteria, setCurrentLeadCriteria] = React.useState<LeadCriteria | null>(null);
-  const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
+  // const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]); // Removed as loading component is gone
 
   const handleStartLeadGeneration = () => {
     setSalesWizardStep(1); // Move to Lead Criteria Form
@@ -51,14 +51,14 @@ const SalesAgent: React.FC = () => {
 
   const handleGenerateLeadsSubmit = async (criteria: LeadCriteria) => {
     setCurrentLeadCriteria(criteria);
-    setSalesWizardStep(2); // Move to Loading State
+    // setSalesWizardStep(2); // Removed: Skip loading step
     updateSalesAgentStatus('running_campaign', `Generating ${criteria.numberOfLeads} leads for ${criteria.industry}`);
     
     try {
       const result = await generateLeads(criteria); // This now returns GeneratedLead[]
       if (result.success) {
         setGeneratedLeads(result.data);
-        setSalesWizardStep(3); // Move to Results Preview
+        // setLoadingActivities([]); // Clear loading activities if any were set
         addActivity({
           id: `sales-gen-${Date.now()}`,
           agent: 'Sales Agent',
@@ -70,6 +70,7 @@ const SalesAgent: React.FC = () => {
           agentColor: 'bg-fos-blue',
           actionType: 'lead_gen',
         });
+        setSalesWizardStep(3); // Directly move to Results Preview
         updateSalesAgentStatus('active', `Generated ${result.data.length} leads`);
       } else {
         showError("Failed to generate leads.");
@@ -90,11 +91,12 @@ const SalesAgent: React.FC = () => {
     updateSalesAgentStatus('idle', 'Lead generation cancelled');
   };
 
-  const handleLeadGenerationComplete = (activities: Activity[]) => {
-    setLoadingActivities(activities); // Store activities from loading state
-    setSalesWizardStep(3); // Move to Results Preview
-    updateSalesAgentStatus('active', `Generated ${generatedLeads.length} leads`);
-  };
+  // Removed handleLeadGenerationComplete as loading step is skipped
+  // const handleLeadGenerationComplete = (activities: Activity[]) => {
+  //   setLoadingActivities(activities); // Store activities from loading state
+  //   setSalesWizardStep(3); // Move to Results Preview
+  //   updateSalesAgentStatus('active', `Generated ${generatedLeads.length} leads`);
+  // };
 
   const handleSaveLeadTemplate = (criteria: LeadCriteria) => {
     showSuccess("Lead criteria saved as template!");
@@ -191,13 +193,14 @@ const SalesAgent: React.FC = () => {
             />
           )}
 
-          {salesWizardStep === 2 && (
+          {/* Removed LeadGenerationLoading component */}
+          {/* {salesWizardStep === 2 && (
             <LeadGenerationLoading
               totalLeads={currentLeadCriteria?.numberOfLeads || 0}
               onCancel={handleCancelGeneration}
               onComplete={handleLeadGenerationComplete}
             />
-          )}
+          )} */}
 
           {salesWizardStep === 3 && (
             <div className="space-y-8">
