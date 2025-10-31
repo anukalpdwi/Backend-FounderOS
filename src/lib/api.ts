@@ -474,7 +474,6 @@ export async function generateSocialMediaPost(topic: string, platform: string, t
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to n8n: "${query}".`);
   // This is an example of how an N8n workflow could post back an activity
-  // POST /api/activity
   // Example N8n workflow output to trigger a new activity:
   /*
   {

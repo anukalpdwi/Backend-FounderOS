@@ -121,11 +121,11 @@ const LeadGenerationLoading: React.FC<LeadGenerationLoadingProps> = ({ totalLead
           <div className="col-span-1 sm:col-span-2 p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-fos-blue">{totalLeads}</p>
             <p className="text-sm text-gray-300">Target Leads</p>
-          </div>
+          </CardContent>
           <div className="col-span-1 sm:col-span-2 p-3 bg-white/5 border border-gray-600 rounded-lg">
             <p className="text-xl font-bold text-fos-green">{activityLog.filter(a => a.status === 'success').length}</p>
             <p className="text-sm text-gray-300">Steps Completed</p>
-          </div>
+          </CardContent>
         </div>
 
         <h3 className="text-lg font-semibold text-white mt-6 mb-3">Activity Log:</h3>
