@@ -21,13 +21,13 @@ const QuickActionButton: React.FC<QuickActionButtonProps> = ({
   onClick,
   loading = false,
   variant = null,
-  colorClass = 'text-fos-blue',
-  shadowClass = 'shadow-glow-blue',
+  colorClass = 'text-primary', // Default to primary
+  shadowClass = 'shadow-md', // Default to md shadow
 }) => {
   const buttonClasses = cn(
     "w-full h-16 rounded-lg flex items-center justify-start gap-4 text-lg shadow-md transition-all duration-200",
-    variant === 'default' || variant === null ? "bg-fos-blue hover:bg-blue-700 text-white" :
-    "bg-white/5 border border-gray-600 text-white hover:bg-white/15",
+    variant === 'default' || variant === null ? "bg-primary hover:bg-primary/90 text-primary-foreground" :
+    "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border", // Updated for secondary variant
     shadowClass && `hover:${shadowClass}`,
     loading && "opacity-70 cursor-not-allowed"
   );
@@ -42,10 +42,10 @@ const QuickActionButton: React.FC<QuickActionButtonProps> = ({
       <Icon className={cn("h-6 w-6", colorClass)} />
       <div className="flex flex-col items-start">
         <span className="font-semibold">{label}</span>
-        {description && <span className="text-sm text-gray-400">{description}</span>}
+        {description && <span className="text-sm text-muted-foreground">{description}</span>}
       </div>
-      {!loading && <Plus className="ml-auto h-5 w-5 text-gray-400" />}
-      {loading && <span className="ml-auto text-sm">Loading...</span>}
+      {!loading && <Plus className="ml-auto h-5 w-5 text-muted-foreground" />}
+      {loading && <span className="ml-auto text-sm text-muted-foreground">Loading...</span>}
     </Button>
   );
 };

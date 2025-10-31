@@ -86,17 +86,17 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
     : 0;
 
   return (
-    <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col max-h-[800px]">
-      <CardHeader className="flex flex-row items-center justify-between p-4 border-b border-gray-700">
+    <Card className="bg-card border border-border rounded-xl shadow-lg text-card-foreground h-full flex flex-col max-h-[800px]"> {/* Updated colors and shadow */}
+      <CardHeader className="flex flex-row items-center justify-between p-4 border-b border-border">
         <CardTitle className="text-xl font-semibold flex items-center gap-2">
-          Recent Activity <span className="text-gray-400">📋</span>
+          Recent Activity <span className="text-muted-foreground">📋</span>
         </CardTitle>
         <div className="flex items-center space-x-2">
           <Select value={localFilterAgent} onValueChange={setLocalFilterAgent}>
-            <SelectTrigger className="w-[140px] bg-white/5 border-gray-600 text-white">
+            <SelectTrigger className="w-[140px] bg-muted/50 border-border text-foreground"> {/* Updated colors */}
               <SelectValue placeholder="All Agents" />
             </SelectTrigger>
-            <SelectContent className="bg-gray-800 border-gray-700 text-white">
+            <SelectContent className="bg-popover border-border text-popover-foreground"> {/* Updated colors */}
               <SelectItem value="all">All Agents</SelectItem>
               {agentActionCards.map(card => (
                 <SelectItem key={card.agent} value={card.agent}>{card.agent}</SelectItem>
@@ -104,10 +104,10 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
             </SelectContent>
           </Select>
           <Select value={localFilterTime} onValueChange={setLocalFilterTime}>
-            <SelectTrigger className="w-[140px] bg-white/5 border-gray-600 text-white">
+            <SelectTrigger className="w-[140px] bg-muted/50 border-border text-foreground"> {/* Updated colors */}
               <SelectValue placeholder="All Time" />
             </SelectTrigger>
-            <SelectContent className="bg-gray-800 border-gray-700 text-white">
+            <SelectContent className="bg-popover border-border text-popover-foreground"> {/* Updated colors */}
               <SelectItem value="all">All Time</SelectItem>
               <SelectItem value="today">Today</SelectItem>
               <SelectItem value="yesterday">Yesterday</SelectItem>
@@ -119,24 +119,24 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
       </CardHeader>
       <CardContent className="flex-1 p-0 flex flex-col">
         {/* Activity Statistics */}
-        <div className="grid grid-cols-3 gap-4 p-4 border-b border-gray-700">
+        <div className="grid grid-cols-3 gap-4 p-4 border-b border-border">
           <div className="flex flex-col items-center">
-            <span className="text-2xl font-bold text-fos-blue">{totalTasksToday}</span>
-            <span className="text-sm text-gray-400">Tasks Today</span>
+            <span className="text-2xl font-bold text-primary">{totalTasksToday}</span>
+            <span className="text-sm text-muted-foreground">Tasks Today</span>
           </div>
           <div className="flex flex-col items-center">
             <span className="text-2xl font-bold text-fos-green">{totalTasksThisWeek}</span>
-            <span className="text-sm text-gray-400">Tasks This Week</span>
+            <span className="text-sm text-muted-foreground">Tasks This Week</span>
           </div>
           <div className="flex flex-col items-center">
             <span className="text-2xl font-bold text-fos-yellow">{successRate}%</span>
-            <span className="text-sm text-gray-400">Success Rate</span>
+            <span className="text-sm text-muted-foreground">Success Rate</span>
           </div>
         </div>
 
         <ScrollArea className="flex-1 px-6 py-4 custom-scrollbar" ref={scrollAreaRef}>
           {filteredActivities.length === 0 ? (
-            <div className="flex items-center justify-center h-full text-gray-400">
+            <div className="flex items-center justify-center h-full text-muted-foreground">
               No activities found for the selected filters.
             </div>
           ) : (
@@ -144,7 +144,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
               {Object.entries(groupedActivities).map(([groupName, groupActivities]) => (
                 groupActivities.length > 0 && (
                   <div key={groupName} className="mb-6">
-                    <h3 className="text-lg font-semibold text-white mb-3 sticky top-0 bg-gradient-to-b from-gray-900 to-transparent z-10 py-2">
+                    <h3 className="text-lg font-semibold text-foreground mb-3 sticky top-0 bg-background z-10 py-2"> {/* Updated background */}
                       {groupName}
                     </h3>
                     {groupActivities.map((activity) => (

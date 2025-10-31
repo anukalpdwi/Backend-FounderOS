@@ -55,27 +55,18 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
-        },
-        // Custom FounderOS colors
-        'fos-blue': '#3b82f6',
-        'fos-green': '#10b981',
-        'fos-yellow': '#f59e0b',
-        'fos-red': '#ef4444',
+        // Custom FounderOS colors (adjusted for new theme)
+        'fos-blue': 'hsl(214 99% 58%)', // Brighter blue for accents
+        'fos-green': 'hsl(142 76% 36%)', // Deeper green
+        'fos-yellow': 'hsl(40 98% 55%)', // Richer yellow
+        'fos-red': 'hsl(350 78% 58%)', // More vibrant red
       },
       borderRadius: {
-        lg: "var(--radius)", // Default shadcn radius
+        lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        xl: "1rem", // Custom for cards
+        xl: "0.75rem", // Slightly smaller for a modern feel
+        "2xl": "1rem", // For larger elements like modals
       },
       keyframes: {
         "accordion-down": {
@@ -100,10 +91,18 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       boxShadow: {
-        'glow-blue': '0 0 15px rgba(59, 130, 246, 0.5)',
-        'glow-green': '0 0 15px rgba(16, 185, 129, 0.5)',
-        'glow-red': '0 0 15px rgba(239, 68, 68, 0.5)',
-        'glow-yellow': '0 0 15px rgba(245, 158, 11, 0.5)',
+        // Vercel-like subtle shadows
+        'sm': '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+        'md': '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
+        'lg': '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+        'xl': '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)',
+        '2xl': '0 25px 50px -12px rgb(0 0 0 / 0.25)',
+        'inner': 'inset 0 2px 4px 0 rgb(0 0 0 / 0.05)',
+        // Custom glows (adjusted for new colors)
+        'glow-blue': '0 0 15px hsl(214 99% 58% / 0.5)',
+        'glow-green': '0 0 15px hsl(142 76% 36% / 0.5)',
+        'glow-red': '0 0 15px hsl(350 78% 58% / 0.5)',
+        'glow-yellow': '0 0 15px hsl(40 98% 55% / 0.5)',
       }
     },
   },
