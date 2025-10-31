@@ -2,12 +2,13 @@ import React from 'react';
 import { Activity } from '@/types';
 import ActivityItem from '../dashboard/ActivityItem';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea } from '@/components/ui/scroll-area'; // Keep for type, but replace usage
 import { useAppStore } from '@/lib/store';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { format, isToday, isThisWeek, isYesterday, isPast, subDays } from 'date-fns';
 import { CheckCircle, Clock, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import AutoScrollingScrollArea from './AutoScrollingScrollArea'; // Import the auto-scrolling version
 
 interface ActivityTimelineProps {
   activities: Activity[];
@@ -25,7 +26,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
   const { agentActionCards, startActivityRefresh } = useAppStore();
   const [localFilterAgent, setLocalFilterAgent] = React.useState(propFilterAgent);
   const [localFilterTime, setLocalFilterTime] = React.useState(propFilterTime);
-  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
+  // Removed scrollAreaRef as AutoScrollingScrollArea manages its own internal scrolling
 
   React.useEffect(() => {
     startActivityRefresh();
@@ -134,7 +135,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
           </div>
         </div>
 
-        <ScrollArea className="flex-1 px-6 py-4 custom-scrollbar" ref={scrollAreaRef}>
+        <AutoScrollingScrollArea className="flex-1 px-6 py-4 custom-scrollbar" scrollSpeed={1} intervalTime={50}>
           {filteredActivities.length === 0 ? (
             <div className="flex items-center justify-center h-full text-gray-400">
               No activities found for the selected filters.
@@ -155,7 +156,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
               ))}
             </div>
           )}
-        </ScrollArea>
+        </AutoScrollingScrollArea>
       </CardContent>
     </Card>
   );
