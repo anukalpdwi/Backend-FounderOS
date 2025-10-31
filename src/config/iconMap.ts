@@ -1,4 +1,4 @@
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare, Building, Globe, SlidersHorizontal, UserCog, Linkedin, Download, ExternalLink, CircleDot, SquareArrowOutUpRight, ArrowLeft } from "lucide-react";
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare, Building, Globe, SlidersHorizontal, UserCog, Linkedin, Download, ExternalLink, CircleDot, SquareArrowOutUpRight, ArrowLeft, Twitter, Facebook, Instagram, Youtube, MessageSquareText, Hash, Smile, Link, Users2, PenLine, Film, Send, BarChart2, CalendarCheck, TrendingUp, PenTool } from "lucide-react";
 
 // Map icon_name string to LucideIcon component
 export const iconMap: { [key: string]: React.ElementType } = {
@@ -37,4 +37,20 @@ export const iconMap: { [key: string]: React.ElementType } = {
   CircleDot, // For radio buttons
   SquareArrowOutUpRight, // For CRM integration
   ArrowLeft, // For back button
+  Twitter, // New: Twitter icon
+  Facebook, // New: Facebook icon
+  Instagram, // New: Instagram icon
+  Youtube, // New: YouTube icon
+  MessageSquareText, // New: For threads/long messages
+  Hash, // New: For hashtags
+  Smile, // New: For emojis
+  Link, // New: For CTA links
+  Users2, // New: For audience selection
+  PenLine, // New: For blog posts
+  Film, // New: For video scripts
+  Send, // New: For publishing content
+  BarChart2, // New: For performance charts
+  CalendarCheck, // New: For scheduling
+  TrendingUp, // New: For trends
+  PenTool, // New: For content type
 };

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal, GeneratedLead, LeadCriteria, Campaign, CampaignType, CampaignStatus } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal, GeneratedLead, LeadCriteria, Campaign, CampaignType, CampaignStatus, ContentLibraryItem, ContentTemplate, CMOPerformanceMetric, TopPerformingPost, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
@@ -50,8 +50,17 @@ interface AppState {
   generatedReport: Report | null;
 
   // NEW: CMO Agent specific state
-  cmoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
+  cmoWizardStep: number; // 0: CTA, 1: Content Type Selection, 2: Form, 3: Loading, 4: Preview & Edit, 5: Scheduling, 6A: Posting Progress, 6B: Scheduled Success
   generatedContent: Content | null;
+  cmoContentLibrary: ContentLibraryItem[]; // For Published, Scheduled, Drafts
+  cmoContentTemplates: ContentTemplate[]; // For Templates
+  cmoPerformanceInsights: {
+    topPerformingPost: TopPerformingPost | null;
+    bestPlatform: { name: string; engagementMultiplier: number } | null;
+    bestTimeToPost: string | null;
+    suggestedTopics: string[];
+  };
+  cmoAgentStatus: { status: 'active' | 'idle' | 'generating_content' | 'posting_content'; lastAction: string; lastActionTime: Date; };
 
   // NEW: HR Agent specific state
   hrWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
@@ -104,6 +113,11 @@ interface AppState {
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step: number) => void;
   setGeneratedContent: (content: Content | null) => void;
+  addContentToLibrary: (content: ContentLibraryItem) => void;
+  updateContentInLibrary: (contentId: string, updates: Partial<ContentLibraryItem>) => void;
+  deleteContentFromLibrary: (contentId: string) => void;
+  addContentTemplate: (template: ContentTemplate) => void;
+  updateCMOAgentStatus: (status: AppState['cmoAgentStatus']['status'], lastAction: string) => void;
 
   // NEW: HR Agent specific actions
   setHrWizardStep: (step: number) => void;
@@ -160,6 +174,56 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific state initialization
   cmoWizardStep: 0,
   generatedContent: null,
+  cmoContentLibrary: [],
+  cmoContentTemplates: [
+    {
+      id: 'tpl-1',
+      name: 'Product Launch Announcement',
+      usedCount: 3,
+      criteria: {
+        topic: 'New Product Launch',
+        contentType: 'social',
+        tone: 'Promotional',
+        platform: 'LinkedIn',
+        contentStyle: 'Promotional',
+        hashtagOption: 'Auto-generate',
+        emojiOption: 'Liberal',
+        callToAction: 'Visit Link',
+      },
+      createdAt: subDays(new Date(), 30),
+    },
+    {
+      id: 'tpl-2',
+      name: 'Weekly Tip Thread',
+      usedCount: 5,
+      criteria: {
+        topic: 'Productivity Tips',
+        contentType: 'twitter_thread',
+        tone: 'Educational',
+        platform: 'Twitter',
+        contentStyle: 'Educational',
+        hashtagOption: 'Auto-generate',
+        emojiOption: 'Moderate',
+        callToAction: 'Comment',
+      },
+      createdAt: subDays(new Date(), 60),
+    },
+  ],
+  cmoPerformanceInsights: {
+    topPerformingPost: {
+      id: 'post-1',
+      title: "How I Built My Startup",
+      platform: "LinkedIn",
+      timeAgo: "2 days ago",
+      impressions: "2,345",
+      engagement: "4.8%",
+      thumbnailUrl: "/placeholder.svg",
+    },
+    bestPlatform: { name: "LinkedIn", engagementMultiplier: 2.3 },
+    bestTimeToPost: "Tuesday at 10 AM",
+    suggestedTopics: ["Startup stories", "Productivity tips", "AI & automation"],
+  },
+  cmoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
 
   // NEW: HR Agent specific state initialization
   hrWizardStep: 0,
@@ -398,6 +462,8 @@ export const useAppStore = create<AppState>((set, get) => ({
         throw contentError;
       }
       set({ content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
+      set({ cmoContentLibrary: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [] });
+
 
       // Fetch Financials
       const { data: financialsData, error: financialsError } = await supabase
@@ -509,6 +575,15 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CMO Agent specific state reset
       cmoWizardStep: 0,
       generatedContent: null,
+      cmoContentLibrary: [],
+      cmoContentTemplates: [],
+      cmoPerformanceInsights: {
+        topPerformingPost: null,
+        bestPlatform: null,
+        bestTimeToPost: null,
+        suggestedTopics: [],
+      },
+      cmoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
       // NEW: HR Agent specific state reset
       hrWizardStep: 0,
       postedJobDetails: null,
@@ -563,6 +638,21 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step) => set({ cmoWizardStep: step }),
   setGeneratedContent: (content) => set({ generatedContent: content }),
+  addContentToLibrary: (content) => set((state) => ({
+    cmoContentLibrary: [...state.cmoContentLibrary, content]
+  })),
+  updateContentInLibrary: (contentId, updates) => set((state) => ({
+    cmoContentLibrary: state.cmoContentLibrary.map(item =>
+      item.id === contentId ? { ...item, ...updates } : item
+    )
+  })),
+  deleteContentFromLibrary: (contentId) => set((state) => ({
+    cmoContentLibrary: state.cmoContentLibrary.filter(item => item.id !== contentId)
+  })),
+  addContentTemplate: (template) => set((state) => ({
+    cmoContentTemplates: [...state.cmoContentTemplates, template]
+  })),
+  updateCMOAgentStatus: (status, lastAction) => set({ cmoAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
 
   // NEW: HR Agent specific actions
   setHrWizardStep: (step) => set({ hrWizardStep: step }),

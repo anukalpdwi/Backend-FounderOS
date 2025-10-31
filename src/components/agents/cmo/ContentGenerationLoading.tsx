@@ -11,7 +11,7 @@ import { formatDistanceToNow } from 'date-fns';
 interface ContentGenerationLoadingProps {
   topic: string;
   contentType: string;
-  platform: string;
+  platforms: string[]; // Changed to platforms array
   onCancel: () => void;
   onComplete: (generatedActivities: Activity[]) => void;
 }
@@ -39,7 +39,7 @@ const activityLogTemplates = [
 const ContentGenerationLoading: React.FC<ContentGenerationLoadingProps> = ({
   topic,
   contentType,
-  platform,
+  platforms,
   onCancel,
   onComplete,
 }) => {
@@ -81,7 +81,7 @@ const ContentGenerationLoading: React.FC<ContentGenerationLoadingProps> = ({
           const template = activityLogTemplates[activityCount];
           const action = template
             .replace('{topic}', topic)
-            .replace('{platform}', platform);
+            .replace('{platform}', platforms.join(', ')); // Use joined platforms
           const newActivity: Activity = {
             id: `cmo-log-${Date.now()}-${activityCount}`,
             agent: 'CMO Agent',
@@ -103,7 +103,7 @@ const ContentGenerationLoading: React.FC<ContentGenerationLoadingProps> = ({
       clearInterval(messageInterval);
       clearInterval(activityInterval);
     };
-  }, [topic, contentType, platform, onComplete]);
+  }, [topic, contentType, platforms, onComplete]);
 
   React.useEffect(() => {
     if (logRef.current) {
@@ -132,8 +132,8 @@ const ContentGenerationLoading: React.FC<ContentGenerationLoadingProps> = ({
             <p className="text-sm text-gray-300">Content Type</p>
           </div>
           <div className="p-3 bg-white/5 border border-gray-600 rounded-lg">
-            <p className="text-xl font-bold text-fos-blue">{platform}</p>
-            <p className="text-sm text-gray-300">Platform</p>
+            <p className="text-xl font-bold text-fos-blue">{platforms.join(', ')}</p>
+            <p className="text-sm text-gray-300">Platforms</p>
           </div>
         </div>
 

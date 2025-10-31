@@ -66,10 +66,20 @@ export interface GeneratedLead extends Lead {
   scoreReason?: string; // Why this lead scored high/low
 }
 
+// NEW: CMO Agent specific types
+export type ContentStyle = 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Story';
+export type ContentTone = 'Formal' | 'Professional' | 'Casual'; // Using a simplified scale for now
+export type ImageStyle = 'Modern' | 'Minimalist' | 'Bold' | 'Abstract' | 'Professional';
+export type ColorScheme = 'Auto' | 'Vibrant' | 'Muted' | 'Brand Colors';
+export type HashtagOption = 'Auto-generate' | 'Custom' | 'None';
+export type EmojiOption = 'Liberal' | 'Moderate' | 'None';
+export type CallToActionType = 'Comment' | 'Share' | 'Visit Link' | 'None';
+export type AudienceType = 'General' | 'Technical' | 'Business Leaders';
+
 export interface Content {
   id: string;
   title: string;
-  content_type: 'blog' | 'social' | 'email';
+  content_type: 'blog' | 'social' | 'email' | 'video_script' | 'twitter_thread'; // Extended content types
   status: 'draft' | 'scheduled' | 'published';
   platform: string;
   scheduled_date: Date;
@@ -78,7 +88,88 @@ export interface Content {
     clicks?: number;
     engagement?: number;
   };
+  fullContent?: string; // The full markdown content generated
+  generatedImageUrl?: string; // URL for AI-generated image
+  contentStyle?: ContentStyle;
+  tone?: ContentTone;
+  platforms?: string[]; // Array of platforms selected for multi-platform posts
+  imageStyle?: ImageStyle;
+  colorScheme?: ColorScheme;
+  hashtagOption?: HashtagOption;
+  emojiOption?: EmojiOption;
+  callToAction?: CallToActionType;
+  audience?: AudienceType;
+  characterCount?: number; // For social posts
+  wordCount?: number; // For long-form content
 }
+
+// New type for ContentTypeCard
+export interface ContentTypeCard {
+  type: Content['content_type'];
+  label: string;
+  description: string;
+  wordCount?: string;
+  timeEstimate: string;
+  icon: LucideIcon;
+  badge?: string;
+}
+
+// New type for SocialPostPlatform
+export interface SocialPostPlatform {
+  name: string;
+  icon: LucideIcon;
+  characterLimit?: number;
+  recommendedLength?: string;
+  bestTimeToPost: string;
+  expectedReach: string;
+  requiresImage?: boolean;
+}
+
+// New type for ContentLibraryItem (for tabs)
+export interface ContentLibraryItem extends Content {
+  // Could add more specific fields for library management
+}
+
+// New type for ContentTemplate
+export interface ContentTemplate {
+  id: string;
+  name: string;
+  usedCount: number;
+  criteria: {
+    topic: string;
+    contentType: Content['content_type'];
+    tone: string;
+    platform: string;
+    contentStyle?: ContentStyle;
+    imageStyle?: ImageStyle;
+    colorScheme?: ColorScheme;
+    hashtagOption?: HashtagOption;
+    emojiOption?: EmojiOption;
+    callToAction?: CallToActionType;
+    audience?: AudienceType;
+  };
+  createdAt: Date;
+}
+
+// New type for CMO Performance Insights
+export interface CMOPerformanceMetric {
+  label: string;
+  value: string | number;
+  change?: number;
+  trend?: 'up' | 'down';
+  icon?: LucideIcon;
+}
+
+export interface TopPerformingPost {
+  id: string;
+  title: string;
+  platform: string;
+  timeAgo: string;
+  impressions: string;
+  engagement: string;
+  thumbnailUrl?: string;
+}
+
 
 export interface Financials {
   id: string;
@@ -116,6 +207,7 @@ export interface CEOReport {
   summary: string;
   key_insights: string[];
   action_items: string[];
+  fullContent?: string; // Added fullContent to CEOReport
 }
 
 export interface Report { // New interface for general reports
