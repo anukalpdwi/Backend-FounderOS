@@ -11,13 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateReport } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
-import { Card } from '@/components/ui/card';
+import { Card } from '@/components/ui/card'; // Added Card imports
 import { useNavigate } from 'react-router-dom';
 
 // New CFO Agent Components
 import ReportGenerationCTA from '@/components/agents/cfo/ReportGenerationCTA';
 import ReportCriteriaForm from '@/components/agents/cfo/ReportCriteriaForm';
-import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading';
+// import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading'; // Removed
 import ReportPreview from '@/components/agents/cfo/ReportPreview';
 import CFOAgentHeader from '@/components/agents/cfo/CFOAgentHeader'; // Import new header
 import { Activity } from '@/types'; // Import Activity type
@@ -40,7 +40,7 @@ const CFOAgent: React.FC = () => {
 
   const handleGenerateReportSubmit = async (reportType: string, reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportType, reportPeriod, reportFocus });
-    setCfoWizardStep(2); // Move to Loading State
+    // setCfoWizardStep(2); // Removed: Skip loading step
     updateSalesAgentStatus('active', `Generating ${reportType} report: ${reportFocus}`);
 
     try {
@@ -59,7 +59,9 @@ const CFOAgent: React.FC = () => {
           agentColor: 'bg-fos-green',
           actionType: 'finance',
         });
-        // The onComplete for loading will handle setting step 3
+        // Directly move to step 3 (preview) after successful generation
+        setCfoWizardStep(3);
+        updateSalesAgentStatus('active', `Financial report ready`);
       } else {
         showError("Failed to generate report.");
         setCfoWizardStep(1); // Go back to form on error
@@ -79,11 +81,12 @@ const CFOAgent: React.FC = () => {
     updateSalesAgentStatus('idle', 'Report generation cancelled');
   };
 
-  const handleReportGenerationComplete = (activities: Activity[]) => {
-    setLoadingActivities(activities); // Store activities from loading state
-    setCfoWizardStep(3); // Move to Report Preview
-    updateSalesAgentStatus('active', `Financial report ready`);
-  };
+  // Removed handleReportGenerationComplete as loading step is skipped
+  // const handleReportGenerationComplete = (activities: Activity[]) => {
+  //   setLoadingActivities(activities); // Store activities from loading state
+  //   setCfoWizardStep(3); // Move to Report Preview
+  //   updateSalesAgentStatus('active', `Financial report ready`);
+  // };
 
   const handleSaveReportTemplate = (reportType: string, reportPeriod: string, reportFocus: string) => {
     showSuccess("Report criteria saved as template!");
@@ -145,7 +148,8 @@ const CFOAgent: React.FC = () => {
         />
       )}
 
-      {cfoWizardStep === 2 && (
+      {/* Removed ReportGenerationLoading component */}
+      {/* {cfoWizardStep === 2 && (
         <ReportGenerationLoading
           reportType={currentReportCriteria.reportType}
           reportPeriod={currentReportCriteria.reportPeriod}
@@ -153,7 +157,7 @@ const CFOAgent: React.FC = () => {
           onCancel={handleCancelGeneration}
           onComplete={handleReportGenerationComplete}
         />
-      )}
+      )} */}
 
       {cfoWizardStep === 3 && generatedReport && (
         <ReportPreview
