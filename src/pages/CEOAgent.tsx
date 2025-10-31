@@ -186,7 +186,6 @@ const CEOAgent: React.FC = () => {
         </Card>
       )}
 
-      {/* CEO Report History */}
       {ceoWizardStep === 0 && (
         <div className="mt-8">
           <CEOReportHistory onViewReport={handleViewReportFromHistory} />
