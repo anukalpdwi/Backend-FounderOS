@@ -1,10 +1,10 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal, GeneratedLead, LeadCriteria, Campaign, CampaignType, CampaignStatus } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
 import { toast } from 'sonner'; // Import toast for real-time simulation
-import { isToday, isThisWeek, isYesterday, subDays } from 'date-fns';
+import { isToday, isThisWeek, isYesterday, subDays, isPast } from 'date-fns';
 
 interface AppState {
   // UI state
@@ -37,6 +37,13 @@ interface AppState {
   savedNews: NewsItem[]; // New state
   priorities: Priority[]; // New state
   goals: Goal[]; // New state
+
+  // NEW: Sales Agent specific state
+  salesWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview, 4: What Next?, 5: Campaign Setup, 6: Campaign Running, 7: Campaign Complete
+  generatedLeads: GeneratedLead[];
+  activeSalesCampaigns: Campaign[];
+  salesCampaignHistory: Campaign[];
+  salesAgentStatus: { status: 'active' | 'idle' | 'running_campaign'; lastAction: string; lastActionTime: Date; };
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -65,6 +72,14 @@ interface AppState {
   // Goals actions
   addGoal: (goal: Omit<Goal, 'id' | 'current' | 'status'>) => void; // New action, simplified for adding
   updateGoalProgress: (id: string, current: number, status?: Goal['status']) => void; // New action
+
+  // NEW: Sales Agent specific actions
+  setSalesWizardStep: (step: number) => void;
+  setGeneratedLeads: (leads: GeneratedLead[]) => void;
+  addSalesCampaign: (campaign: Campaign) => void;
+  updateSalesCampaign: (campaignId: string, updates: Partial<Campaign>) => void;
+  addSalesCampaignActivity: (campaignId: string, activity: Activity) => void;
+  updateSalesAgentStatus: (status: AppState['salesAgentStatus']['status'], lastAction: string) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -98,6 +113,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   savedNews: [], // Initialize new savedNews state
   priorities: [], // Initialize new priorities state
   goals: [], // Initialize new goals state
+
+  // NEW: Sales Agent specific state initialization
+  salesWizardStep: 0,
+  generatedLeads: [],
+  activeSalesCampaigns: [],
+  salesCampaignHistory: [],
+  salesAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -427,6 +449,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       savedNews: [],
       priorities: [],
       goals: [],
+      // NEW: Sales Agent specific state reset
+      salesWizardStep: 0,
+      generatedLeads: [],
+      activeSalesCampaigns: [],
+      salesCampaignHistory: [],
+      salesAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
     });
   },
 
@@ -439,4 +467,32 @@ export const useAppStore = create<AppState>((set, get) => ({
       get().addActivity(newActivity);
     }, 30000); // Add a new activity every 30 seconds
   },
+
+  // NEW: Sales Agent specific actions
+  setSalesWizardStep: (step) => set({ salesWizardStep: step }),
+  setGeneratedLeads: (leads) => set({ generatedLeads: leads }),
+  addSalesCampaign: (campaign) => set((state) => ({
+    activeSalesCampaigns: [...state.activeSalesCampaigns, campaign]
+  })),
+  updateSalesCampaign: (campaignId, updates) => set((state) => ({
+    activeSalesCampaigns: state.activeSalesCampaigns.map(campaign =>
+      campaign.id === campaignId ? { ...campaign, ...updates } : campaign
+    ),
+    salesCampaignHistory: state.salesCampaignHistory.map(campaign =>
+      campaign.id === campaignId ? { ...campaign, ...updates } : campaign
+    ),
+  })),
+  addSalesCampaignActivity: (campaignId, activity) => set((state) => ({
+    activeSalesCampaigns: state.activeSalesCampaigns.map(campaign =>
+      campaign.id === campaignId
+        ? { ...campaign, activityLog: [...campaign.activityLog, activity] }
+        : campaign
+    ),
+    salesCampaignHistory: state.salesCampaignHistory.map(campaign =>
+      campaign.id === campaignId
+        ? { ...campaign, activityLog: [...campaign.activityLog, activity] }
+        : campaign
+    ),
+  })),
+  updateSalesAgentStatus: (status, lastAction) => set({ salesAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
 }));

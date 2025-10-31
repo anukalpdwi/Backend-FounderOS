@@ -1,4 +1,4 @@
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare } from "lucide-react";
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare, Building, Globe, SlidersHorizontal, UserCog, Linkedin, Download, ExternalLink, CircleDot, SquareArrowOutUpRight, ArrowLeft } from "lucide-react";
 
 // Map icon_name string to LucideIcon component
 export const iconMap: { [key: string]: React.ElementType } = {
@@ -27,4 +27,14 @@ export const iconMap: { [key: string]: React.ElementType } = {
   Podcast, // For podcasts
   Wrench, // For tools/templates
   MessageSquare, // For chat widget
+  Building, // For company size
+  Globe, // For worldwide location
+  SlidersHorizontal, // For advanced options
+  UserCog, // For decision maker title
+  Linkedin, // For LinkedIn links
+  Download, // For download actions
+  ExternalLink, // For external links
+  CircleDot, // For radio buttons
+  SquareArrowOutUpRight, // For CRM integration
+  ArrowLeft, // For back button
 };

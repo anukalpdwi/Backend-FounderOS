@@ -31,13 +31,13 @@ export interface AgentStatus {
 export interface Activity {
   id: string;
   agent: string; // "Social Agent", "Sales Agent", etc.
-  agentIcon: LucideIcon; // Icon component for the agent
-  agentColor: string; // Tailwind color class for the agent dot/icon background
+  agentIcon?: LucideIcon; // Icon component for the agent
+  agentColor?: string; // Tailwind color class for the agent dot/icon background
   action: string; // "Posted to Twitter", "Generated 20 leads"
   details?: string; // Extra info
   timestamp: Date;
   status: 'success' | 'pending' | 'failed';
-  actionType: 'post' | 'lead_gen' | 'email' | 'job_post' | 'meeting' | 'design' | 'finance' | 'other'; // Type of action for quick buttons
+  actionType?: 'post' | 'lead_gen' | 'email' | 'job_post' | 'meeting' | 'design' | 'finance' | 'other'; // Type of action for quick buttons
 }
 
 export interface Lead {
@@ -49,6 +49,21 @@ export interface Lead {
   lead_score: number;
   industry: string;
   created_at: Date;
+}
+
+// NEW: Enhanced Lead type for generated leads
+export interface GeneratedLead extends Lead {
+  verified: boolean;
+  phone?: string;
+  linkedinUrl?: string;
+  companyDetails: {
+    size: string;
+    revenue?: string;
+    location: string;
+    techStack?: string[];
+    recentNews?: string;
+  };
+  scoreReason?: string; // Why this lead scored high/low
 }
 
 export interface Content {
@@ -227,4 +242,44 @@ export interface Competitor {
   logoUrl: string;
   recentActivity: string;
   lastUpdated: Date;
+}
+
+// NEW: Sales Agent specific types
+export type CompanySize = 'startup' | 'small' | 'medium' | 'enterprise';
+export type DecisionMakerTitle = 'CEO/Founder' | 'CTO/VP Engineering' | 'CMO/VP Marketing' | 'CFO/Finance Director' | 'Head of Sales' | 'Custom';
+
+export interface LeadCriteria {
+  industry: string;
+  companySize: CompanySize | null;
+  location: string; // Country or 'Worldwide'
+  decisionMakerTitles: DecisionMakerTitle[];
+  customDecisionMakerTitle?: string;
+  numberOfLeads: number;
+  revenueRange?: string;
+  fundingStage?: string;
+  techStack?: string;
+}
+
+export type CampaignType = 'email' | 'call' | 'nurture';
+export type CampaignStatus = 'draft' | 'running' | 'paused' | 'completed';
+
+export interface Campaign {
+  id: string;
+  name: string;
+  type: CampaignType;
+  status: CampaignStatus;
+  progress: number; // 0-100
+  totalLeads: number;
+  leadsProcessed: number;
+  createdAt: Date;
+  metrics: {
+    emailsSent?: number;
+    opens?: number;
+    replies?: number;
+    callsMade?: number;
+    connected?: number;
+    interested?: number;
+    meetingsBooked: number;
+  };
+  activityLog: Activity[]; // Campaign-specific activity
 }
