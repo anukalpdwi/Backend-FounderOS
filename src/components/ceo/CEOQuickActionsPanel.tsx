@@ -5,25 +5,36 @@ import { CalendarPlus, DollarSign, Users, LayoutDashboard } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { showSuccess } from '@/utils/toast';
 
-const CEOQuickActionsPanel: React.FC = () => {
+interface CEOQuickActionsPanelProps {
+  onOpenWeeklyPlanner: () => void;
+  onOpenFinancialDeepDive: () => void;
+}
+
+const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
+  onOpenWeeklyPlanner,
+  onOpenFinancialDeepDive,
+}) => {
   const navigate = useNavigate();
 
   const handleScheduleFocusTime = () => {
+    onOpenWeeklyPlanner();
     showSuccess("Opening calendar to schedule focus time!");
-    // In a real app, this would open a calendar modal or navigate to a calendar page
   };
 
   const handleReviewFinancials = () => {
-    navigate('/cfoagent');
+    onOpenFinancialDeepDive(); // Open the Financial Deep Dive modal
+    // Optionally navigate to CFO Agent page if a full page view is preferred after modal
+    // navigate('/cfoagent');
   };
 
   const handleCheckTeamProgress = () => {
     navigate('/'); // Navigate to the main dashboard activity feed
+    showSuccess("Navigating to team activity overview!");
   };
 
   const handlePlanThisWeek = () => {
+    onOpenWeeklyPlanner();
     showSuccess("Opening weekly planner!");
-    // In a real app, this would open a weekly planner modal
   };
 
   return (

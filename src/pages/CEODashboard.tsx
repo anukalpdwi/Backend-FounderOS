@@ -104,7 +104,10 @@ const CEODashboard: React.FC = () => {
         {/* LEFT COLUMN (40%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
           <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} />
-          <CEOQuickActionsPanel />
+          <CEOQuickActionsPanel
+            onOpenWeeklyPlanner={() => setIsWeeklyPlannerModalOpen(true)}
+            onOpenFinancialDeepDive={() => setIsFinancialDeepDiveModalOpen(true)}
+          />
           <UpcomingEventsWidget />
         </div>
 
