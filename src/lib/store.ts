@@ -52,6 +52,10 @@ interface AppState {
   // NEW: CMO Agent specific state
   cmoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   generatedContent: Content | null;
+
+  // NEW: HR Agent specific state
+  hrWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
+  postedJobDetails: JobPosting | null;
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -96,6 +100,10 @@ interface AppState {
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step: number) => void;
   setGeneratedContent: (content: Content | null) => void;
+
+  // NEW: HR Agent specific actions
+  setHrWizardStep: (step: number) => void;
+  setPostedJobDetails: (jobPosting: JobPosting | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -144,6 +152,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific state initialization
   cmoWizardStep: 0,
   generatedContent: null,
+
+  // NEW: HR Agent specific state initialization
+  hrWizardStep: 0,
+  postedJobDetails: null,
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -485,6 +497,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CMO Agent specific state reset
       cmoWizardStep: 0,
       generatedContent: null,
+      // NEW: HR Agent specific state reset
+      hrWizardStep: 0,
+      postedJobDetails: null,
     });
   },
 
@@ -533,4 +548,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step) => set({ cmoWizardStep: step }),
   setGeneratedContent: (content) => set({ generatedContent: content }),
+
+  // NEW: HR Agent specific actions
+  setHrWizardStep: (step) => set({ hrWizardStep: step }),
+  setPostedJobDetails: (jobPosting) => set({ postedJobDetails: jobPosting }),
 }));
