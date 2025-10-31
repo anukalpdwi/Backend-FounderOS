@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal, GeneratedLead, LeadCriteria, Campaign, CampaignType, CampaignStatus, ContentLibraryItem, ContentTemplate, CMOPerformanceMetric, TopPerformingPost, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType } from '@/types';
+import { Activity, Lead, Message, Metric, AgentStatus, Content, Financials, JobPosting, Application, CEOReport, Report, AgentActionCard, QuickStat, NewsItem, Priority, Goal, GeneratedLead, LeadCriteria, Campaign, CampaignType, CampaignStatus, ContentLibraryItem, ContentTemplate, CMOPerformanceMetric, TopPerformingPost, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, ChatMessage, UserMessage, AssistantMessage } from '@/types';
 import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
@@ -23,7 +23,7 @@ interface AppState {
   };
   leads: Lead[];
   activities: Activity[];
-  chatMessages: Message[];
+  chatMessages: ChatMessage[]; // Updated to ChatMessage[]
   agentStatuses: AgentStatus[];
   content: Content[];
   financials: Financials[];
@@ -78,7 +78,7 @@ interface AppState {
   updateMetrics: (newMetrics: Partial<AppState['metrics']>) => void; // Modified to update partial metrics object
   addActivity: (activity: Activity) => Promise<void>; // Changed signature
   filterActivities: (filter: string) => Activity[]; // New action
-  addChatMessage: (message: Message) => Promise<void>;
+  addChatMessage: (message: ChatMessage, isUpdate?: boolean) => Promise<void>; // Updated signature
   clearChatMessages: () => Promise<void>;
   addContent: (content: Content) => void; // Now expects full Content object
   addJobPosting: (jobPosting: JobPosting) => void; // Now expects full JobPosting object
@@ -148,7 +148,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   leads: [],
   activities: [],
-  chatMessages: [],
+  chatMessages: [], // Updated to ChatMessage[]
   agentStatuses: [],
   content: [],
   financials: [],
@@ -579,23 +579,29 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
   },
 
-  addChatMessage: async (message) => {
-    const { data, error } = await supabase
-      .from('chat_messages')
-      .insert({
-        role: message.role,
-        content: message.content,
-        timestamp: message.timestamp.toISOString(),
-        data: message.data,
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error adding chat message:", error);
-    } else if (data && data.length > 0) {
+  addChatMessage: async (message, isUpdate = false) => {
+    if (isUpdate) {
       set((state) => ({
-        chatMessages: [...state.chatMessages, { ...message, id: data[0].id }] // Add with Supabase ID
+        chatMessages: state.chatMessages.map(msg => msg.id === message.id ? message : msg)
       }));
+    } else {
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .insert({
+          role: message.role,
+          content: message.content,
+          timestamp: message.timestamp.toISOString(),
+          data: (message as AssistantMessage).data, // Cast to AssistantMessage to access data
+        })
+        .select();
+
+      if (error) {
+        console.error("Supabase error adding chat message:", error);
+      } else if (data && data.length > 0) {
+        set((state) => ({
+          chatMessages: [...state.chatMessages, { ...message, id: data[0].id }] // Add with Supabase ID
+        }));
+      }
     }
   },
 

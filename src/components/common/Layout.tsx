@@ -3,15 +3,14 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import ChatWidget from '../chat/ChatWidget';
-import ChatWindow from '../chat/ChatWindow';
+import { UniversalChat } from '../chat'; // Import UniversalChat
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { sidebarOpen, chatOpen } = useAppStore();
+  const { sidebarOpen } = useAppStore();
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-gray-900 to-gray-950 text-white">
@@ -27,8 +26,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {children}
         </main>
       </div>
-      <ChatWidget />
-      {chatOpen && <ChatWindow />}
+      <UniversalChat /> {/* Replaced ChatWidget and ChatWindow with UniversalChat */}
     </div>
   );
 };

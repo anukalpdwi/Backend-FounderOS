@@ -68,7 +68,7 @@ export interface GeneratedLead extends Lead {
 
 // NEW: CMO Agent specific types
 export type ContentStyle = 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Story';
-export type ContentTone = 'Formal' | 'Professional' | 'Casual'; // Using a simplified scale for now
+export type ContentTone = 'Formal' | 'Professional' | 'Casual' | 'Witty' | 'Informative' | 'Technical' | 'Empathetic'; // Using a simplified scale for now
 export type ImageStyle = 'Modern' | 'Minimalist' | 'Bold' | 'Abstract' | 'Professional';
 export type ColorScheme = 'Auto' | 'Vibrant' | 'Muted' | 'Brand Colors';
 export type HashtagOption = 'Auto-generate' | 'Custom' | 'None';
@@ -138,7 +138,7 @@ export interface ContentTemplate {
   criteria: {
     topic: string;
     contentType: Content['content_type'];
-    tone: string;
+    tone: ContentTone;
     platform: string;
     contentStyle?: ContentStyle;
     imageStyle?: ImageStyle;
@@ -147,6 +147,8 @@ export interface ContentTemplate {
     emojiOption?: EmojiOption;
     callToAction?: CallToActionType;
     audience?: AudienceType;
+    customHashtags?: string;
+    customCallToActionLink?: string;
   };
   createdAt: Date;
 }
@@ -218,13 +220,28 @@ export interface Report { // New interface for general reports
   content: string; // The actual report content
 }
 
-export interface Message {
+// Universal Chat Message Types
+export interface UserMessage {
   id: string;
-  role: 'user' | 'assistant';
+  role: 'user';
   content: string;
   timestamp: Date;
-  data?: any; // For structured data (tables, charts)
 }
+
+export interface AssistantMessage {
+  id: string;
+  role: 'assistant';
+  content: string; // Markdown supported
+  timestamp: Date;
+  type?: 'text' | 'action_card' | 'chart' | 'table' | 'image' | 'progress' | 'welcome';
+  data?: any; // For structured data (tables, charts, cards)
+  actions?: Action[]; // For quick action buttons
+  imageUrl?: string; // For image type messages
+  progress?: number; // For progress type messages (0-100)
+  status?: 'success' | 'pending' | 'failed'; // For system messages or progress status
+}
+
+export type ChatMessage = UserMessage | AssistantMessage;
 
 // New interfaces for the homepage
 export interface AgentActionCard {
@@ -374,4 +391,11 @@ export interface Campaign {
     meetingsBooked: number;
   };
   activityLog: Activity[]; // Campaign-specific activity
+}
+
+// New type for Quick Action Cards in chat welcome
+export interface ChatQuickActionCard {
+  label: string;
+  icon: LucideIcon;
+  message: string; // The message to send when this card is clicked
 }
