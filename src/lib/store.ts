@@ -56,6 +56,10 @@ interface AppState {
   // NEW: HR Agent specific state
   hrWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   postedJobDetails: JobPosting | null;
+
+  // NEW: CEO Agent specific state
+  ceoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
+  generatedCEOReport: CEOReport | null;
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -104,6 +108,10 @@ interface AppState {
   // NEW: HR Agent specific actions
   setHrWizardStep: (step: number) => void;
   setPostedJobDetails: (jobPosting: JobPosting | null) => void;
+
+  // NEW: CEO Agent specific actions
+  setCeoWizardStep: (step: number) => void;
+  setGeneratedCEOReport: (report: CEOReport | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -156,6 +164,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: HR Agent specific state initialization
   hrWizardStep: 0,
   postedJobDetails: null,
+
+  // NEW: CEO Agent specific state initialization
+  ceoWizardStep: 0,
+  generatedCEOReport: null,
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -500,6 +512,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: HR Agent specific state reset
       hrWizardStep: 0,
       postedJobDetails: null,
+      // NEW: CEO Agent specific state reset
+      ceoWizardStep: 0,
+      generatedCEOReport: null,
     });
   },
 
@@ -552,4 +567,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: HR Agent specific actions
   setHrWizardStep: (step) => set({ hrWizardStep: step }),
   setPostedJobDetails: (jobPosting) => set({ postedJobDetails: jobPosting }),
+
+  // NEW: CEO Agent specific actions
+  setCeoWizardStep: (step) => set({ ceoWizardStep: step }),
+  setGeneratedCEOReport: (report) => set({ generatedCEOReport: report }),
 }));
