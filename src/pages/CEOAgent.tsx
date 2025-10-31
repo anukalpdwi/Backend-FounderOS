@@ -14,6 +14,9 @@ import { generateCEOReport } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card'; // Added Card imports
 import { useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown'; // Import ReactMarkdown
+import remarkGfm from 'remark-gfm'; // Import remarkGfm
+import { format } from 'date-fns'; // Import format
 
 // New CEO Agent Components for the wizard
 import CEOReportGenerationCTA from '@/components/agents/ceo/CEOReportGenerationCTA';
