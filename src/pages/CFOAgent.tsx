@@ -17,7 +17,7 @@ import { useNavigate } from 'react-router-dom';
 // New CFO Agent Components
 import ReportGenerationCTA from '@/components/agents/cfo/ReportGenerationCTA';
 import ReportCriteriaForm from '@/components/agents/cfo/ReportCriteriaForm';
-// import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading'; // Removed
+import ReportGenerationLoading from '@/components/agents/cfo/ReportGenerationLoading'; // Re-import ReportGenerationLoading
 import ReportPreview from '@/components/agents/cfo/ReportPreview';
 import CFOAgentHeader from '@/components/agents/cfo/CFOAgentHeader'; // Import new header
 import { Activity } from '@/types'; // Import Activity type
@@ -40,7 +40,7 @@ const CFOAgent: React.FC = () => {
 
   const handleGenerateReportSubmit = async (reportType: string, reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportType, reportPeriod, reportFocus });
-    // setCfoWizardStep(2); // Removed: Skip loading step
+    setCfoWizardStep(2); // Move to Loading State
     updateSalesAgentStatus('active', `Generating ${reportType} report: ${reportFocus}`);
 
     try {
@@ -48,20 +48,7 @@ const CFOAgent: React.FC = () => {
       if (result.success && result.data) {
         addReport(result.data);
         setGeneratedReport(result.data);
-        addActivity({
-          id: `cfo-report-gen-${Date.now()}`,
-          agent: 'CFO Agent',
-          action: `Generated ${reportType} financial report`,
-          details: `Period: ${reportPeriod} • Focus: ${reportFocus}`,
-          status: 'success',
-          timestamp: new Date(),
-          agentIcon: FileText,
-          agentColor: 'bg-fos-green',
-          actionType: 'finance',
-        });
-        // Directly move to step 3 (preview) after successful generation
-        setCfoWizardStep(3);
-        updateSalesAgentStatus('active', `Financial report ready`);
+        // The onComplete for loading will handle setting step 3
       } else {
         showError("Failed to generate report.");
         setCfoWizardStep(1); // Go back to form on error
@@ -81,12 +68,22 @@ const CFOAgent: React.FC = () => {
     updateSalesAgentStatus('idle', 'Report generation cancelled');
   };
 
-  // Removed handleReportGenerationComplete as loading step is skipped
-  // const handleReportGenerationComplete = (activities: Activity[]) => {
-  //   setLoadingActivities(activities); // Store activities from loading state
-  //   setCfoWizardStep(3); // Move to Report Preview
-  //   updateSalesAgentStatus('active', `Financial report ready`);
-  // };
+  const handleReportGenerationComplete = (activities: Activity[]) => {
+    setLoadingActivities(activities); // Store activities from loading state
+    setCfoWizardStep(3); // Move to Report Preview
+    updateSalesAgentStatus('active', `Financial report ready`);
+    addActivity({
+      id: `cfo-report-gen-${Date.now()}`,
+      agent: 'CFO Agent',
+      action: `Generated ${currentReportCriteria.reportType} financial report`,
+      details: `Period: ${currentReportCriteria.reportPeriod} • Focus: ${currentReportCriteria.reportFocus}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: FileText,
+      agentColor: 'bg-fos-green',
+      actionType: 'finance',
+    });
+  };
 
   const handleSaveReportTemplate = (reportType: string, reportPeriod: string, reportFocus: string) => {
     showSuccess("Report criteria saved as template!");
@@ -148,8 +145,7 @@ const CFOAgent: React.FC = () => {
         />
       )}
 
-      {/* Removed ReportGenerationLoading component */}
-      {/* {cfoWizardStep === 2 && (
+      {cfoWizardStep === 2 && (
         <ReportGenerationLoading
           reportType={currentReportCriteria.reportType}
           reportPeriod={currentReportCriteria.reportPeriod}
@@ -157,7 +153,7 @@ const CFOAgent: React.FC = () => {
           onCancel={handleCancelGeneration}
           onComplete={handleReportGenerationComplete}
         />
-      )} */}
+      )}
 
       {cfoWizardStep === 3 && generatedReport && (
         <ReportPreview

@@ -11,7 +11,7 @@ import { iconMap } from '@/config/iconMap'; // Import iconMap
 import SalesHeader from '@/components/agents/sales/SalesHeader';
 import LeadGenerationCTA from '@/components/agents/sales/LeadGenerationCTA';
 import LeadCriteriaForm from '@/components/agents/sales/LeadCriteriaForm';
-// import LeadGenerationLoading from '@/components/agents/sales/LeadGenerationLoading'; // Removed
+import LeadGenerationLoading from '@/components/agents/sales/LeadGenerationLoading'; // Re-import LeadGenerationLoading
 import LeadPreviewTable from '@/components/agents/sales/LeadPreviewTable';
 import CampaignOptionCard from '@/components/agents/sales/CampaignOptionCard';
 import SalesSidebar from '@/components/agents/sales/SalesSidebar'; // New sidebar component
@@ -42,7 +42,7 @@ const SalesAgent: React.FC = () => {
   const responseRate = totalLeads > 0 ? parseFloat(((contactedLeads / totalLeads) * 100).toFixed(0)) : 0;
 
   const [currentLeadCriteria, setCurrentLeadCriteria] = React.useState<LeadCriteria | null>(null);
-  // const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]); // Removed as loading component is gone
+  const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]); // State for loading activities
 
   const handleStartLeadGeneration = () => {
     setSalesWizardStep(1); // Move to Lead Criteria Form
@@ -51,27 +51,14 @@ const SalesAgent: React.FC = () => {
 
   const handleGenerateLeadsSubmit = async (criteria: LeadCriteria) => {
     setCurrentLeadCriteria(criteria);
-    // setSalesWizardStep(2); // Removed: Skip loading step
+    setSalesWizardStep(2); // Move to Loading State
     updateSalesAgentStatus('running_campaign', `Generating ${criteria.numberOfLeads} leads for ${criteria.industry}`);
     
     try {
       const result = await generateLeads(criteria); // This now returns GeneratedLead[]
       if (result.success) {
         setGeneratedLeads(result.data);
-        // setLoadingActivities([]); // Clear loading activities if any were set
-        addActivity({
-          id: `sales-gen-${Date.now()}`,
-          agent: 'Sales Agent',
-          action: `Generated ${result.data.length} qualified leads`,
-          details: `${criteria.industry} industry • Avg score: ${result.data.reduce((sum, l) => sum + l.lead_score, 0) / result.data.length || 0}`,
-          status: 'success',
-          timestamp: new Date(),
-          agentIcon: iconMap.Target,
-          agentColor: 'bg-fos-blue',
-          actionType: 'lead_gen',
-        });
-        setSalesWizardStep(3); // Directly move to Results Preview
-        updateSalesAgentStatus('active', `Generated ${result.data.length} leads`);
+        // The onComplete for loading will handle setting step 3
       } else {
         showError("Failed to generate leads.");
         setSalesWizardStep(1); // Go back to form on error
@@ -91,12 +78,22 @@ const SalesAgent: React.FC = () => {
     updateSalesAgentStatus('idle', 'Lead generation cancelled');
   };
 
-  // Removed handleLeadGenerationComplete as loading step is skipped
-  // const handleLeadGenerationComplete = (activities: Activity[]) => {
-  //   setLoadingActivities(activities); // Store activities from loading state
-  //   setSalesWizardStep(3); // Move to Results Preview
-  //   updateSalesAgentStatus('active', `Generated ${generatedLeads.length} leads`);
-  // };
+  const handleLeadGenerationComplete = (activities: Activity[]) => {
+    setLoadingActivities(activities); // Store activities from loading state
+    setSalesWizardStep(3); // Move to Results Preview
+    updateSalesAgentStatus('active', `Generated ${generatedLeads.length} leads`);
+    addActivity({
+      id: `sales-gen-${Date.now()}`,
+      agent: 'Sales Agent',
+      action: `Generated ${generatedLeads.length} qualified leads`,
+      details: `${currentLeadCriteria?.industry} industry • Avg score: ${generatedLeads.reduce((sum, l) => sum + l.lead_score, 0) / generatedLeads.length || 0}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: iconMap.Target,
+      agentColor: 'bg-fos-blue',
+      actionType: 'lead_gen',
+    });
+  };
 
   const handleSaveLeadTemplate = (criteria: LeadCriteria) => {
     showSuccess("Lead criteria saved as template!");
@@ -193,14 +190,13 @@ const SalesAgent: React.FC = () => {
             />
           )}
 
-          {/* Removed LeadGenerationLoading component */}
-          {/* {salesWizardStep === 2 && (
+          {salesWizardStep === 2 && currentLeadCriteria && (
             <LeadGenerationLoading
-              totalLeads={currentLeadCriteria?.numberOfLeads || 0}
+              totalLeads={currentLeadCriteria.numberOfLeads}
               onCancel={handleCancelGeneration}
               onComplete={handleLeadGenerationComplete}
             />
-          )} */}
+          )}
 
           {salesWizardStep === 3 && (
             <div className="space-y-8">
