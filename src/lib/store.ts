@@ -48,6 +48,10 @@ interface AppState {
   // NEW: CFO Agent specific state
   cfoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   generatedReport: Report | null;
+
+  // NEW: CMO Agent specific state
+  cmoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
+  generatedContent: Content | null;
   
   // Actions
   setSidebarOpen: (open: boolean) => void;
@@ -88,6 +92,10 @@ interface AppState {
   // NEW: CFO Agent specific actions
   setCfoWizardStep: (step: number) => void;
   setGeneratedReport: (report: Report | null) => void;
+
+  // NEW: CMO Agent specific actions
+  setCmoWizardStep: (step: number) => void;
+  setGeneratedContent: (content: Content | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -132,6 +140,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CFO Agent specific state initialization
   cfoWizardStep: 0,
   generatedReport: null,
+
+  // NEW: CMO Agent specific state initialization
+  cmoWizardStep: 0,
+  generatedContent: null,
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
@@ -470,6 +482,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CFO Agent specific state reset
       cfoWizardStep: 0,
       generatedReport: null,
+      // NEW: CMO Agent specific state reset
+      cmoWizardStep: 0,
+      generatedContent: null,
     });
   },
 
@@ -514,4 +529,8 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CFO Agent specific actions
   setCfoWizardStep: (step) => set({ cfoWizardStep: step }),
   setGeneratedReport: (report) => set({ generatedReport: report }),
+
+  // NEW: CMO Agent specific actions
+  setCmoWizardStep: (step) => set({ cmoWizardStep: step }),
+  setGeneratedContent: (content) => set({ generatedContent: content }),
 }));
