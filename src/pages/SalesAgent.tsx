@@ -5,6 +5,7 @@ import { LeadCriteria, GeneratedLead, Campaign, CampaignType, Activity } from '@
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateLeads } from '@/lib/api';
 import { format, isThisWeek, isToday } from 'date-fns';
+import { iconMap } from '@/config/iconMap'; // Import iconMap
 
 // New Sales Agent Components
 import SalesHeader from '@/components/agents/sales/SalesHeader';
@@ -116,7 +117,7 @@ const SalesAgent: React.FC = () => {
     const csvContent = "data:text/csv;charset=utf-8,"
       + ["Company,Contact,Email,Phone,LinkedIn,Score,Industry,Size,Location,Revenue,Funding,TechStack,ScoreReason"]
         .concat(leadsToDownload.map(l =>
-          `${l.company_name},${l.contact_name},${l.email},${l.phone || ''},${l.linkedinUrl || ''},${l.lead_score},${l.industry},${l.companyDetails.size},${l.companyDetails.location},${l.companyDetails.revenue || ''},${l.companyDetails.recentNews || ''},${l.companyDetails.techStack?.join(';') || ''},${l.scoreReason || ''}`
+          `${l.company_name},${l.contact_name},${l.email},${l.phone || ''},${l.linkedinUrl || ''},${l.lead_score},${l.industry},${l.companyDetails.size},${l.companyDetails.location},${l.companyDetails.revenue || ''},${l.companyDetails.recentNews || ''},${l.companyDetails.techStack?.join(';') || ''},${l.companyDetails.scoreReason || ''}`
         ))
         .join("\n");
     const encodedUri = encodeURI(csvContent);
