@@ -514,11 +514,15 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Error fetching agent statuses:", agentStatusesError);
         throw agentStatusesError;
       }
-      const fetchedAgentStatuses = agentStatusesData?.map(status => ({
-        ...status,
-        icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
-        lastActionTime: new Date(status.last_action_time), // Convert to Date object
-      })) || [];
+      const fetchedAgentStatuses = agentStatusesData?.map(status => {
+        const parsedDate = status.last_action_time ? new Date(status.last_action_time) : new Date();
+        const lastActionTime = isNaN(parsedDate.getTime()) ? new Date() : parsedDate; // Fallback to new Date() if parsing fails
+        return {
+          ...status,
+          icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
+          lastActionTime: lastActionTime, // Ensure it's a valid Date object
+        };
+      }) || [];
       set({ agentStatuses: fetchedAgentStatuses });
 
       // Dynamically generate agentActionCards based on fetched agentStatuses and activities
@@ -583,7 +587,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           title: title,
           description: description,
           lastActivity: latestActivity?.action || status.last_action,
-          lastActivityTime: latestActivity?.timestamp || new Date(status.last_action_time),
+          lastActivityTime: latestActivity?.timestamp || status.lastActionTime, // Use the already parsed and validated date
           buttonText: buttonText,
           path: path,
         };
