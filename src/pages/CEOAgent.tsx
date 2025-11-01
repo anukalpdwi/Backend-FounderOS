@@ -3,7 +3,7 @@ import CEOReportSummary from '@/components/agents/ceo/CEOReportSummary';
 import StrategicInsights from '@/components/agents/ceo/StrategicInsights';
 import CriticalActionItems from '@/components/agents/ceo/CriticalActionItems';
 import { Button } from '@/components/ui/button';
-import { FileText, Lightbulb, ListChecks, ArrowLeft } from 'lucide-react';
+import { FileText, Lightbulb, ListChecks, ArrowLeft, Download } from 'lucide-react'; // Added Download
 import Modal from '@/components/common/Modal';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,20 +12,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateCEOReport } from '@/lib/api';
 import { useAppStore } from '@/lib/store';
-import { Card } from '@/components/ui/card'; // Added Card imports
+import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
-import ReactMarkdown from 'react-markdown'; // Import ReactMarkdown
-import remarkGfm from 'remark-gfm'; // Import remarkGfm
-import { format } from 'date-fns'; // Import format
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { format } from 'date-fns';
 
 // New CEO Agent Components for the wizard
 import CEOReportGenerationCTA from '@/components/agents/ceo/CEOReportGenerationCTA';
 import CEOReportCriteriaForm from '@/components/agents/ceo/CEOReportCriteriaForm';
 import CEOReportGenerationLoading from '@/components/agents/ceo/CEOReportGenerationLoading';
 import CEOReportPreview from '@/components/agents/ceo/CEOReportPreview';
-import CEOReportHistory from '@/components/agents/ceo/CEOReportHistory'; // Import the new component
-import CEOAgentHeader from '@/components/agents/ceo/CEOAgentHeader'; // Import the new CEOAgentHeader
-import { Activity, CEOReport } from '@/types'; // Import Activity and CEOReport types
+import CEOReportHistory from '@/components/agents/ceo/CEOReportHistory';
+import CEOAgentHeader from '@/components/agents/ceo/CEOAgentHeader';
+import { Activity, CEOReport } from '@/types';
 
 const CEOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -37,10 +37,10 @@ const CEOAgent: React.FC = () => {
     generatedCEOReport,
     setGeneratedCEOReport,
     addActivity,
-    updateCEOAgentStatus, // New action
-    ceoAgentStatus, // New state
-    metrics, // For runway, mrr, growthScore
-    agentStatuses, // Fetch agentStatuses to find CEO Agent's status
+    updateCEOAgentStatus,
+    ceoAgentStatus,
+    metrics,
+    agentStatuses,
   } = useAppStore();
 
   const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
@@ -52,47 +52,45 @@ const CEOAgent: React.FC = () => {
   const [selectedReportForPreview, setSelectedReportForPreview] = React.useState<CEOReport | null>(null);
 
 
-  // For now, use the latest report from the store if no wizard-generated report
-  const latestReportFromStore = ceoReports[0]; // Always get the most recent report
+  const latestReportFromStore = ceoReports[0];
 
   const handleStartReportGeneration = () => {
-    setCeoWizardStep(1); // Move to Report Criteria Form
+    setCeoWizardStep(1);
     updateCEOAgentStatus('active', 'Defining report criteria');
   };
 
   const handleGenerateReportSubmit = async (reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportPeriod, reportFocus });
-    setCeoWizardStep(2); // Move to Loading State
+    setCeoWizardStep(2);
     updateCEOAgentStatus('generating_report', `Generating ${reportPeriod} report: ${reportFocus}`);
 
     try {
       const result = await generateCEOReport(reportPeriod, reportFocus);
       if (result.success && result.data) {
-        addCEOReport(result.data); // Add to the list of CEO reports
-        setGeneratedCEOReport(result.data); // Set as the currently generated report for preview
-        // The onComplete for loading will handle setting step 3
+        addCEOReport(result.data);
+        setGeneratedCEOReport(result.data);
       } else {
         showError("Failed to generate report.");
-        setCeoWizardStep(1); // Go back to form on error
+        setCeoWizardStep(1);
         updateCEOAgentStatus('idle', 'Report generation failed');
       }
     } catch (error) {
       showError("Failed to generate report. Please try again.", error);
       console.error("CEO report generation error:", error);
-      setCeoWizardStep(1); // Go back to form on error
+      setCeoWizardStep(1);
       updateCEOAgentStatus('idle', 'Report generation failed');
     }
   };
 
   const handleCancelGeneration = () => {
     showSuccess("CEO report generation cancelled.");
-    setCeoWizardStep(1); // Go back to form
+    setCeoWizardStep(1);
     updateCEOAgentStatus('idle', 'Report generation cancelled');
   };
 
   const handleReportGenerationComplete = (activities: Activity[]) => {
-    setLoadingActivities(activities); // Store activities from loading state
-    setCeoWizardStep(3); // Move to Report Preview
+    setLoadingActivities(activities);
+    setCeoWizardStep(3);
     updateCEOAgentStatus('active', `CEO report ready`);
     addActivity({
       id: `ceo-report-gen-${Date.now()}`,
@@ -103,18 +101,17 @@ const CEOAgent: React.FC = () => {
       timestamp: new Date(),
       agentIcon: FileText,
       agentColor: 'bg-fos-blue',
-      actionType: 'other', // Or a specific 'report_gen' type if added
+      actionType: 'other',
     });
   };
 
   const handleSaveReportTemplate = (reportPeriod: string, reportFocus: string) => {
     showSuccess("CEO report criteria saved as template!");
-    // In a real app, this would save to Supabase or local storage
   };
 
   const handleGenerateAnotherReport = () => {
-    setGeneratedCEOReport(null); // Clear previous report
-    setCeoWizardStep(1); // Go back to the criteria form
+    setGeneratedCEOReport(null);
+    setCeoWizardStep(1);
   };
 
   const handleViewReportFromHistory = (report: CEOReport) => {
@@ -122,10 +119,20 @@ const CEOAgent: React.FC = () => {
     setIsReportPreviewModalOpen(true);
   };
 
-  // Find the CEO Agent's status from the general agentStatuses array
-  const currentCEOAgentStatus = agentStatuses.find(s => s.name === "CEO Agent") || ceoAgentStatus; // Fallback to default if not found
+  const handleDownloadReport = (report: CEOReport) => {
+    showSuccess(`Downloading "${report.summary.substring(0, 30)}..." as PDF!`);
+    const filename = `CEO_Report_${report.id}.pdf`;
+    const element = document.createElement('a');
+    const file = new Blob([report.fullContent || report.summary], { type: 'application/pdf' });
+    element.href = URL.createObjectURL(file);
+    element.download = filename;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
 
-  // Props for CEOAgentHeader
+  const currentCEOAgentStatus = agentStatuses.find(s => s.name === "CEO Agent") || ceoAgentStatus;
+
   const currentRunway = `${metrics.runway} months`;
   const currentMrr = `$${metrics.mrr.toLocaleString()}`;
   const currentGrowthScore = `${metrics.growthScore}/100`;
