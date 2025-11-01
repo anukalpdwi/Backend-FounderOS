@@ -15,7 +15,6 @@ const Sidebar: React.FC = () => {
   const navItems = [
     { name: "Dashboard", path: "/", icon: Home },
     { name: "CEO Dashboard", path: "/ceodashboard", icon: LayoutDashboard },
-    { name: "CEO Agent", path: "/ceoagent", icon: Rocket }, // CEO Agent link
     { name: "Sales Agent", path: "/salesagent", icon: Target }, // Sales Agent link
     { name: "CMO Agent", path: "/cmoagent", icon: Megaphone }, // CMO Agent link
     { name: "CFO Agent", path: "/cfoagent", icon: DollarSign }, // CFO Agent link
