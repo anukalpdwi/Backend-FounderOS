@@ -42,18 +42,18 @@
       "main": [
         [
           {
-            "node": "Gemini Lead Generator",
+            "node": "Generate Leads (Code)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gemini Lead Generator": {
+    "Generate Leads (Code)": {
       "main": [
         [
           {
-            "node": "Return JSON to Frontend",
+            "node": "Webhook (Receive LeadCriteria)",
             "type": "main",
             "index": 0
           }
