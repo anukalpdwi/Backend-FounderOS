@@ -82,7 +82,7 @@ const UniversalChat: React.FC = () => {
   const [messageInput, setMessageInput] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isSending, setIsSending] = useState(false);
-  const [currentTranscription, setCurrentTranscription] = useState('');
+  const [currentTranscription, setCurrentTranscription] = useState(''); // Kept for internal tracking if needed, but messageInput is primary
   const [recognition, setRecognition] = useState<SpeechRecognition | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -129,23 +129,30 @@ const UniversalChat: React.FC = () => {
             interimTranscript += transcript;
           }
         }
+        // Update messageInput with the most recent transcription (final or interim)
+        setMessageInput(finalTranscript || interimTranscript);
+        // Also update currentTranscription for internal tracking if needed
         setCurrentTranscription(finalTranscript || interimTranscript);
-        if (finalTranscript) {
-          setMessageInput(finalTranscript);
-        }
       };
 
       sr.onend = () => {
         setIsRecording(false);
-        if (currentTranscription.trim()) {
-          handleSendMessage(currentTranscription);
-          setCurrentTranscription('');
+        if (messageInput.trim()) { // Use messageInput directly as it's updated in real-time
+          handleSendMessage(messageInput);
+          setMessageInput(''); // Clear after sending
         }
+        setCurrentTranscription(''); // Clear interim transcription
       };
 
       sr.onerror = (event) => {
         console.error('Speech recognition error:', event.error);
-        showError(`Voice input error: ${event.error}`);
+        if (event.error === 'no-speech') {
+          showError("No speech detected. Please try again.");
+        } else if (event.error === 'audio-capture') {
+          showError("Microphone access denied or not available.");
+        } else {
+          showError(`Voice input error: ${event.error}`);
+        }
         setIsRecording(false);
       };
 
@@ -153,7 +160,7 @@ const UniversalChat: React.FC = () => {
     } else {
       console.warn('Speech Recognition API not supported in this browser.');
     }
-  }, []);
+  }, [messageInput]); // Added messageInput to dependencies to ensure onend uses latest value
 
   const stopSpeaking = () => {
     if ('speechSynthesis' in window) {
@@ -549,9 +556,6 @@ Which one are you using? 👇'`;
           ];
           if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
         } else if (newContext.entities.get('meeting_recipient') && newContext.entities.get('meeting_date')) {
-          responseContent = `Got it. What's the meeting about?`;
-          newContext.entities.set('meeting_topic', true);
-        } else if (newContext.entities.get('meeting_recipient')) {
           responseContent = `And when should we schedule it? (e.g., "tomorrow at 2 PM")`;
           newContext.entities.set('meeting_date', true);
         } else {
