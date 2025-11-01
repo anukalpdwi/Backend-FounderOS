@@ -174,6 +174,7 @@ const SalesAgent: React.FC = () => {
         leadsToday={leadsToday}
         meetingsThisWeek={meetingsBookedThisWeek}
         responseRate={responseRate}
+        agentStatus={salesAgentStatus}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">

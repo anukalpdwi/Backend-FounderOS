@@ -9,11 +9,11 @@ interface SalesHeaderProps {
   leadsToday: number;
   meetingsThisWeek: number;
   responseRate: number;
+  agentStatus: { status: 'active' | 'idle' | 'running_campaign'; lastAction: string; lastActionTime: Date; };
 }
 
-const SalesHeader: React.FC<SalesHeaderProps> = ({ leadsToday, meetingsThisWeek, responseRate }) => {
+const SalesHeader: React.FC<SalesHeaderProps> = ({ leadsToday, meetingsThisWeek, responseRate, agentStatus }) => {
   const navigate = useNavigate();
-  const { salesAgentStatus } = useAppStore();
 
   return (
     <div className="mb-8">
@@ -27,9 +27,9 @@ const SalesHeader: React.FC<SalesHeaderProps> = ({ leadsToday, meetingsThisWeek,
       </div>
       <div className="flex items-center gap-2 text-gray-300 text-sm mb-4">
         <span className="h-2.5 w-2.5 rounded-full bg-fos-green animate-pulse"></span>
-        <span>{salesAgentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
+        <span>{agentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
         <span className="text-gray-500">•</span>
-        <span>Last action {formatDistanceToNow(salesAgentStatus.lastActionTime, { addSuffix: true })}</span>
+        <span>Last action {formatDistanceToNow(agentStatus.lastActionTime, { addSuffix: true })}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
