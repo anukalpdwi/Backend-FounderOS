@@ -8,9 +8,9 @@ import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
 import { format, isToday, isThisWeek } from 'date-fns';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'; // Import Tabs components
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'; // Import ScrollArea components
-import { Input } from '@/components/ui/input'; // Import Input
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
 
 // New CMO Agent Components
 import CMOAgentHeader from '@/components/agents/cmo/CMOAgentHeader';
@@ -22,7 +22,8 @@ import ContentPreviewAndSchedule from '@/components/agents/cmo/ContentPreviewAnd
 import CMOSidebar from '@/components/agents/cmo/CMOSidebar';
 import PostCard from '@/components/agents/cmo/PostCard';
 import IdeaGenerator from '@/components/agents/cmo/IdeaGenerator';
-import ContentTemplateCard from '@/components/agents/cmo/ContentTemplateCard'; // Import the new ContentTemplateCard
+import ContentTemplateCard from '@/components/agents/cmo/ContentTemplateCard';
+import ContentPerformanceCharts from '@/components/agents/cmo/ContentPerformanceCharts'; // Import ContentPerformanceCharts
 
 const CMOAgent: React.FC = () => {
   const navigate = useNavigate();
@@ -38,10 +39,10 @@ const CMOAgent: React.FC = () => {
     addContentToLibrary,
     updateContentInLibrary,
     deleteContentFromLibrary,
-    cmoPerformanceInsights,
+    cmoPerformanceInsights, // Now from store
     cmoContentTemplates,
-    addContentTemplate, // Assuming you have this action to add templates
-    deleteContentTemplate, // Assuming you have this action to delete templates
+    addContentTemplate,
+    deleteContentTemplate,
   } = useAppStore();
 
   const [selectedContentType, setSelectedContentType] = React.useState<Content['content_type'] | null>(null);
@@ -62,8 +63,8 @@ const CMOAgent: React.FC = () => {
     customCallToActionLink?: string;
   } | null>(null);
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
-  const [prefilledTopic, setPrefilledTopic] = React.useState<string>(''); // State for pre-filled topic
-  const [prefilledTemplateCriteria, setPrefilledTemplateCriteria] = React.useState<Partial<Content> | null>(null); // State for pre-filled template criteria
+  const [prefilledTopic, setPrefilledTopic] = React.useState<string>('');
+  const [prefilledTemplateCriteria, setPrefilledTemplateCriteria] = React.useState<Partial<Content> | null>(null);
 
   // Helper to reset wizard state
   const resetWizard = () => {
@@ -364,8 +365,8 @@ const CMOAgent: React.FC = () => {
                   showSuccess("Template saved!");
                 }}
                 selectedContentType={selectedContentType}
-                initialTopic={prefilledTopic} // Pass pre-filled topic
-                initialData={prefilledTemplateCriteria || undefined} // Pass pre-filled template criteria
+                initialTopic={prefilledTopic}
+                initialData={prefilledTemplateCriteria || undefined}
               />
             ) : (
               // Fallback for other content types (Blog, Email, Video Script)
@@ -374,7 +375,7 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-300 text-center mb-6">This content type is under development. For now, you can generate a basic draft.</p>
                 <Input
                   placeholder="Enter topic..."
-                  value={currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || ''} // Use prefilledTopic or template title
+                  value={currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || ''}
                   onChange={(e) => setCurrentContentCriteria(prev => prev ? { ...prev, topic: e.target.value } : {
                     topic: e.target.value,
                     contentType: selectedContentType,
@@ -388,14 +389,14 @@ const CMOAgent: React.FC = () => {
                 <Button
                   className="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg shadow-glow-blue text-lg py-3"
                   onClick={() => handleGenerateContentSubmit(
-                    currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || 'Default Topic', // Use prefilledTopic or template title
+                    currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || 'Default Topic',
                     selectedContentType,
                     currentContentCriteria?.contentStyle || prefilledTemplateCriteria?.contentStyle || 'Educational',
                     currentContentCriteria?.tone || prefilledTemplateCriteria?.tone || 'Professional',
                     currentContentCriteria?.platforms || prefilledTemplateCriteria?.platforms || ['Website'],
                     currentContentCriteria?.includeImage || 'none',
                   )}
-                  disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.title} // Disable if no topic
+                  disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.title}
                 >
                   Generate Draft
                 </Button>
@@ -429,6 +430,14 @@ const CMOAgent: React.FC = () => {
               onPublishContent={handlePublishGeneratedContent}
               onBackToForm={handleBackToForm}
             />
+          )}
+
+          {/* Content Performance Charts - Display when not in wizard mode */}
+          {cmoWizardStep === 0 && (
+            <div className="mt-8">
+              <h2 className="text-2xl font-bold text-white mb-6">Content Performance</h2>
+              <ContentPerformanceCharts />
+            </div>
           )}
         </div>
 
@@ -468,7 +477,7 @@ const CMOAgent: React.FC = () => {
                     key={contentItem.id}
                     contentItem={contentItem}
                     onView={handleViewPostDetails}
-                    onRepost={handleGenerateAnotherContent} // Repost can lead to new generation
+                    onRepost={handleGenerateAnotherContent}
                     onDelete={deleteContentFromLibrary}
                   />
                 ))
@@ -504,7 +513,7 @@ const CMOAgent: React.FC = () => {
                     key={contentItem.id}
                     contentItem={contentItem}
                     onView={handleViewPostDetails}
-                    onEdit={handleEditScheduledContent} // Continue editing
+                    onEdit={handleEditScheduledContent}
                     onPublishNow={handlePublishGeneratedContent}
                     onSchedule={handleScheduleGeneratedContent}
                     onDelete={deleteContentFromLibrary}

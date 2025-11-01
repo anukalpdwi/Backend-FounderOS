@@ -648,7 +648,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
       }
 
-      const recentPublishedTitles = fetchedContentLibrary
+      const suggestedTopics = fetchedContentLibrary
         .filter(c => c.status === 'published')
         .sort((a, b) => b.scheduled_date.getTime() - a.scheduled_date.getTime())
         .slice(0, 5)
@@ -659,7 +659,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           topPerformingPost,
           bestPlatform,
           bestTimeToPost: "Tuesday at 10 AM", // Keep as default for now, requires more complex data
-          suggestedTopics: recentPublishedTitles,
+          suggestedTopics: suggestedTopics,
         }
       });
 

@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Calendar, BarChart2, TrendingUp, Lightbulb, ChevronRight } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Content, ContentLibraryItem, TopPerformingPost } from '@/types';
-import { format, isToday, isTomorrow, isThisWeek, subDays, formatDistanceToNow } from 'date-fns'; // Added formatDistanceToNow
+import { format, isToday, isTomorrow, isThisWeek, subDays, formatDistanceToNow } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { showSuccess } from '@/utils/toast';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate
-import PostCard from './PostCard'; // Import PostCard
-import { useAppStore } from '@/lib/store'; // Import useAppStore
+import { useNavigate } from 'react-router-dom';
+import PostCard from './PostCard';
+import { useAppStore } from '@/lib/store';
 
 interface CMOSidebarProps {
   onViewFullCalendar: () => void;
@@ -24,8 +24,8 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   onCancelScheduledContent,
   onViewPostDetails,
 }) => {
-  const navigate = useNavigate(); // Initialize useNavigate
-  const { cmoContentLibrary } = useAppStore(); // Get cmoContentLibrary from store
+  const navigate = useNavigate();
+  const { cmoContentLibrary, cmoPerformanceInsights } = useAppStore(); // Get cmoPerformanceInsights from store
 
   const scheduledPosts = cmoContentLibrary
     .filter(c => c.status === 'scheduled' && c.scheduled_date && new Date(c.scheduled_date) > new Date())
@@ -66,74 +66,9 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
   };
 
   const handleViewFullCalendarClick = () => {
-    navigate('/cmoagent/calendar'); // Navigate to the new ContentCalendarPage
+    navigate('/cmoagent/calendar');
     showSuccess("Opening full content calendar!");
   };
-
-  // --- Calculate Performance Insights ---
-  const performanceInsights = React.useMemo(() => {
-    const publishedContent = cmoContentLibrary.filter(c => c.status === 'published' && c.performance_metrics.engagement !== undefined);
-
-    let topPerformingPost: TopPerformingPost | null = null;
-    if (publishedContent.length > 0) {
-      const sortedByEngagement = [...publishedContent].sort((a, b) => (b.performance_metrics.engagement || 0) - (a.performance_metrics.engagement || 0));
-      const topPost = sortedByEngagement[0];
-      topPerformingPost = {
-        id: topPost.id,
-        title: topPost.title,
-        platform: topPost.platform,
-        timeAgo: formatDistanceToNow(topPost.scheduled_date!, { addSuffix: true }),
-        impressions: (topPost.performance_metrics.views || 0).toLocaleString(),
-        engagement: `${((topPost.performance_metrics.engagement || 0) * 100).toFixed(1)}%`,
-        thumbnailUrl: topPost.generatedImageUrl,
-      };
-    }
-
-    const platformEngagement: { [key: string]: { totalEngagement: number; count: number } } = {};
-    publishedContent.forEach(item => {
-      const platforms = item.platforms && item.platforms.length > 0 ? item.platforms : [item.platform];
-      platforms.forEach(platform => {
-        if (!platformEngagement[platform]) {
-          platformEngagement[platform] = { totalEngagement: 0, count: 0 };
-        }
-        platformEngagement[platform].totalEngagement += item.performance_metrics.engagement || 0;
-        platformEngagement[platform].count += 1;
-      });
-    });
-
-    let bestPlatform: { name: string; engagementMultiplier: number } | null = null;
-    let maxAvgEngagement = 0;
-    let overallAvgEngagement = 0;
-    const totalPublishedEngagement = publishedContent.reduce((sum, item) => sum + (item.performance_metrics.engagement || 0), 0);
-    if (publishedContent.length > 0) {
-      overallAvgEngagement = totalPublishedEngagement / publishedContent.length;
-    }
-
-    for (const platform in platformEngagement) {
-      const avgEngagement = platformEngagement[platform].totalEngagement / platformEngagement[platform].count;
-      if (avgEngagement > maxAvgEngagement) {
-        maxAvgEngagement = avgEngagement;
-        bestPlatform = {
-          name: platform,
-          engagementMultiplier: overallAvgEngagement > 0 ? parseFloat((avgEngagement / overallAvgEngagement).toFixed(1)) : 1,
-        };
-      }
-    }
-
-    const suggestedTopics = cmoContentLibrary
-      .filter(c => c.status === 'published')
-      .sort((a, b) => b.scheduled_date!.getTime() - a.scheduled_date!.getTime())
-      .slice(0, 5)
-      .map(c => c.title);
-
-    return {
-      topPerformingPost,
-      bestPlatform,
-      bestTimeToPost: "Tuesday at 10 AM", // Placeholder, requires more complex data
-      suggestedTopics,
-    };
-  }, [cmoContentLibrary]);
-
 
   return (
     <div className="flex flex-col gap-6">
@@ -223,45 +158,45 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {performanceInsights.topPerformingPost && (
+          {cmoPerformanceInsights.topPerformingPost && (
             <div className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-2">
               <h3 className="font-semibold text-white flex items-center gap-2">
                 <TrendingUp className="h-5 w-5 text-fos-green" /> Top Performing Post
               </h3>
-              <p className="text-sm text-gray-300">{performanceInsights.topPerformingPost.title}</p>
+              <p className="text-sm text-gray-300">{cmoPerformanceInsights.topPerformingPost.title}</p>
               <p className="text-xs text-gray-400">
-                {performanceInsights.topPerformingPost.platform} • {performanceInsights.topPerformingPost.timeAgo}
+                {cmoPerformanceInsights.topPerformingPost.platform} • {cmoPerformanceInsights.topPerformingPost.timeAgo}
               </p>
               <p className="text-xs text-gray-400">
-                {performanceInsights.topPerformingPost.impressions} impressions • {performanceInsights.topPerformingPost.engagement} engagement
+                {cmoPerformanceInsights.topPerformingPost.impressions} impressions • {cmoPerformanceInsights.topPerformingPost.engagement} engagement
               </p>
-              <Button variant="ghost" size="sm" className="text-purple-400 hover:bg-white/10" onClick={() => onViewPostDetails(performanceInsights.topPerformingPost!.id)}>
+              <Button variant="ghost" size="sm" className="text-purple-400 hover:bg-white/10" onClick={() => onViewPostDetails(cmoPerformanceInsights.topPerformingPost!.id)}>
                 View Details
               </Button>
             </div>
           )}
 
-          {performanceInsights.bestPlatform && (
+          {cmoPerformanceInsights.bestPlatform && (
             <div className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-1">
-              <h3 className="font-semibold text-white">Best Platform: {performanceInsights.bestPlatform.name}</h3>
+              <h3 className="font-semibold text-white">Best Platform: {cmoPerformanceInsights.bestPlatform.name}</h3>
               <p className="text-sm text-gray-300">
-                {performanceInsights.bestPlatform.engagementMultiplier}x more engagement than others. Post more here!
+                {cmoPerformanceInsights.bestPlatform.engagementMultiplier}x more engagement than others. Post more here!
               </p>
             </div>
           )}
 
-          {performanceInsights.bestTimeToPost && (
+          {cmoPerformanceInsights.bestTimeToPost && (
             <div className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-1">
-              <h3 className="font-semibold text-white">Best Time to Post: {performanceInsights.bestTimeToPost}</h3>
+              <h3 className="font-semibold text-white">Best Time to Post: {cmoPerformanceInsights.bestTimeToPost}</h3>
               <p className="text-sm text-gray-300">Based on your audience activity.</p>
             </div>
           )}
 
-          {performanceInsights.suggestedTopics.length > 0 && (
+          {cmoPerformanceInsights.suggestedTopics.length > 0 && (
             <div className="p-3 bg-white/5 border border-gray-600 rounded-lg space-y-1">
               <h3 className="font-semibold text-white">Suggested Topics:</h3>
               <ul className="list-disc list-inside text-sm text-gray-300">
-                {performanceInsights.suggestedTopics.map((topic, index) => (
+                {cmoPerformanceInsights.suggestedTopics.map((topic, index) => (
                   <li key={index}>{topic}</li>
                 ))}
               </ul>
