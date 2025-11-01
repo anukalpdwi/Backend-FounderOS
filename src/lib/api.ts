@@ -133,8 +133,26 @@ export async function generateContent(
     const { data, error } = await supabase
       .from('content_queue')
       .insert({
-        ...newContent,
+        id: newContent.id, // Ensure ID is passed
+        title: newContent.title,
+        content_type: newContent.content_type,
+        status: newContent.status,
+        platform: newContent.platform,
+        platforms: newContent.platforms,
         scheduled_date: newContent.scheduled_date.toISOString(),
+        performance_metrics: newContent.performance_metrics,
+        fullContent: newContent.fullContent,
+        generatedImageUrl: newContent.generatedImageUrl,
+        contentStyle: newContent.contentStyle,
+        tone: newContent.tone,
+        imageStyle: newContent.imageStyle,
+        colorScheme: newContent.colorScheme,
+        hashtagOption: newContent.hashtagOption,
+        emojiOption: newContent.emojiOption,
+        callToAction: newContent.callToAction,
+        audience: newContent.audience,
+        characterCount: newContent.characterCount,
+        wordCount: newContent.wordCount,
       })
       .select();
 
@@ -149,6 +167,7 @@ export async function generateContent(
     console.error("Error calling N8n for content generation:", error);
     // Fallback to a simulated response if N8n call fails or for local dev without N8n
     const simulatedContent: Omit<Content, 'id'> = {
+      id: `content-${Date.now()}`, // Generate ID for fallback
       title: topic,
       content_type: contentType,
       status: 'draft',
@@ -174,8 +193,26 @@ export async function generateContent(
     const { data, error: supabaseError } = await supabase
       .from('content_queue')
       .insert({
-        ...simulatedContent,
+        id: simulatedContent.id, // Ensure ID is passed
+        title: simulatedContent.title,
+        content_type: simulatedContent.content_type,
+        status: simulatedContent.status,
+        platform: simulatedContent.platform,
+        platforms: simulatedContent.platforms,
         scheduled_date: simulatedContent.scheduled_date.toISOString(),
+        performance_metrics: simulatedContent.performance_metrics,
+        fullContent: simulatedContent.fullContent,
+        generatedImageUrl: simulatedContent.generatedImageUrl,
+        contentStyle: simulatedContent.contentStyle,
+        tone: simulatedContent.tone,
+        imageStyle: simulatedContent.imageStyle,
+        colorScheme: simulatedContent.colorScheme,
+        hashtagOption: simulatedContent.hashtagOption,
+        emojiOption: simulatedContent.emojiOption,
+        callToAction: simulatedContent.callToAction,
+        audience: simulatedContent.audience,
+        characterCount: simulatedContent.characterCount,
+        wordCount: simulatedContent.wordCount,
       })
       .select();
 
@@ -244,6 +281,7 @@ This report provides a comprehensive overview of the company's financial perform
   `;
 
   const newReport: Omit<Report, 'id'> = {
+    id: `report-${Date.now()}`, // Generate ID for new report
     report_type: reportType,
     report_period: reportPeriod,
     content: reportContent,
@@ -253,7 +291,10 @@ This report provides a comprehensive overview of the company's financial perform
   const { data, error } = await supabase
     .from('reports')
     .insert({
-      ...newReport,
+      id: newReport.id, // Ensure ID is passed
+      report_type: newReport.report_type,
+      report_period: newReport.report_period,
+      content: newReport.content,
       created_at: newReport.created_at.toISOString(), // Convert Date to ISO string for Supabase
     })
     .select();
@@ -270,6 +311,7 @@ export async function postJob(jobDetails: { title: string; department: string; l
   console.log(`Posting new job: "${jobDetails.title}" via Supabase.`);
 
   const newJobPosting = {
+    id: `job-${Date.now()}`, // Generate ID for new job posting
     title: jobDetails.title,
     department: jobDetails.department,
     location: jobDetails.location,
@@ -349,6 +391,7 @@ Review of internal processes and identification of areas for improvement in rela
   `;
 
   const newCEOReport = {
+    id: `ceo-report-${Date.now()}`, // Generate ID for new CEO report
     summary: summary,
     key_insights: keyInsights,
     action_items: actionItems,

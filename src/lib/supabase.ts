@@ -22,15 +22,28 @@ export type Tables = {
   content_queue: {
     id: string;
     title: string;
-    content_type: 'blog' | 'social' | 'email';
+    content_type: 'blog' | 'social' | 'email' | 'video_script' | 'twitter_thread'; // Updated to include new types
     status: 'draft' | 'scheduled' | 'published';
-    platform: string;
+    platform: string; // Primary platform
+    platforms: string[]; // Array of platforms
     scheduled_date: string;
     performance_metrics: {
       views?: number;
       clicks?: number;
       engagement?: number;
     };
+    fullContent?: string; // The full markdown content generated
+    generatedImageUrl?: string; // URL for AI-generated image
+    contentStyle?: 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Story';
+    tone?: 'Formal' | 'Professional' | 'Casual' | 'Witty' | 'Informative' | 'Technical' | 'Empathetic';
+    imageStyle?: 'Modern' | 'Minimalist' | 'Bold' | 'Abstract' | 'Professional';
+    colorScheme?: 'Auto' | 'Vibrant' | 'Muted' | 'Brand Colors';
+    hashtagOption?: 'Auto-generate' | 'Custom' | 'None';
+    emojiOption?: 'Liberal' | 'Moderate' | 'None';
+    callToAction?: 'Comment' | 'Share' | 'Visit Link' | 'None';
+    audience?: 'General' | 'Technical' | 'Business Leaders';
+    characterCount?: number;
+    wordCount?: number;
   };
   financials: {
     id: string;
