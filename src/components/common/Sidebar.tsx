@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useAppStore } from '@/lib/store';
 import { useUser } from '@clerk/clerk-react';
-import { Home, Settings, Rocket, X, LayoutDashboard } from 'lucide-react'; // Import LayoutDashboard icon
+import { Home, Settings, Rocket, X, LayoutDashboard, Target, Megaphone, DollarSign, Users } from 'lucide-react'; // Import all necessary icons
 
 const Sidebar: React.FC = () => {
   const location = useLocation();
@@ -14,7 +14,12 @@ const Sidebar: React.FC = () => {
 
   const navItems = [
     { name: "Dashboard", path: "/", icon: Home },
-    { name: "CEO Dashboard", path: "/ceodashboard", icon: LayoutDashboard }, // New CEO Dashboard link
+    { name: "CEO Dashboard", path: "/ceodashboard", icon: LayoutDashboard },
+    { name: "CEO Agent", path: "/ceoagent", icon: Rocket }, // CEO Agent link
+    { name: "Sales Agent", path: "/salesagent", icon: Target }, // Sales Agent link
+    { name: "CMO Agent", path: "/cmoagent", icon: Megaphone }, // CMO Agent link
+    { name: "CFO Agent", path: "/cfoagent", icon: DollarSign }, // CFO Agent link
+    { name: "HR Agent", path: "/hragent", icon: Users }, // HR Agent link
     { name: "Settings", path: "/settings", icon: Settings },
   ];
 
