@@ -44,7 +44,7 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
       created_at: new Date(Date.now() - getRandomInt(0, 7) * 24 * 60 * 60 * 1000), // Last 7 days
       verified: Math.random() > 0.1, // 90% verified
       phone: Math.random() > 0.3 ? `+1-${getRandomInt(200, 999)}-${getRandomInt(200, 999)}-${getRandomInt(1000, 9999)}` : undefined,
-      linkedinUrl: `https://www.linkedin.com/in/${contactName.toLowerCase().replace(' ', '-')}-${i}`,
+      linkedinUrl: `https://www.linkedin.com/in/${contactName.toLowerCase().replace(' ', '-')}-${i}`.substring(0, 255), // Ensure URL fits in typical DB column
       companyDetails: {
         size: companySize,
         revenue: revenue,
@@ -82,181 +82,110 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
 export async function generateContent(
   topic: string,
   contentType: Content['content_type'],
-  tone: ContentTone, // Use new ContentTone type
-  platform: string,
-  contentStyle?: ContentStyle, // New parameter
-  imageStyle?: ImageStyle, // New parameter
-  colorScheme?: ColorScheme, // New parameter
-  hashtagOption?: HashtagOption, // New parameter
-  emojiOption?: EmojiOption, // New parameter
-  callToAction?: CallToActionType, // New parameter
-  audience?: AudienceType // New parameter
+  tone: ContentTone,
+  platforms: string[], // Changed to platforms array
+  contentStyle?: ContentStyle,
+  imageStyle?: ImageStyle,
+  colorScheme?: ColorScheme,
+  hashtagOption?: HashtagOption,
+  emojiOption?: EmojiOption,
+  callToAction?: CallToActionType,
+  audience?: AudienceType
 ): Promise<{ success: true; message: string; data: Content; generatedImageUrl?: string }> {
-  console.log(`Generating ${contentType} content on topic: ${topic} for platform: ${platform} with tone: ${tone} via Supabase.`);
+  console.log(`Calling N8n to generate ${contentType} content on topic: ${topic} for platforms: ${platforms.join(', ')} with tone: ${tone}.`);
   console.log('Additional criteria:', { contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience });
 
-  let generatedText = '';
-  let generatedImageUrl = '';
-  let characterCount: number | undefined;
-  let wordCount: number | undefined;
+  try {
+    const response = await fetch(`${N8N_BASE_URL}/webhook/cmo/generate-content`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic,
+        contentType,
+        tone,
+        platforms, // Pass platforms array
+        contentStyle,
+        imageStyle,
+        colorScheme,
+        hashtagOption,
+        emojiOption,
+        callToAction,
+        audience,
+      })
+    });
 
-  // Simulate content generation based on parameters
-  const baseContent = `This is a draft about "${topic}" for ${platform}.
-  Content Style: ${contentStyle || 'N/A'}, Tone: ${tone}, Image Style: ${imageStyle || 'N/A'}, Color Scheme: ${colorScheme || 'N/A'}.
-  Hashtags: ${hashtagOption || 'N/A'}, Emojis: ${emojiOption || 'N/A'}, CTA: ${callToAction || 'N/A'}, Audience: ${audience || 'N/A'}.`;
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
 
-  switch (contentType) {
-    case 'blog':
-      generatedText = `
-# The Future of ${topic} in Business
+    const n8nResponse = await response.json();
 
-## Introduction
-In today's rapidly evolving digital landscape, the role of **${topic.toLowerCase()}** is becoming increasingly critical for businesses aiming to stay competitive. This blog post explores the transformative impact of ${topic.toLowerCase()} and how it's reshaping various industries.
+    if (!n8nResponse.success || !n8nResponse.data) {
+      throw new Error(n8nResponse.message || 'N8n returned an unsuccessful response.');
+    }
 
-## Key Trends
-1.  **Automation & Efficiency:** ${topic} is driving unprecedented levels of automation, streamlining operations and reducing manual effort.
-2.  **Personalization at Scale:** Leveraging ${topic}, companies can now offer highly personalized experiences to their customers, enhancing engagement and loyalty.
-3.  **Data-Driven Insights:** The ability to analyze vast amounts of data through ${topic} provides actionable insights, enabling smarter business decisions.
+    const newContent: Omit<Content, 'id'> = {
+      ...n8nResponse.data,
+      scheduled_date: new Date(n8nResponse.data.scheduled_date), // Ensure Date object
+    };
 
-## Impact on Industries
-*   **SaaS:** Faster product development cycles and more intelligent features.
-*   **Healthcare:** Improved diagnostics and personalized patient care.
-*   **E-commerce:** Enhanced customer recommendations and optimized supply chains.
+    const { data, error } = await supabase
+      .from('content_queue')
+      .insert({
+        ...newContent,
+        scheduled_date: newContent.scheduled_date.toISOString(),
+      })
+      .select();
 
-## Conclusion
-The future is bright for businesses that embrace ${topic}. By integrating these advancements, companies can unlock new opportunities for growth and innovation.
+    if (error) {
+      console.error("Supabase error inserting generated content:", error);
+      throw new Error(`Failed to save generated content to Supabase: ${error.message}`);
+    }
+    
+    return { success: true, message: n8nResponse.message, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: n8nResponse.data.generatedImageUrl };
 
-*Generated by CMO Agent with a ${tone} tone for ${platform} on ${new Date().toLocaleDateString()}*
-      `;
-      generatedImageUrl = 'https://via.placeholder.com/800x400?text=AI+Generated+Blog+Header';
-      wordCount = getRandomInt(1000, 1500);
-      break;
-    case 'social':
-      generatedText = `
-📢 **New Post Alert!** 📢
+  } catch (error) {
+    console.error("Error calling N8n for content generation:", error);
+    // Fallback to a simulated response if N8n call fails or for local dev without N8n
+    const simulatedContent: Omit<Content, 'id'> = {
+      title: topic,
+      content_type: contentType,
+      status: 'draft',
+      platforms: platforms, // Use the platforms array
+      platform: platforms[0] || 'Website', // Fallback to first platform or 'Website'
+      scheduled_date: new Date(),
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+      fullContent: `(Simulated) Content for "${topic}" of type "${contentType}" with a "${tone}" tone for "${platforms.join(', ')}". This is a fallback response because the N8n workflow could not be reached or failed.`,
+      generatedImageUrl: 'https://via.placeholder.com/400x200?text=AI+Generated+Content+(Fallback)',
+      contentStyle: contentStyle,
+      tone: tone,
+      imageStyle: imageStyle,
+      colorScheme: colorScheme,
+      hashtagOption: hashtagOption,
+      emojiOption: emojiOption,
+      callToAction: callToAction,
+      audience: audience,
+      characterCount: (contentType === 'social' || contentType === 'twitter_thread') ? getRandomInt(150, 280) : undefined,
+      wordCount: (contentType === 'blog' || contentType === 'email' || contentType === 'video_script') ? getRandomInt(500, 1500) : undefined,
+    };
 
-Discover how **${topic}** is revolutionizing the ${platform} landscape! From boosting efficiency to unlocking unparalleled personalization, the future is here.
+    // Still attempt to save fallback to Supabase
+    const { data, error: supabaseError } = await supabase
+      .from('content_queue')
+      .insert({
+        ...simulatedContent,
+        scheduled_date: simulatedContent.scheduled_date.toISOString(),
+      })
+      .select();
 
-✨ **Key Takeaways:**
-- Automate tasks & save time!
-- Deliver hyper-personalized customer experiences.
-- Make smarter decisions with data-driven insights.
+    if (supabaseError) {
+      console.error("Supabase error inserting fallback content:", supabaseError);
+      throw new Error(`Failed to save fallback content to Supabase: ${supabaseError.message}`);
+    }
 
-Read more about the power of ${topic.toLowerCase()} and how it can transform your business!
-#${topic.replace(/\s/g, '')} #Innovation #BusinessGrowth #AI #FounderOS
-
-*Generated by CMO Agent with a ${tone} tone for ${platform} on ${new Date().toLocaleDateString()}*
-      `;
-      generatedImageUrl = 'https://via.placeholder.com/600x300?text=AI+Generated+Social+Graphic';
-      characterCount = getRandomInt(150, 280);
-      break;
-    case 'email':
-      generatedText = `
-Subject: Unlock Growth: The Power of ${topic} for Your Business
-
-Hi Founder,
-
-Are you looking for ways to supercharge your business growth and efficiency? We believe **${topic.toLowerCase()}** holds the key.
-
-In this email, we'll quickly highlight how integrating ${topic.toLowerCase()} can:
-*   **Streamline Operations:** Automate repetitive tasks and free up your valuable time.
-*   **Enhance Customer Engagement:** Deliver tailored experiences that resonate with your audience.
-*   **Drive Smarter Decisions:** Leverage data to gain insights and optimize your strategies.
-
-Ready to explore the possibilities?
-
-[Learn More Here](https://www.example.com/learn-more-about-${topic.toLowerCase().replace(/\s/g, '-')})
-
-Best regards,
-
-The FounderOS Team
-
-*Generated by CMO Agent with a ${tone} tone for ${platform} on ${new Date().toLocaleDateString()}*
-      `;
-      generatedImageUrl = ''; // Emails typically don't have a primary generated image like this
-      wordCount = getRandomInt(500, 800);
-      break;
-    case 'video_script':
-      generatedText = `
-## Video Script: The Power of ${topic}
-
-**[0:00-0:15] INTRO:** Hook the audience with a compelling question about ${topic}.
-**[0:15-0:45] PROBLEM:** Explain the challenges businesses face without leveraging ${topic}.
-**[0:45-1:30] SOLUTION:** Introduce how ${topic} provides solutions, using engaging examples.
-**[1:30-2:00] CTA:** Encourage viewers to learn more or try a related product/service.
-
-*Generated by CMO Agent with a ${tone} tone for ${platform} on ${new Date().toLocaleDateString()}*
-      `;
-      generatedImageUrl = 'https://via.placeholder.com/800x450?text=AI+Generated+Video+Thumbnail';
-      wordCount = getRandomInt(300, 500);
-      break;
-    case 'twitter_thread':
-      generatedText = `
-1/🧵 The ultimate guide to **${topic}**!
-
-2/ Here are 5 key insights you NEED to know to master ${topic.toLowerCase()} and boost your business.
-
-3/ Insight 1: [Detail about insight 1]
-
-4/ Insight 2: [Detail about insight 2]
-
-5/ Insight 3: [Detail about insight 3]
-
-6/ Insight 4: [Detail about insight 4]
-
-7/ Insight 5: [Detail about insight 5]
-
-8/ What are your thoughts on ${topic.toLowerCase()}? Share below! 👇
-
-#${topic.replace(/\s/g, '')} #TwitterThread #AIContent
-
-*Generated by CMO Agent with a ${tone} tone for ${platform} on ${new Date().toLocaleDateString()}*
-      `;
-      generatedImageUrl = 'https://via.placeholder.com/600x300?text=AI+Generated+Thread+Graphic';
-      characterCount = getRandomInt(180, 280); // Per tweet
-      break;
-    default:
-      generatedText = `(Simulated) Content for "${topic}" of type "${contentType}" with a "${tone}" tone for "${platform}".`;
-      generatedImageUrl = 'https://via.placeholder.com/400x200?text=AI+Generated+Content';
-      break;
+    return { success: true, message: `Content for "${topic}" created (simulated fallback).`, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: simulatedContent.generatedImageUrl };
   }
-
-  const newContent: Omit<Content, 'id'> = {
-    title: topic,
-    content_type: contentType,
-    status: 'draft',
-    platform: platform,
-    scheduled_date: new Date(), // Will be converted to ISO string for Supabase
-    performance_metrics: { views: 0, clicks: 0, engagement: 0 },
-    fullContent: generatedText, // Store full markdown content
-    generatedImageUrl: generatedImageUrl, // Store generated image URL
-    contentStyle: contentStyle,
-    tone: tone,
-    platforms: [platform], // Assuming single platform for now, can be extended
-    imageStyle: imageStyle,
-    colorScheme: colorScheme,
-    hashtagOption: hashtagOption,
-    emojiOption: emojiOption,
-    callToAction: callToAction,
-    audience: audience,
-    characterCount: characterCount,
-    wordCount: wordCount,
-  };
-
-  const { data, error } = await supabase
-    .from('content_queue')
-    .insert({
-      ...newContent,
-      scheduled_date: newContent.scheduled_date.toISOString(), // Convert Date to ISO string for Supabase
-    })
-    .select();
-
-  if (error) {
-    console.error("Supabase error generating content:", error);
-    throw new Error(`Failed to generate content: ${error.message}`);
-  }
-  
-  return { success: true, message: `Content for "${topic}" created.`, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl };
 }
 
 export async function generateReport(reportType: string, reportPeriod: string, reportFocus: string): Promise<{ success: true; message: string; data: Report }> {
@@ -440,39 +369,7 @@ Review of internal processes and identification of areas for improvement in rela
   return { success: true, message: `CEO report for ${period} generated.`, data: { ...data[0], created_at: new Date(data[0].created_at) } };
 }
 
-export async function generateSocialMediaPost(topic: string, platform: string, tone: string) {
-  console.log(`Calling N8n to generate social media post for topic: "${topic}" on ${platform} with tone: ${tone}`);
-  
-  try {
-    const response = await fetch(`${N8N_BASE_URL}/webhook/cmo/generate-social-post`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ topic, platform, tone })
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
-    }
-
-    const data = await response.json();
-    // Simulate N8n response structure for now
-    return {
-      success: true,
-      description: data.description || `Here's a ${tone} post about "${topic}" for ${platform}: AI is transforming how solopreneurs manage their social media. Automate content creation, scheduling, and engagement to free up your time! #AI #Solopreneur #SocialMedia`,
-      imageUrl: data.imageUrl || 'https://via.placeholder.com/400x200?text=AI+Generated+Image', // Placeholder image
-    };
-  } catch (error) {
-    console.error("Error calling N8n for social media post generation:", error);
-    // Fallback to a simulated response if N8n call fails
-    return {
-      success: true,
-      description: `(Simulated) Here's a ${tone} post about "${topic}" for ${platform}: AI is transforming how solopreneurs manage their social media. Automate content creation, scheduling, and engagement to free up your time! #AI #Solopreneur #SocialMedia`,
-      imageUrl: 'https://via.placeholder.com/400x200?text=AI+Generated+Image+(Fallback)',
-    };
-  }
-}
-
+// Removed generateSocialMediaPost as generateContent will handle all types via N8n
 
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to n8n: "${query}".`);
