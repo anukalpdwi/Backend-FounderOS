@@ -443,15 +443,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       // Update metrics object in store
       if (metricsData && metricsData.length > 0) {
-        const latestMetrics = metricsData[0];
-        set((state) => ({
-          metrics: {
-            ...state.metrics,
-            runway: parseFloat(latestMetrics.value.includes('months') ? latestMetrics.value.replace(' months', '') : state.metrics.runway.toString()),
-            mrr: parseFloat(latestMetrics.value.includes('$') ? latestMetrics.value.replace('$', '').replace(/,/g, '') : state.metrics.mrr.toString()),
-            // tasksCompleted and growthScore would need specific metric labels to map
+        const newMetrics = { ...get().metrics }; // Start with current state
+        metricsData.forEach(metric => {
+          if (metric.label === "Runway") {
+            newMetrics.runway = parseFloat(String(metric.value).replace(' months', ''));
+          } else if (metric.label === "MRR") {
+            newMetrics.mrr = parseFloat(String(metric.value).replace('$', '').replace(/,/g, ''));
           }
-        }));
+          // Assuming 'Team Productivity' and 'Growth Score' are also in the metrics table
+          else if (metric.label === "Team Productivity") {
+            newMetrics.tasksCompleted = parseInt(String(metric.value).replace(' tasks completed', ''));
+          }
+          else if (metric.label === "Growth Score") {
+            newMetrics.growthScore = parseInt(String(metric.value).replace('/100', ''));
+          }
+        });
+        set({ metrics: newMetrics });
       }
 
 
@@ -510,7 +517,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const fetchedAgentStatuses = agentStatusesData?.map(status => ({
         ...status,
         icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
-        lastActionTime: status.last_action_time, // Keep as string for now
+        lastActionTime: new Date(status.last_action_time), // Convert to Date object
       })) || [];
       set({ agentStatuses: fetchedAgentStatuses });
 
@@ -610,7 +617,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           id: topPost.id,
           title: topPost.title,
           platform: topPost.platform,
-          timeAgo: formatDistanceToNow(topPost.scheduled_date, { addSuffix: true }),
+          timeAgo: formatDistanceToNow(topPost.scheduled_date!, { addSuffix: true }),
           impressions: (topPost.performance_metrics.views || 0).toLocaleString(),
           engagement: `${((topPost.performance_metrics.engagement || 0) * 100).toFixed(1)}%`,
           thumbnailUrl: topPost.generatedImageUrl,
@@ -650,7 +657,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       const suggestedTopics = fetchedContentLibrary
         .filter(c => c.status === 'published')
-        .sort((a, b) => b.scheduled_date.getTime() - a.scheduled_date.getTime())
+        .sort((a, b) => b.scheduled_date!.getTime() - a.scheduled_date!.getTime())
         .slice(0, 5)
         .map(c => c.title);
 

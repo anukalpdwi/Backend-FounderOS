@@ -40,6 +40,7 @@ const CEOAgent: React.FC = () => {
     updateCEOAgentStatus, // New action
     ceoAgentStatus, // New state
     metrics, // For runway, mrr, growthScore
+    agentStatuses, // Fetch agentStatuses to find CEO Agent's status
   } = useAppStore();
 
   const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
@@ -121,6 +122,9 @@ const CEOAgent: React.FC = () => {
     setIsReportPreviewModalOpen(true);
   };
 
+  // Find the CEO Agent's status from the general agentStatuses array
+  const currentCEOAgentStatus = agentStatuses.find(s => s.name === "CEO Agent") || ceoAgentStatus; // Fallback to default if not found
+
   // Props for CEOAgentHeader
   const currentRunway = `${metrics.runway} months`;
   const currentMrr = `$${metrics.mrr.toLocaleString()}`;
@@ -132,7 +136,7 @@ const CEOAgent: React.FC = () => {
         runway={currentRunway}
         mrr={currentMrr}
         growthScore={currentGrowthScore}
-        agentStatus={ceoAgentStatus}
+        agentStatus={currentCEOAgentStatus}
       />
 
       {/* CEO Report Generation Wizard */}
