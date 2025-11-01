@@ -29,16 +29,20 @@
     {
       "parameters": {
         "url": "https://api.nanobanana.com/generate-image",
-        "authentication": "none",
+        "authentication": "headerAuth",
         "sendBody": "json",
         "jsonBody": "={\n  \"prompt\": \"{{$json.imagePrompt}}\",\n  \"style\": \"{{$json.imageStyle || 'abstract'}}\",\n  \"color_scheme\": \"{{$json.colorScheme || 'vibrant'}}\"\n}",
+        "headerAuth": {
+          "name": "x-api-key",
+          "value": "{{YOUR_NANO_BANANA_API_KEY}}"
+        },
         "options": {}
       },
       "name": "Nano Banana (Generate Image)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 3,
       "id": "nano-banana-image-gen",
-      "notesInFlow": "Replace with your actual Nano Banana API endpoint and authentication. This is a placeholder."
+      "notesInFlow": "Replace '{{YOUR_NANO_BANANA_API_KEY}}' with your actual Nano Banana API key. For better security, store this as an n8n credential or environment variable."
     },
     {
       "parameters": {
