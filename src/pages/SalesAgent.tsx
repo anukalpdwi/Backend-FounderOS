@@ -6,6 +6,7 @@ import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateLeads } from '@/lib/api';
 import { format, isThisWeek, isToday } from 'date-fns';
 import { iconMap } from '@/config/iconMap'; // Import iconMap
+import { Card } from '@/components/ui/card'; // Import Card component
 
 // New Sales Agent Components
 import SalesHeader from '@/components/agents/sales/SalesHeader';
