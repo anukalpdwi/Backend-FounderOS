@@ -2,15 +2,16 @@ import React from 'react';
 import { useAppStore } from '@/lib/store';
 import { format } from 'date-fns';
 import { useUser } from '@clerk/clerk-react';
-import { AgentCard, QuickStatsBar } from '@/components/dashboard';
+import { AgentCard, QuickStatsBar, QuickActionsPanel } from '@/components/dashboard'; // Import QuickActionsPanel
 import { ActivityTimeline } from '@/components/common';
 import { MadeWithDyad } from '@/components/made-with-dyad';
 import { Rocket } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TodaysFocusPanel } from '@/components/ceo'; // Import TodaysFocusPanel
 
 const Index: React.FC = () => {
   const { user } = useUser();
-  const { agentActionCards, activities, isLoading } = useAppStore();
+  const { agentActionCards, activities, isLoading, priorities, dismissPriority } = useAppStore(); // Get priorities and dismissPriority
   const totalTasksToday = activities.filter(activity => format(activity.timestamp, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')).length;
 
   const userName = user?.firstName || user?.username || "Founder";
@@ -63,36 +64,61 @@ const Index: React.FC = () => {
           )}
         </div>
 
-        {/* Right Column: Activity Feed */}
-        <div className="lg:col-span-1">
+        {/* Right Column: Activity Feed, Today's Focus, Quick Actions */}
+        <div className="lg:col-span-1 flex flex-col gap-6">
           {isLoading ? (
-            <div className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
-              <div className="p-4 border-b border-gray-700">
-                <Skeleton className="h-6 w-1/2 bg-gray-700" />
+            <>
+              <div className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[300px] flex flex-col">
+                <div className="p-4 border-b border-gray-700">
+                  <Skeleton className="h-6 w-1/2 bg-gray-700" />
+                </div>
+                <div className="flex-1 p-4 space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} className="h-[80px] bg-gray-700 rounded-lg" />
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-3 gap-4 p-4 border-b border-gray-700">
-                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
-                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
-                <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+              <div className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[450px] flex flex-col">
+                <div className="p-4 border-b border-gray-700">
+                  <Skeleton className="h-6 w-1/2 bg-gray-700" />
+                </div>
+                <div className="flex-1 p-4 space-y-4">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-16 bg-gray-700 rounded-lg" />
+                  ))}
+                </div>
               </div>
-              <div className="flex-1 px-6 py-4 space-y-4">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="flex items-start space-x-4">
-                    <div className="flex flex-col items-center pt-1">
-                      <Skeleton className="h-3 w-3 rounded-full bg-gray-700" />
-                      <Skeleton className="w-0.5 h-16 bg-gray-700 my-1" />
+              <div className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-[400px] flex flex-col">
+                <div className="p-4 border-b border-gray-700">
+                  <Skeleton className="h-6 w-1/2 bg-gray-700" />
+                </div>
+                <div className="grid grid-cols-3 gap-4 p-4 border-b border-gray-700">
+                  <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+                  <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+                  <Skeleton className="h-[60px] bg-gray-700 rounded-lg" />
+                </div>
+                <div className="flex-1 px-6 py-4 space-y-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-start space-x-4">
+                      <div className="flex flex-col items-center pt-1">
+                        <Skeleton className="h-3 w-3 rounded-full bg-gray-700" />
+                        <Skeleton className="w-0.5 h-16 bg-gray-700 my-1" />
+                      </div>
+                      <div className="flex-1 p-4 bg-gray-800 rounded-lg space-y-2">
+                        <Skeleton className="h-4 w-3/4 bg-gray-700" />
+                        <Skeleton className="h-3 w-1/2 bg-gray-700" />
+                      </div>
                     </div>
-                    <div className="flex-1 p-4 bg-gray-800 rounded-lg space-y-2">
-                      <Skeleton className="h-4 w-3/4 bg-gray-700" />
-                      <Skeleton className="h-3 w-1/2 bg-gray-700" />
-                      <Skeleton className="h-3 w-1/4 bg-gray-700" />
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            </>
           ) : (
-            <ActivityTimeline activities={activities} />
+            <>
+              <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} />
+              <QuickActionsPanel />
+              <ActivityTimeline activities={activities} />
+            </>
           )}
         </div>
       </div>
