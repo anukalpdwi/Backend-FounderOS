@@ -8,6 +8,7 @@ import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle
 // Helper to generate random data
 const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const getRandomElement = (arr: any[]) => arr[Math.floor(Math.random() * arr.length)];
+const generateUUID = () => crypto.randomUUID(); // Use crypto.randomUUID() for proper UUIDs
 
 export async function generateLeads(criteria: LeadCriteria): Promise<{ success: true; message: string; data: GeneratedLead[] }> {
   console.log(`Calling proxy to generate ${criteria.numberOfLeads} leads for ${criteria.industry}.`);
@@ -37,7 +38,7 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
       const industry = criteria.industry === 'Other' ? getRandomElement(['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI']) : criteria.industry;
 
       return {
-        id: `lead-${Date.now()}-${i}`, // Generate unique ID
+        id: generateUUID(), // Generate unique ID
         company_name: n8nLead.companyName,
         contact_name: n8nLead.decisionMakers?.[0]?.name || 'N/A',
         email: n8nLead.decisionMakers?.[0]?.email || `contact${i}@${n8nLead.companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
@@ -106,7 +107,7 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
       const funding = criteria.fundingStage || getRandomElement(fundingStages);
 
       return {
-        id: `lead-${Date.now()}-${i}`,
+        id: generateUUID(),
         company_name: companyName,
         contact_name: contactName,
         email: `${contactName.toLowerCase().replace(' ', '.')}${i}@${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
@@ -241,7 +242,7 @@ export async function generateContent(
     console.error("Error calling proxy for content generation:", error);
     // Fallback to a simulated response if API call fails or for local dev without N8n
     const simulatedContent: Omit<Content, 'id'> = {
-      id: `content-${Date.now()}`, // Generate ID for fallback
+      id: generateUUID(), // Generate ID for fallback
       title: topic,
       content_type: contentType,
       status: 'draft',
@@ -355,7 +356,7 @@ This report provides a comprehensive overview of the company's financial perform
   `;
 
   const newReport: Omit<Report, 'id'> = {
-    id: `report-${Date.now()}`, // Generate ID for new report
+    id: generateUUID(), // Generate ID for new report
     report_type: reportType,
     report_period: reportPeriod,
     content: reportContent,
@@ -385,7 +386,7 @@ export async function postJob(jobDetails: { title: string; department: string; l
   console.log(`Posting new job: "${jobDetails.title}" via Supabase.`);
 
   const newJobPosting = {
-    id: `job-${Date.now()}`, // Generate ID for new job posting
+    id: generateUUID(), // Generate ID for new job posting
     title: jobDetails.title,
     department: jobDetails.department,
     location: jobDetails.location,
@@ -465,7 +466,7 @@ Review of internal processes and identification of areas for improvement in rela
   `;
 
   const newCEOReport = {
-    id: `ceo-report-${Date.now()}`, // Generate ID for new CEO report
+    id: generateUUID(), // Generate ID for new CEO report
     summary: summary,
     key_insights: keyInsights,
     action_items: actionItems,
