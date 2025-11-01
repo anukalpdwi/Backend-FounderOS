@@ -310,10 +310,11 @@ const CMOAgent: React.FC = () => {
   };
 
   // Calculate quick stats for header
-  const postsThisWeek = cmoContentLibrary.filter(
+  const publishedContentThisWeek = cmoContentLibrary.filter(
     (content) => content.status === 'published' && content.scheduled_date &&
       isThisWeek(content.scheduled_date, { weekStartsOn: 1 })
-  ).length;
+  );
+  const postsThisWeek = publishedContentThisWeek.length;
 
   const totalImpressions = cmoContentLibrary.reduce((sum, content) =>
     sum + (content.performance_metrics.views || 0), 0
@@ -434,8 +435,6 @@ const CMOAgent: React.FC = () => {
         {/* Right Sidebar */}
         <div className="lg:col-span-1">
           <CMOSidebar
-            contentLibrary={cmoContentLibrary}
-            performanceInsights={cmoPerformanceInsights}
             onViewFullCalendar={handleViewFullCalendar}
             onEditScheduledContent={handleEditScheduledContent}
             onCancelScheduledContent={handleCancelScheduledContent}
