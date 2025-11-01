@@ -24,11 +24,11 @@ const AutoScrollingScrollArea = React.forwardRef<
           const viewport = scrollAreaRef.current.querySelector('[data-radix-scroll-area-viewport]');
           if (viewport) {
             // DEBUG LOGS
-            console.log('AutoScrollingScrollArea Debug:');
-            console.log('  scrollHeight:', viewport.scrollHeight);
-            console.log('  clientHeight:', viewport.clientHeight);
-            console.log('  scrollTop:', viewport.scrollTop);
-            console.log('  isOverflowing:', viewport.scrollHeight > viewport.clientHeight);
+            // console.log('AutoScrollingScrollArea Debug:');
+            // console.log('  scrollHeight:', viewport.scrollHeight);
+            // console.log('  clientHeight:', viewport.clientHeight);
+            // console.log('  scrollTop:', viewport.scrollTop);
+            // console.log('  isOverflowing:', viewport.scrollHeight > viewport.clientHeight);
 
             if (viewport.scrollHeight > viewport.clientHeight) { // Only scroll if there's actual overflow
               if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight) {
@@ -42,7 +42,7 @@ const AutoScrollingScrollArea = React.forwardRef<
               viewport.scrollTop = 0;
             }
           } else {
-            console.log('AutoScrollingScrollArea Debug: Viewport element not found.');
+            // console.log('AutoScrollingScrollArea Debug: Viewport element not found.');
           }
         }
       }, intervalTime);
@@ -58,7 +58,7 @@ const AutoScrollingScrollArea = React.forwardRef<
   return (
     <ScrollArea
       ref={scrollAreaRef} // Pass ref to the ScrollArea root
-      className={cn("relative", className)} // Removed h-full w-full from here
+      className={cn("relative h-full", className)} // Added h-full here
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       {...props}
