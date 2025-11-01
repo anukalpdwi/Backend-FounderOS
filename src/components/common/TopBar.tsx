@@ -8,10 +8,16 @@ import { UserButton } from '@clerk/clerk-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button'; // Import Button
 import { useAppStore } from '@/lib/store'; // Import useAppStore
+import { showSuccess } from '@/utils/toast'; // Import showSuccess
 
 const TopBar: React.FC = () => {
   const location = useLocation();
   const { setSidebarOpen } = useAppStore(); // Get setSidebarOpen
+
+  const handleViewNotifications = () => {
+    showSuccess("Opening notifications panel! (Simulated)");
+    // In a real app, this would open a notifications modal or page
+  };
 
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between h-16 px-4 md:px-6 bg-white/10 backdrop-blur-lg border-b border-gray-700">
@@ -46,7 +52,7 @@ const TopBar: React.FC = () => {
       <div className="flex items-center space-x-2 sm:space-x-4">
         {/* Notification Bell */}
         <div className="relative">
-          <Bell className="h-5 w-5 text-gray-300 hover:text-white cursor-pointer" />
+          <Bell className="h-5 w-5 text-gray-300 hover:text-white cursor-pointer" onClick={handleViewNotifications} />
           <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 rounded-full text-xs">
             3
           </Badge>
