@@ -52,7 +52,7 @@ const CEOAgent: React.FC = () => {
 
 
   // For now, use the latest report from the store if no wizard-generated report
-  const latestReportFromStore = ceoReports[0];
+  const latestReportFromStore = ceoReports[0]; // Always get the most recent report
 
   const handleStartReportGeneration = () => {
     setCeoWizardStep(1); // Move to Report Criteria Form
@@ -121,12 +121,17 @@ const CEOAgent: React.FC = () => {
     setIsReportPreviewModalOpen(true);
   };
 
+  // Props for CEOAgentHeader
+  const currentRunway = `${metrics.runway} months`;
+  const currentMrr = `$${metrics.mrr.toLocaleString()}`;
+  const currentGrowthScore = `${metrics.growthScore}/100`;
+
   return (
     <div className="min-h-full">
       <CEOAgentHeader
-        runway={`${metrics.runway} months`}
-        mrr={`$${metrics.mrr.toLocaleString()}`}
-        growthScore={`${metrics.growthScore}/100`}
+        runway={currentRunway}
+        mrr={currentMrr}
+        growthScore={currentGrowthScore}
         agentStatus={ceoAgentStatus}
       />
 
