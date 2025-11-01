@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import MessageDisplay from './MessageDisplay';
 import { ChatMessage, UserMessage, AssistantMessage, Action, ChatQuickActionCard, LeadCriteria, Content, JobPosting, Report, CEOReport } from '@/types';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns'; // Added formatDistanceToNow
 import { showSuccess, showError } from '@/utils/toast';
 import { generateLeads, generateContent, postJob, generateReport, generateCEOReport } from '@/lib/api'; // Import API functions
 import { useNavigate } from 'react-router-dom';
@@ -35,20 +35,6 @@ const welcomeQuickActions: ChatQuickActionCard[] = [
   { label: "Creative", icon: Palette, message: "Design an ad" },
   { label: "Finance", icon: DollarSign, message: "What's my runway?" },
 ];
-
-// Mock quick reply pills
-const quickReplyPills = [
-  "Yes, do it", "Not yet", "Tell me more",
-  "Generate more", "Try again", "Show me",
-];
-
-interface ConversationContext {
-  lastIntent: string | null;
-  entities: Map<string, any>;
-  pendingTasks: string[]; // For multi-step tasks
-  awaitingConfirmation: boolean;
-  confirmationDetails: any;
-}
 
 const UniversalChat: React.FC = () => {
   const navigate = useNavigate();
@@ -77,6 +63,11 @@ const UniversalChat: React.FC = () => {
     selectedVoice, // From store
     metrics, // For runway
     activities, // For history
+    setSalesWizardStep, // Sales wizard
+    setCmoWizardStep, // CMO wizard
+    setHrWizardStep, // HR wizard
+    setCfoWizardStep, // CFO wizard
+    setCeoWizardStep, // CEO wizard
   } = useAppStore();
 
   const [messageInput, setMessageInput] = useState('');
@@ -223,7 +214,7 @@ const UniversalChat: React.FC = () => {
     if (lowerMessage.includes('clear')) return 'clear_chat';
     if (lowerMessage.includes('cancel')) return 'cancel_task';
     if (lowerMessage.includes('settings')) return 'settings';
-    if (lowerMessage.includes('social media post') || lowerMessage.includes('create post') || lowerMessage.includes('tweet') || lowerMessage.includes('linkedin post')) return 'content_creation';
+    if (lowerMessage.includes('social media post') || lowerMessage.includes('create post') || lowerMessage.includes('tweet') || lowerMessage.includes('linkedin post') || lowerMessage.includes('content')) return 'content_creation';
     if (lowerMessage.includes('generate leads') || lowerMessage.includes('find leads') || lowerMessage.includes('prospects')) return 'lead_generation';
     if (lowerMessage.includes('post job') || lowerMessage.includes('hire') || lowerMessage.includes('recruit')) return 'hiring';
     if (lowerMessage.includes('schedule meeting') || lowerMessage.includes('book meeting') || lowerMessage.includes('calendar')) return 'scheduling';
@@ -248,7 +239,7 @@ const UniversalChat: React.FC = () => {
 
     const industryMatch = lowerMessage.match(/(saas|healthcare|e-commerce|fintech|ai|real estate|education|manufacturing|professional services)\s*leads?/);
     if (industryMatch) {
-      entities.set('industry', industryMatch[1].toUpperCase());
+      entities.set('industry', industryMatch[1].charAt(0).toUpperCase() + industryMatch[1].slice(1));
     }
 
     const emailMatch = lowerMessage.match(/[\w.-]+@[\w.-]+\.\w+/);
@@ -261,13 +252,33 @@ const UniversalChat: React.FC = () => {
       entities.set('date', dateMatch[0]);
     }
 
+    const jobTitleMatch = lowerMessage.match(/(?:post a new job for |post a job for |job title is |looking for a )([\w\s]+?)(?: position| role| job|$)/);
+    if (jobTitleMatch) {
+      entities.set('job_title', jobTitleMatch[1].trim());
+    }
+
+    const experienceLevelMatch = lowerMessage.match(/(junior|mid-level|mid|senior)\s*(?:engineer|developer|designer|manager|position|role)/);
+    if (experienceLevelMatch) {
+      entities.set('experience_level', experienceLevelMatch[1].replace('-level', ''));
+    }
+
+    const reportPeriodMatch = lowerMessage.match(/(daily|weekly|monthly|quarterly|annual)\s*(?:report)?/);
+    if (reportPeriodMatch) {
+      entities.set('report_period', reportPeriodMatch[1].charAt(0).toUpperCase() + reportPeriodMatch[1].slice(1));
+    }
+
+    const reportFocusMatch = lowerMessage.match(/(overall performance|financial health|growth opportunities|operational efficiency|market position|revenue analysis|expense breakdown|cash flow|profitability|budget variance)/);
+    if (reportFocusMatch) {
+      entities.set('report_focus', reportFocusMatch[1].charAt(0).toUpperCase() + reportFocusMatch[1].slice(1));
+    }
+
     return entities;
   };
 
   // --- Jarvis Response Simulation ---
   const simulateJarvisResponse = useCallback(async (userQuery: string): Promise<AssistantMessage> => {
     setIsSending(true);
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate AI processing time
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate AI processing time
 
     let responseContent = "I'm still learning, but I'm here to help! Could you rephrase that?";
     let responseType: AssistantMessage['type'] = 'text';
@@ -347,8 +358,6 @@ You can also ask quick phrases like "What's my runway?" or "Post something."`;
           break;
         case 'settings':
           setChatOpen(true); // Ensure chat is open
-          // This would typically open a modal or navigate to settings.
-          // For now, we'll just acknowledge. The ChatSettingsDropdown is already in the header.
           responseContent = "Opening chat settings. You can find them in the top right corner of this chat window.";
           break;
         default:
@@ -397,222 +406,211 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
     }
 
     // --- Multi-step Task Handling ---
-    if (newContext.pendingTasks.length === 0) {
-      const tasksDetected: string[] = [];
-      if (lowerQuery.includes('linkedin post')) tasksDetected.push('linkedin_post');
-      if (lowerQuery.includes('generate an ad')) tasksDetected.push('generate_ad');
-      if (lowerQuery.includes('schedule a meeting')) tasksDetected.push('schedule_meeting');
+    // If a task is pending, try to fulfill it with current input
+    if (newContext.pendingTasks.length > 0) {
+      const currentPendingTask = newContext.pendingTasks[0];
 
-      if (tasksDetected.length > 1) {
-        newContext.pendingTasks = tasksDetected;
-        responseContent = `I'll help you with all ${tasksDetected.length} tasks!
-Let me break this down:
-${tasksDetected.map((task, i) => `${i + 1}. ${task.replace(/_/g, ' ')}`).join('\n')}
-Starting with the ${tasksDetected[0].replace(/_/g, ' ')}...`;
-        setConversationContext(newContext);
-        // Fall through to handle the first task
+      if (currentPendingTask === 'content_creation_topic') {
+        newContext.entities.set('content_creation_topic_value', userQuery);
+        newContext.pendingTasks.shift(); // Remove topic request
+        newContext.pendingTasks.unshift('content_creation_type'); // Next, ask for type
+        responseContent = `Got it! So, "${userQuery}". What type of content are you looking for? (e.g., "social media post", "blog post", "email campaign")`;
+      } else if (currentPendingTask === 'content_creation_type') {
+        const contentTypeMatch = lowerQuery.match(/(social media post|blog post|email campaign|video script|twitter thread)/);
+        if (contentTypeMatch) {
+          const contentType = contentTypeMatch[1].replace(/\s/g, '_') as Content['content_type'];
+          newContext.entities.set('content_creation_type_value', contentType);
+          newContext.pendingTasks.shift(); // Remove type request
+          responseContent = `Okay, a ${contentType.replace(/_/g, ' ')}. I'll take you to the CMO Agent to finalize the details and generate the draft.`;
+          responseActions = [{ label: "Go to CMO Agent", onClick: () => { setCmoWizardStep(2); setChatOpen(false); navigate('/cmoagent'); } }];
+          setChatOpen(false); // Close chat when navigating to agent page
+          setCmoWizardStep(2); // Set CMO wizard to form step
+          navigate('/cmoagent');
+          addActivity({
+            id: `chat-cmo-init-${Date.now()}`,
+            agent: 'CMO Agent',
+            action: `Initiated ${contentType.replace(/_/g, ' ')} creation`,
+            details: `Topic: ${newContext.entities.get('content_creation_topic_value')}`,
+            status: 'success',
+            timestamp: new Date(),
+            agentIcon: Megaphone,
+            agentColor: 'bg-purple-500',
+            actionType: 'post',
+          });
+        } else {
+          responseContent = "I didn't quite catch the content type. Please specify: 'social media post', 'blog post', 'email campaign', 'video script', or 'twitter thread'.";
+        }
+      } else if (currentPendingTask === 'lead_generation_industry') {
+        const industry = entities.get('industry');
+        if (industry) {
+          newContext.entities.set('lead_generation_industry_value', industry);
+          newContext.pendingTasks.shift(); // Remove industry request
+          newContext.pendingTasks.unshift('lead_generation_count'); // Next, ask for count
+          responseContent = `Great! You're targeting the ${industry} industry. How many leads should I generate? (e.g., "20 leads")`;
+        } else {
+          responseContent = "I couldn't identify the industry. Please tell me which industry you're targeting (e.g., 'SaaS', 'Healthcare').";
+        }
+      } else if (currentPendingTask === 'lead_generation_count') {
+        const count = entities.get('count');
+        if (count) {
+          newContext.entities.set('lead_generation_count_value', count);
+          newContext.pendingTasks.shift(); // Remove count request
+          responseContent = `Understood! I'll generate ${count} leads for the ${newContext.entities.get('lead_generation_industry_value')} industry. I'll take you to the Sales Agent to start the process.`;
+          responseActions = [{ label: "Go to Sales Agent", onClick: () => { setSalesWizardStep(1); setChatOpen(false); navigate('/salesagent'); } }];
+          setChatOpen(false); // Close chat when navigating to agent page
+          setSalesWizardStep(1); // Set Sales wizard to form step
+          navigate('/salesagent');
+          addActivity({
+            id: `chat-sales-init-${Date.now()}`,
+            agent: 'Sales Agent',
+            action: `Initiated lead generation for ${newContext.entities.get('lead_generation_industry_value')}`,
+            details: `Target: ${count} leads`,
+            status: 'success',
+            timestamp: new Date(),
+            agentIcon: Target,
+            agentColor: 'bg-fos-blue',
+            actionType: 'lead_gen',
+          });
+        } else {
+          responseContent = "Please specify the number of leads you'd like to generate.";
+        }
+      } else if (currentPendingTask === 'hiring_job_title') {
+        const jobTitle = entities.get('job_title');
+        if (jobTitle) {
+          newContext.entities.set('hiring_job_title_value', jobTitle);
+          newContext.pendingTasks.shift(); // Remove job title request
+          newContext.pendingTasks.unshift('hiring_experience_level'); // Next, ask for experience level
+          responseContent = `Okay, a "${jobTitle}" position. What experience level are you looking for? (e.g., "junior", "mid-level", "senior")`;
+        } else {
+          responseContent = "What is the exact job title you want to post?";
+        }
+      } else if (currentPendingTask === 'hiring_experience_level') {
+        const experienceLevel = entities.get('experience_level');
+        if (experienceLevel) {
+          newContext.entities.set('hiring_experience_level_value', experienceLevel);
+          newContext.pendingTasks.shift(); // Remove experience level request
+          responseContent = `Got it, a ${experienceLevel} ${newContext.entities.get('hiring_job_title_value')} position. I'll take you to the HR Agent to finalize the job posting details.`;
+          responseActions = [{ label: "Go to HR Agent", onClick: () => { setHrWizardStep(1); setChatOpen(false); navigate('/hragent'); } }];
+          setChatOpen(false); // Close chat when navigating to agent page
+          setHrWizardStep(1); // Set HR wizard to form step
+          navigate('/hragent');
+          addActivity({
+            id: `chat-hr-init-${Date.now()}`,
+            agent: 'HR Agent',
+            action: `Initiated job posting for ${newContext.entities.get('hiring_job_title_value')}`,
+            details: `Experience: ${experienceLevel}`,
+            status: 'success',
+            timestamp: new Date(),
+            agentIcon: Briefcase,
+            agentColor: 'bg-orange-500',
+            actionType: 'job_post',
+          });
+        } else {
+          responseContent = "Please specify the experience level: 'junior', 'mid-level', or 'senior'.";
+        }
+      } else if (currentPendingTask === 'generate_financial_report_period') {
+        const reportPeriod = entities.get('report_period');
+        if (reportPeriod) {
+          newContext.entities.set('generate_financial_report_period_value', reportPeriod);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('generate_financial_report_focus');
+          responseContent = `Okay, a ${reportPeriod} report. What should be the main focus? (e.g., 'Overall Performance', 'Expense Breakdown')`;
+        } else {
+          responseContent = "Please specify the report period (e.g., 'Monthly', 'Quarterly').";
+        }
+      } else if (currentPendingTask === 'generate_financial_report_focus') {
+        const reportFocus = entities.get('report_focus');
+        if (reportFocus) {
+          newContext.entities.set('generate_financial_report_focus_value', reportFocus);
+          newContext.pendingTasks.shift();
+          responseContent = `Understood! I'll generate a ${newContext.entities.get('generate_financial_report_period_value')} financial report focusing on ${reportFocus}. I'll take you to the CFO Agent to view it.`;
+          responseActions = [{ label: "Go to CFO Agent", onClick: () => { setCfoWizardStep(1); setChatOpen(false); navigate('/cfoagent'); } }];
+          setChatOpen(false);
+          setCfoWizardStep(1);
+          navigate('/cfoagent');
+          addActivity({
+            id: `chat-cfo-init-${Date.now()}`,
+            agent: 'CFO Agent',
+            action: `Initiated financial report generation`,
+            details: `Period: ${newContext.entities.get('generate_financial_report_period_value')} • Focus: ${reportFocus}`,
+            status: 'success',
+            timestamp: new Date(),
+            agentIcon: FileText,
+            agentColor: 'bg-fos-green',
+            actionType: 'finance',
+          });
+        } else {
+          responseContent = "What should be the main focus of the report? (e.g., 'Overall Performance', 'Expense Breakdown')";
+        }
+      } else if (currentPendingTask === 'generate_ceo_report_period') {
+        const reportPeriod = entities.get('report_period');
+        if (reportPeriod) {
+          newContext.entities.set('generate_ceo_report_period_value', reportPeriod);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('generate_ceo_report_focus');
+          responseContent = `Okay, a ${reportPeriod} CEO report. What should be the main focus? (e.g., 'Overall Performance', 'Growth Opportunities')`;
+        } else {
+          responseContent = "Please specify the report period (e.g., 'Quarterly', 'Annual').";
+        }
+      } else if (currentPendingTask === 'generate_ceo_report_focus') {
+        const reportFocus = entities.get('report_focus');
+        if (reportFocus) {
+          newContext.entities.set('generate_ceo_report_focus_value', reportFocus);
+          newContext.pendingTasks.shift();
+          responseContent = `Understood! I'll generate a ${newContext.entities.get('generate_ceo_report_period_value')} CEO report focusing on ${reportFocus}. I'll take you to the CEO Agent to view it.`;
+          responseActions = [{ label: "Go to CEO Agent", onClick: () => { setCeoWizardStep(1); setChatOpen(false); navigate('/ceoagent'); } }];
+          setChatOpen(false);
+          setCeoWizardStep(1);
+          navigate('/ceoagent');
+          addActivity({
+            id: `chat-ceo-report-init-${Date.now()}`,
+            agent: 'CEO Agent',
+            action: `Initiated CEO report generation`,
+            details: `Period: ${newContext.entities.get('generate_ceo_report_period_value')} • Focus: ${reportFocus}`,
+            status: 'success',
+            timestamp: new Date(),
+            agentIcon: FileText,
+            agentColor: 'bg-fos-blue',
+            actionType: 'other',
+          });
+        } else {
+          responseContent = "What should be the main focus of the CEO report? (e.g., 'Overall Performance', 'Growth Opportunities')";
+        }
       }
-    }
+    } else { // No pending tasks, process new intent
+      switch (intent) {
+        case 'content_creation':
+          responseContent = "Great! What topic should we cover for your content?";
+          newContext.pendingTasks.push('content_creation_topic');
+          break;
 
-    // Process current task from pendingTasks or new intent
-    const currentTask = newContext.pendingTasks.length > 0 ? newContext.pendingTasks[0] : intent;
-
-    switch (currentTask) {
-      case 'content_creation':
-      case 'linkedin_post': // Specific multi-step task
-        if (newContext.entities.get('content_creation_topic')) {
-          responseContent = "Perfect! Give me a moment to create a compelling post...";
-          responseType = 'progress';
-          progress = 0;
-          status = 'pending';
-          const progressMessageId = `progress-${Date.now()}`;
-          addChatMessage({ id: progressMessageId, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, progress, status });
-
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          for (let p = 20; p <= 100; p += 20) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            addChatMessage({ id: progressMessageId, role: 'assistant', content: `Generating content... ${p}%`, timestamp: new Date(), type: 'progress', progress: p, status: p === 100 ? 'success' : 'pending' }, true);
-          }
-
-          responseContent = `Done! Here's what I created:
-'5 AI Tools That Will 10x Your Productivity 🚀
-
-1. ChatGPT - Writing & brainstorming
-2. Midjourney - Visual content
-3. Notion AI - Note-taking
-4. Jasper - Marketing copy
-5. Descript - Video editing
-
-Which one are you using? 👇'`;
-          responseType = 'image'; // Simulate a Twitter preview card with an image
-          imageUrl = 'https://via.placeholder.com/600x300?text=LinkedIn+Post+Preview';
-          responseActions = [
-            { label: "Post Now", onClick: () => handleSendMessage("Post this LinkedIn content now") },
-            { label: "Edit", onClick: () => handleSendMessage("Edit this LinkedIn content") },
-            { label: "Regenerate", onClick: () => handleSendMessage("Regenerate this LinkedIn content") },
-          ];
-          if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
-        } else {
-          responseContent = "Great! I'll create a LinkedIn post for you.\n\nWhat topic should we cover?";
-          newContext.entities.set('content_creation_topic', true); // Mark that we've asked for topic
-        }
-        break;
-
-      case 'lead_generation':
-        if (newContext.entities.get('lead_generation_industry') && newContext.entities.get('lead_generation_count')) {
-          const numLeads = entities.get('count') || newContext.entities.get('lead_generation_count');
-          const industry = entities.get('industry') || newContext.entities.get('lead_generation_industry');
-          responseContent = `Got it! Searching for ${numLeads} ${industry} companies...`;
-          responseType = 'progress';
-          progress = 0;
-          status = 'pending';
-          const progressMessageId = `progress-${Date.now()}`;
-          addChatMessage({ id: progressMessageId, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, progress, status });
-
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          for (let p = 20; p <= 100; p += 20) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            addChatMessage({ id: progressMessageId, role: 'assistant', content: `Searching... ${p}%`, timestamp: new Date(), type: 'progress', progress: p, status: p === 100 ? 'success' : 'pending' }, true);
-          }
-
-          const criteria: LeadCriteria = {
-            industry,
-            companySize: 'small', // Simplified for chat demo
-            location: 'Worldwide',
-            decisionMakerTitles: ['CEO/Founder'],
-            numberOfLeads: numLeads,
-          };
-          const generated = await generateLeads(criteria);
-          setGeneratedLeads(generated.data);
-
-          responseContent = `✓ Found ${numLeads} qualified leads!\nAverage lead score: 76/100\n\nTop companies:\n• TechCorp (Score: 92)\n• DataPro (Score: 88)\n• CloudSys (Score: 85)`;
-          responseType = 'text';
-          responseActions = [
-            { label: "View All Leads", onClick: () => navigate('/salesagent') },
-            { label: "Send Emails", onClick: () => handleSendMessage("Send emails to these leads") },
-          ];
-          if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
-        } else if (newContext.entities.get('lead_generation_industry')) {
-          responseContent = `How many leads are you looking for in the ${newContext.entities.get('lead_generation_industry')} industry?`;
-          newContext.entities.set('lead_generation_count', true);
-        } else {
+        case 'lead_generation':
           responseContent = "I'll find new leads for you! What industry are you targeting?";
-          newContext.entities.set('lead_generation_industry', true);
-        }
-        break;
+          newContext.pendingTasks.push('lead_generation_industry');
+          break;
 
-      case 'hiring':
-      case 'post_job': // Specific multi-step task
-        if (newContext.entities.get('job_title') && newContext.entities.get('experience_level')) {
-          const jobTitle = newContext.entities.get('job_title');
-          const experienceLevel = newContext.entities.get('experience_level');
-          responseContent = `Creating job description for ${experienceLevel} ${jobTitle}...`;
-          responseType = 'progress';
-          progress = 0;
-          status = 'pending';
-          const progressMessageId = `progress-${Date.now()}`;
-          addChatMessage({ id: progressMessageId, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, progress, status });
-
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          for (let p = 20; p <= 100; p += 20) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            addChatMessage({ id: progressMessageId, role: 'assistant', content: `Drafting description... ${p}%`, timestamp: new Date(), type: 'progress', progress: p, status: p === 100 ? 'success' : 'pending' }, true);
-          }
-
-          const newJob: JobPosting = {
-            id: `job-${Date.now()}`,
-            title: jobTitle,
-            department: 'Engineering', // Simplified
-            location: 'Remote', // Simplified
-            experience_level: experienceLevel,
-            description: `We're looking for a talented ${experienceLevel} ${jobTitle} to join our growing team...`,
-            applications_count: 0,
-            posted_date: new Date(),
-            status: 'open',
-          };
-          addJobPosting(newJob);
-          setPostedJobDetails(newJob);
-
-          responseContent = `✓ Job posted for ${jobTitle}!\n\nApplications will start coming in soon. I'll screen resumes and show you the best candidates.`;
-          responseActions = [
-            { label: "View Job Postings", onClick: () => navigate('/hragent') },
-            { label: "Post Another Job", onClick: () => handleSendMessage("Post another job") },
-          ];
-          if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
-        } else if (newContext.entities.get('job_title')) {
-          responseContent = `What experience level are you looking for for a ${newContext.entities.get('job_title')}? (Junior, Mid-level, Senior)`;
-          newContext.entities.set('experience_level', true);
-        } else {
+        case 'hiring':
           responseContent = "I can help you post a new job! What's the job title?";
-          newContext.entities.set('job_title', true);
-        }
-        break;
+          newContext.pendingTasks.push('hiring_job_title');
+          break;
 
-      case 'scheduling':
-      case 'schedule_meeting': // Specific multi-step task
-        if (newContext.entities.get('meeting_topic') && newContext.entities.get('meeting_recipient') && newContext.entities.get('meeting_date')) {
-          responseContent = `Perfect! Creating meeting...\n\n✓ Meeting scheduled:\n• With: ${newContext.entities.get('meeting_recipient')}\n• When: ${newContext.entities.get('meeting_date')}\n• Topic: ${newContext.entities.get('meeting_topic')}\n• Duration: 1 hour (default)\n\nCalendar invite sent!`;
-          responseActions = [
-            { label: "View Calendar", onClick: () => navigate('/ceodashboard') },
-            { label: "Prepare Agenda", onClick: () => handleSendMessage("Prepare agenda for meeting") },
-          ];
-          if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
-        } else if (newContext.entities.get('meeting_recipient') && newContext.entities.get('meeting_date')) {
-          responseContent = `And when should we schedule it? (e.g., "tomorrow at 2 PM")`;
-          newContext.entities.set('meeting_date', true);
-        } else {
+        case 'scheduling':
           responseContent = "I can schedule a meeting for you. Who should I schedule it with?";
-          newContext.entities.set('meeting_recipient', entities.get('email') || 'john@example.com');
-        }
-        break;
+          newContext.entities.set('meeting_recipient', entities.get('email') || 'john@example.com'); // Pre-fill if email found
+          newContext.pendingTasks.push('scheduling_recipient'); // Simplified for now
+          break;
 
-      case 'creative_design':
-      case 'generate_ad': // Specific multi-step task
-        if (newContext.entities.get('ad_product') && newContext.entities.get('ad_benefit') && newContext.entities.get('ad_style')) {
-          responseContent = "Creating 3 ad variations for you...";
-          responseType = 'progress';
-          progress = 0;
-          status = 'pending';
-          const progressMessageId = `progress-${Date.now()}`;
-          addChatMessage({ id: progressMessageId, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, progress, status });
-
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          for (let p = 33; p <= 100; p += 33) {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            addChatMessage({ id: progressMessageId, role: 'assistant', content: `Generating ads... ${p}%`, timestamp: new Date(), type: 'progress', progress: p, status: p >= 100 ? 'success' : 'pending' }, true);
-          }
-
-          responseContent = `Done! Here are your ads for "${newContext.entities.get('ad_product')}":
-Ad 1: Gradient background with bold text
-Ad 2: Clean minimal with product screenshot
-Ad 3: Dynamic illustration style`;
-          responseType = 'image';
-          imageUrl = 'https://via.placeholder.com/400x200?text=AI+Ad+Designs';
-          responseActions = [
-            { label: "Use Ad 1", onClick: () => handleSendMessage("Use Ad 1") },
-            { label: "Use Ad 2", onClick: () => handleSendMessage("Use Ad 2") },
-            { label: "Use Ad 3", onClick: () => handleSendMessage("Use Ad 3") },
-            { label: "Regenerate", onClick: () => handleSendMessage("Regenerate ads") },
-          ];
-          if (newContext.pendingTasks.length > 0) newContext.pendingTasks.shift(); // Complete this task
-        } else if (newContext.entities.get('ad_product') && newContext.entities.get('ad_benefit')) {
-          responseContent = "What style do you prefer for the ad? (Modern, Bold, Minimal, Professional)";
-          newContext.entities.set('ad_style', true);
-        } else if (newContext.entities.get('ad_product')) {
-          responseContent = "And what's the main benefit customers get from it?";
-          newContext.entities.set('ad_benefit', true);
-        } else {
+        case 'creative_design':
           responseContent = "I'll design an ad for you! What product is it for?";
-          newContext.entities.set('ad_product', true);
-        }
-        break;
+          newContext.pendingTasks.push('ad_product'); // Simplified for now
+          break;
 
-      case 'cancel_subscriptions':
-        newContext.awaitingConfirmation = true;
-        newContext.confirmationDetails = {
-          action: 'cancel_subscriptions',
-          actionLabel: 'cancelling 8 subscriptions',
-          details: `
+        case 'cancel_subscriptions':
+          newContext.awaitingConfirmation = true;
+          newContext.confirmationDetails = {
+            action: 'cancel_subscriptions',
+            actionLabel: 'cancelling 8 subscriptions',
+            details: `
 • Notion ($16/mo)
 • Figma ($12/mo)
 • Adobe CC ($55/mo)
@@ -623,71 +621,66 @@ Ad 3: Dynamic illustration style`;
 • Grammarly ($12/mo)
 
 Total savings: $170/month
-          `,
-        };
-        responseContent = `⚠️ Hold on! You're about to cancel 8 subscriptions:
+            `,
+          };
+          responseContent = `⚠️ Hold on! You're about to cancel 8 subscriptions:
 ${newContext.confirmationDetails.details}
 Are you sure?`;
-        responseActions = [
-          { label: "Yes, cancel all", onClick: () => handleSendMessage("Yes, confirm cancellation") },
-          { label: "Let me review", onClick: () => handleSendMessage("No, let me review") },
-          { label: "Never mind", onClick: () => handleSendMessage("Never mind") },
-        ];
-        setIsConfirmationModalOpen(true);
-        break;
-
-      case 'generate_financial_report':
-        responseContent = "I can generate a financial report for you. What period should it cover (e.g., 'Monthly', 'Quarterly') and what should be the main focus (e.g., 'Revenue Analysis', 'Expense Breakdown')?";
-        responseActions = [
-          { label: "Go to CFO Agent", onClick: () => navigate('/cfoagent') },
-          { label: "Generate Monthly Report", onClick: () => handleSendMessage("Generate a monthly financial report focusing on overall performance") },
-        ];
-        break;
-
-      case 'generate_ceo_report':
-        responseContent = "I can generate a CEO report for you. What period should it cover (e.g., 'Quarterly', 'Annual') and what should be the main focus (e.g., 'Overall Performance', 'Growth Opportunities')?";
-        responseActions = [
-          { label: "Go to CEO Agent", onClick: () => navigate('/ceoagent') },
-          { label: "Generate Quarterly Report", onClick: () => handleSendMessage("Generate a quarterly CEO report focusing on overall performance") },
-        ];
-        break;
-
-      case 'general':
-      default:
-        // Simulate an error for specific keywords
-        if (lowerQuery.includes('connect to twitter') && Math.random() < 0.5) { // 50% chance of error
-          responseContent = "Oops! I couldn't connect to Twitter.\n\nThe error: Authentication failed\n\nLet's reconnect your account:";
-          responseType = 'text';
           responseActions = [
-            { label: "Reconnect Twitter", onClick: () => showSuccess("Simulating Twitter reconnection!") },
-            { label: "Try Again", onClick: () => handleSendMessage(userQuery) },
-            { label: "Skip", onClick: () => showSuccess("Skipping Twitter connection.") },
+            { label: "Yes, cancel all", onClick: () => handleSendMessage("Yes, confirm cancellation") },
+            { label: "Let me review", onClick: () => handleSendMessage("No, let me review") },
+            { label: "Never mind", onClick: () => handleSendMessage("Never mind") },
           ];
-          status = 'failed';
-        } else if (lowerQuery.includes('find leads') && lowerQuery.includes('no match') && Math.random() < 0.5) {
-          responseContent = "I couldn't find any leads matching those criteria.\n\nWant to try different filters?";
-          responseType = 'text';
-          responseActions = [
-            { label: "Change Criteria", onClick: () => navigate('/salesagent') },
-            { label: "Try Different Industry", onClick: () => handleSendMessage("Find leads in a different industry") },
-          ];
-          status = 'failed';
-        } else {
-          responseContent = "I'm not sure how to help with that. Here are some things I can do:";
-          responseActions = [
-            { label: "Generate Leads", icon: Target, onClick: () => handleSendMessage("Generate new sales leads") },
-            { label: "Create Content", icon: Megaphone, onClick: () => handleSendMessage("Create a social media post") },
-            { label: "Post a Job", icon: Briefcase, onClick: () => handleSendMessage("Post a new job opening") },
-            { label: "Generate Report", icon: FileText, onClick: () => handleSendMessage("Generate a financial report") },
-            { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
-          ];
-        }
-        break;
+          setIsConfirmationModalOpen(true);
+          break;
+
+        case 'generate_financial_report':
+          responseContent = "I can generate a financial report for you. What period should it cover (e.g., 'Monthly', 'Quarterly')?";
+          newContext.pendingTasks.push('generate_financial_report_period');
+          break;
+
+        case 'generate_ceo_report':
+          responseContent = "I can generate a CEO report for you. What period should it cover (e.g., 'Quarterly', 'Annual')?";
+          newContext.pendingTasks.push('generate_ceo_report_period');
+          break;
+
+        case 'general':
+        default:
+          // Simulate an error for specific keywords
+          if (lowerQuery.includes('connect to twitter') && Math.random() < 0.5) { // 50% chance of error
+            responseContent = "Oops! I couldn't connect to Twitter.\n\nThe error: Authentication failed\n\nLet's reconnect your account:";
+            responseType = 'text';
+            responseActions = [
+              { label: "Reconnect Twitter", onClick: () => showSuccess("Simulating Twitter reconnection!") },
+              { label: "Try Again", onClick: () => handleSendMessage(userQuery) },
+              { label: "Skip", onClick: () => showSuccess("Skipping Twitter connection.") },
+            ];
+            status = 'failed';
+          } else if (lowerQuery.includes('find leads') && lowerQuery.includes('no match') && Math.random() < 0.5) {
+            responseContent = "I couldn't find any leads matching those criteria.\n\nWant to try different filters?";
+            responseType = 'text';
+            responseActions = [
+              { label: "Change Criteria", onClick: () => navigate('/salesagent') },
+              { label: "Try Different Industry", onClick: () => handleSendMessage("Find leads in a different industry") },
+            ];
+            status = 'failed';
+          } else {
+            responseContent = "I'm not sure how to help with that. Here are some things I can do:";
+            responseActions = [
+              { label: "Generate Leads", icon: Target, onClick: () => handleSendMessage("Generate new sales leads") },
+              { label: "Create Content", icon: Megaphone, onClick: () => handleSendMessage("Create a social media post") },
+              { label: "Post a Job", icon: Briefcase, onClick: () => handleSendMessage("Post a new job opening") },
+              { label: "Generate Report", icon: FileText, onClick: () => handleSendMessage("Generate a financial report") },
+              { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
+            ];
+          }
+          break;
+      }
     }
 
     setConversationContext(newContext);
     return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
-  }, [conversationContext, activities, metrics, addChatMessage, addActivity, clearChatMessages, navigate, setGeneratedLeads, setGeneratedContent, setPostedJobDetails, setGeneratedReport, setGeneratedCEOReport, addJobPosting, addContentToLibrary, addReport, addCEOReport, updateSalesAgentStatus, updateCMOAgentStatus]);
+  }, [conversationContext, activities, metrics, addChatMessage, addActivity, clearChatMessages, navigate, setGeneratedLeads, setGeneratedContent, setPostedJobDetails, setGeneratedReport, setGeneratedCEOReport, addJobPosting, addContentToLibrary, addReport, addCEOReport, updateSalesAgentStatus, updateCMOAgentStatus, setSalesWizardStep, setCmoWizardStep, setHrWizardStep, setCfoWizardStep, setCeoWizardStep]);
 
 
   const handleSendMessage = async (message: string, isUpdate = false) => {
@@ -726,6 +719,37 @@ Are you sure?`;
     setChatOpen(false);
     clearChatMessages();
   };
+
+  // Dynamic Quick Reply Pills
+  const dynamicQuickReplyPills = React.useMemo(() => {
+    if (conversationContext.awaitingConfirmation) {
+      return [
+        "Yes, confirm",
+        "No, never mind",
+        "Tell me more",
+      ];
+    }
+    if (conversationContext.pendingTasks.length > 0) {
+      const currentTask = conversationContext.pendingTasks[0];
+      if (currentTask === 'content_creation_topic') return ["AI in marketing", "Startup growth", "Productivity hacks"];
+      if (currentTask === 'content_creation_type') return ["Social media post", "Blog post", "Email campaign"];
+      if (currentTask === 'lead_generation_industry') return ["SaaS leads", "Healthcare leads", "E-commerce leads"];
+      if (currentTask === 'lead_generation_count') return ["20 leads", "50 leads", "100 leads"];
+      if (currentTask === 'hiring_job_title') return ["Software Engineer", "Product Manager", "UI/UX Designer"];
+      if (currentTask === 'hiring_experience_level') return ["Junior", "Mid-level", "Senior"];
+      if (currentTask === 'generate_financial_report_period') return ["Monthly", "Quarterly", "Annual"];
+      if (currentTask === 'generate_financial_report_focus') return ["Overall Performance", "Expense Breakdown", "Revenue Analysis"];
+      if (currentTask === 'generate_ceo_report_period') return ["Quarterly", "Annual"];
+      if (currentTask === 'generate_ceo_report_focus') return ["Overall Performance", "Growth Opportunities", "Market Position"];
+      return ["Cancel task", "What's next?"];
+    }
+    // Default quick replies
+    return [
+      "What's my runway?", "Generate leads", "Create content",
+      "Post a job", "Daily summary", "Help",
+    ];
+  }, [conversationContext]);
+
 
   // --- Keyboard Shortcuts ---
   useEffect(() => {
@@ -866,7 +890,7 @@ Are you sure?`;
           {chatMessages.length > 0 && (
             <ScrollArea className="w-full whitespace-nowrap px-4 pb-2">
               <div className="flex space-x-2">
-                {quickReplyPills.map((reply, index) => (
+                {dynamicQuickReplyPills.map((reply, index) => (
                   <Button
                     key={index}
                     variant="outline"
