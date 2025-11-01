@@ -750,6 +750,34 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
       }
 
+      // --- Calculate Dynamic Quick Stats ---
+      const currentLeads = get().leads;
+      const currentContentLibrary = get().cmoContentLibrary;
+      const currentApplications = get().applications;
+      const currentJobPostings = get().jobPostings;
+      const currentActivities = get().activities;
+      const currentFinancials = get().financials;
+      const currentActiveSalesCampaigns = get().activeSalesCampaigns; // Assuming this is populated elsewhere or mocked
+
+      const leadsThisWeek = currentLeads.filter(lead => isThisWeek(lead.created_at, { weekStartsOn: 1 })).length;
+      const postsScheduled = currentContentLibrary.filter(content => content.status === 'scheduled' && content.scheduled_date && isThisWeek(content.scheduled_date, { weekStartsOn: 1 })).length;
+      const openApplications = currentApplications.filter(app => app.status === 'new').length;
+      const meetingsToday = currentActivities.filter(activity => activity.actionType === 'meeting' && isToday(activity.timestamp)).length;
+      
+      // For "Active Campaigns" and "Unpaid Invoices", using mock/placeholder for now
+      const activeCampaignsCount = currentActiveSalesCampaigns.length;
+      const unpaidInvoicesCount = 5; // Placeholder, needs proper financial transaction status
+
+      const dynamicQuickStats: QuickStat[] = [
+        { label: "Active Campaigns", value: activeCampaignsCount, icon: iconMap.Megaphone, path: "/cmoagent" },
+        { label: "Leads This Week", value: leadsThisWeek, icon: iconMap.Target, path: "/salesagent" },
+        { label: "Posts Scheduled", value: postsScheduled, icon: iconMap.CalendarDays, path: "/cmoagent" },
+        { label: "Open Applications", value: openApplications, icon: iconMap.Users, path: "/hragent" },
+        { label: "Meetings Today", value: meetingsToday, icon: iconMap.CalendarDays, path: "/ceoagent" },
+        { label: "Unpaid Invoices", value: unpaidInvoicesCount, icon: iconMap.DollarSign, path: "/cfoagent" },
+      ];
+      set({ quickStats: dynamicQuickStats });
+
     } catch (e) {
       console.error("Failed to fetch initial data:", e);
       set({ hasError: true });
