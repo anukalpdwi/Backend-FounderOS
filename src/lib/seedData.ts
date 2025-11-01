@@ -62,10 +62,13 @@ const seedMetrics = async () => {
 
 // Mock data for Agent Statuses
 const seedAgentStatuses = async () => {
-  const { data: existingStatuses } = await supabase.from('agent_statuses').select('id');
-  if (existingStatuses && existingStatuses.length > 0) {
-    console.log('Agent statuses already exist, skipping seed.');
-    return;
+  // Always clear existing data before re-seeding to ensure fresh, valid dates
+  const { error: deleteError } = await supabase.from('agent_statuses').delete().neq('id', '0');
+  if (deleteError) {
+    console.error('Error clearing existing agent statuses:', deleteError);
+    // Continue to try seeding even if clearing fails, but log the error
+  } else {
+    console.log('Existing agent statuses cleared.');
   }
 
   const now = new Date();
