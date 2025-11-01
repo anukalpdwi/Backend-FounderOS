@@ -66,6 +66,7 @@ interface AppState {
   // NEW: HR Agent specific state
   hrWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   postedJobDetails: JobPosting | null;
+  hrAgentStatus: { status: 'active' | 'idle' | 'posting_job'; lastAction: string; lastActionTime: Date; }; // New state for HR Agent status
 
   // NEW: CEO Agent specific state
   ceoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
@@ -131,6 +132,7 @@ interface AppState {
   // NEW: HR Agent specific actions
   setHrWizardStep: (step: number) => void;
   setPostedJobDetails: (jobPosting: JobPosting | null) => void;
+  updateHRAgentStatus: (status: AppState['hrAgentStatus']['status'], lastAction: string) => void; // New action for HR Agent status
 
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step: number) => void;
@@ -252,6 +254,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: HR Agent specific state initialization
   hrWizardStep: 0,
   postedJobDetails: null,
+  hrAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Initialize HR Agent status
 
   // NEW: CEO Agent specific state initialization
   ceoWizardStep: 0,
@@ -710,6 +713,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: HR Agent specific state reset
       hrWizardStep: 0,
       postedJobDetails: null,
+      hrAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Reset HR Agent status
       // NEW: CEO Agent specific state reset
       ceoWizardStep: 0,
       generatedCEOReport: null,
@@ -798,6 +802,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: HR Agent specific actions
   setHrWizardStep: (step) => set({ hrWizardStep: step }),
   setPostedJobDetails: (jobPosting) => set({ postedJobDetails: jobPosting }),
+  updateHRAgentStatus: (status, lastAction) => set({ hrAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
 
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step) => set({ ceoWizardStep: step }),

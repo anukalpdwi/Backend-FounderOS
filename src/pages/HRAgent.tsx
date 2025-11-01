@@ -25,7 +25,7 @@ import HRAgentHeader from '@/components/agents/hr/HRAgentHeader'; // Import new 
 
 const HRAgent: React.FC = () => {
   const navigate = useNavigate();
-  const { jobPostings, applications, hrWizardStep, setHrWizardStep, postedJobDetails, setPostedJobDetails, addActivity, salesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
+  const { jobPostings, applications, hrWizardStep, setHrWizardStep, postedJobDetails, setPostedJobDetails, addActivity, updateHRAgentStatus, hrAgentStatus } = useAppStore(); // Replaced salesAgentStatus with hrAgentStatus
 
   const [currentJobCriteria, setCurrentJobCriteria] = React.useState({
     title: '',
@@ -38,13 +38,13 @@ const HRAgent: React.FC = () => {
 
   const handleStartJobPosting = () => {
     setHrWizardStep(1); // Move to Job Criteria Form
-    // updateSalesAgentStatus('active', 'Defining job criteria'); // Removed as it's not a sales agent
+    updateHRAgentStatus('active', 'Defining job criteria');
   };
 
   const handlePostJobSubmit = async (jobDetails: { title: string; department: string; location: string; experience_level: JobPosting['experience_level']; description: string; }) => {
     setCurrentJobCriteria(jobDetails);
     setHrWizardStep(2); // Move to Loading State
-    // updateSalesAgentStatus('active', `Posting job: "${jobDetails.title}"`); // Removed as it's not a sales agent
+    updateHRAgentStatus('posting_job', `Posting job: "${jobDetails.title}"`);
 
     try {
       const result = await postJob(jobDetails);
@@ -61,26 +61,26 @@ const HRAgent: React.FC = () => {
       } else {
         showError("Failed to post job.");
         setHrWizardStep(1); // Go back to form on error
-        // updateSalesAgentStatus('idle', 'Job posting failed'); // Removed as it's not a sales agent
+        updateHRAgentStatus('idle', 'Job posting failed');
       }
     } catch (error) {
       showError("Failed to post job. Please try again.", error);
       console.error("Job posting error:", error);
       setHrWizardStep(1); // Go back to form on error
-      // updateSalesAgentStatus('idle', 'Job posting failed'); // Removed as it's not a sales agent
+      updateHRAgentStatus('idle', 'Job posting failed');
     }
   };
 
   const handleCancelPosting = () => {
     showSuccess("Job posting cancelled.");
     setHrWizardStep(1); // Go back to form
-    // updateSalesAgentStatus('idle', 'Job posting cancelled'); // Removed as it's not a sales agent
+    updateHRAgentStatus('idle', 'Job posting cancelled');
   };
 
   const handleJobPostingComplete = (activities: Activity[]) => {
     setLoadingActivities(activities); // Store activities from loading state
     setHrWizardStep(3); // Move to Job Posting Preview
-    // updateSalesAgentStatus('active', `Job posted: "${postedJobDetails?.title}"`); // Removed as it's not a sales agent
+    updateHRAgentStatus('active', `Job posted: "${postedJobDetails?.title}"`);
     addActivity({
       id: `hr-job-post-${Date.now()}`,
       agent: 'HR Agent',
@@ -113,10 +113,6 @@ const HRAgent: React.FC = () => {
   const openPositions = jobPostings.filter(j => j.status === 'open').length;
   const newApplications = applications.filter(a => a.status === 'new').length;
   const interviewsScheduled = applications.filter(a => a.status === 'interview').length;
-
-  // For now, using salesAgentStatus as a generic agent status for HR.
-  // In a full app, you'd have a dedicated hrAgentStatus in the store.
-  const hrAgentStatus = salesAgentStatus;
 
   return (
     <div className="min-h-full">
