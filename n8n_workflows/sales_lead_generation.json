@@ -1,0 +1,37 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sales/generate-leads",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+      "webhookId": "sales-generate-leads"
+    },
+    {
+      "parameters": {
+        "functionCode": "const criteria = $json.body;\n\nconst getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;\nconst getRandomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];\nconst generateUUID = () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);\n\nconst industries = ['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI', 'Real Estate', 'Education', 'Manufacturing', 'Professional Services'];\nconst companyNames = ['InnovateCorp', 'GlobalTech Solutions', 'HealthBridge Systems', 'Ecomify', 'FutureAI Labs', 'DataDriven Inc.', 'PropTech Innovations', 'EduStream', 'ManuFacto', 'ProServe Partners'];\nconst contactNames = ['Alice Smith', 'Bob Johnson', 'Carol White', 'David Green', 'Eve Black', 'Frank Blue', 'Grace Lee', 'Henry Kim', 'Ivy Chen', 'Jack Davis'];\nconst titles = ['CEO', 'Founder', 'CTO', 'VP Engineering', 'CMO', 'VP Marketing', 'CFO', 'Finance Director', 'Head of Sales'];\nconst locations = ['New York', 'San Francisco', 'London', 'Berlin', 'Remote'];\nconst techStacks = ['Stripe', 'AWS', 'React', 'Node.js', 'MongoDB', 'Salesforce', 'HubSpot'];\nconst revenues = ['<$1M', '$1M-$5M', '$5M-$20M', '$20M+'];\nconst fundingStages = ['Seed', 'Series A', 'Series B', 'Bootstrapped'];\n\nconst newLeads = Array.from({ length: criteria.numberOfLeads }).map((_, i) => {\n  const companyName = getRandomElement(companyNames) + ` ${getRandomInt(100, 999)}`;\n  const contactName = getRandomElement(contactNames);\n  const industry = criteria.industry === 'Other' ? getRandomElement(industries) : criteria.industry;\n  const leadScore = getRandomInt(40, 99);\n  const companySize = criteria.companySize || getRandomElement(['startup', 'small', 'medium', 'enterprise']);\n  const location = criteria.location === 'Worldwide' ? getRandomElement(locations) : criteria.location;\n  const decisionMakerTitle = getRandomElement(criteria.decisionMakerTitles && criteria.decisionMakerTitles.length > 0 ? criteria.decisionMakerTitles : titles);\n  const techStack = criteria.techStack ? [criteria.techStack] : (Math.random() > 0.5 ? [getRandomElement(techStacks)] : []);\n  const revenue = criteria.revenueRange || getRandomElement(revenues);\n  const funding = criteria.fundingStage || getRandomElement(fundingStages);\n\n  return {\n    id: generateUUID(),\n    company_name: companyName,\n    contact_name: contactName,\n    email: `${contactName.toLowerCase().replace(' ', '.')}${i}@${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,\n    status: 'new',\n    lead_score: leadScore,\n    industry: industry,\n    created_at: new Date(Date.now() - getRandomInt(0, 7) * 24 * 60 * 60 * 1000).toISOString(), // Last 7 days\n    verified: Math.random() > 0.1, // 90% verified\n    phone: Math.random() > 0.3 ? `+1-${getRandomInt(200, 999)}-${getRandomInt(200, 999)}-${getRandomInt(1000, 9999)}` : undefined,\n    linkedinUrl: `https://www.linkedin.com/in/${contactName.toLowerCase().replace(' ', '-')}-${i}`,\n    companyDetails: {\n      size: companySize,\n      revenue: revenue,\n      location: location,\n      techStack: techStack,\n      recentNews: Math.random() > 0.5 ? `Recently raised ${funding} funding.` : undefined,\n    },\n    scoreReason: leadScore > 80 ? 'High alignment with target profile and recent funding.' : (leadScore > 60 ? 'Good industry fit, but company size is smaller.' : 'Basic fit, but limited public data.'),\n  };\n});\n\nreturn [{ json: { success: true, message: `${criteria.numberOfLeads} leads generated.`, data: newLeads } }];"
+      },
+      "name": "Generate Leads (Code)",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "id": "f7e8d9c0-b1a2-3456-7890-abcdef123456"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        {
+          "node": "Generate Leads (Code)",
+          "type": "main",
+          "index": 0
+        }
+      ]
+    }
+  }
+}
