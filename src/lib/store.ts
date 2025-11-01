@@ -145,73 +145,6 @@ interface AppState {
   isVoiceOutputEnabled: boolean;
   voiceSpeed: number; // 0.1 to 10, default 1
   selectedVoice: string | null; // voiceURI of the selected voice
-  
-  // Actions
-  setSidebarOpen: (open: boolean) => void;
-  setChatOpen: (open: boolean) => void;
-  setCurrentAgent: (agent: string) => void;
-  updateMetrics: (newMetrics: Partial<AppState['metrics']>) => void; // Modified to update partial metrics object
-  addActivity: (activity: Activity) => Promise<void>; // Changed signature
-  filterActivities: (filter: string) => Activity[]; // New action
-  addChatMessage: (message: ChatMessage, isUpdate?: boolean) => Promise<void>; // Updated signature
-  clearChatMessages: () => Promise<void>;
-  addContent: (content: Content) => void; // Now expects full Content object
-  addJobPosting: (jobPosting: JobPosting) => void; // Now expects full JobPosting object
-  addCEOReport: (report: CEOReport) => void; // Now expects full CEOReport object
-  addReport: (report: Report) => void; // Now expects full Report object
-  fetchInitialData: () => Promise<void>;
-  clearAllState: () => void; // New action to clear all state
-  startActivityRefresh: () => void; // New action to start activity refresh
-
-  // News actions
-  fetchNews: () => Promise<void>; // New action
-  saveNews: (newsId: string) => void; // New action
-
-  // Priorities actions
-  dismissPriority: (id: string) => void; // New action
-
-  // Goals actions
-  addGoal: (goal: Omit<Goal, 'id' | 'current' | 'status'>) => void; // New action, simplified for adding
-  updateGoalProgress: (id: string, current: number, status?: Goal['status']) => void; // New action
-
-  // NEW: Sales Agent specific actions
-  setSalesWizardStep: (step: number) => void;
-  setGeneratedLeads: (leads: GeneratedLead[]) => void;
-  addSalesCampaign: (campaign: Campaign) => void;
-  updateSalesCampaign: (campaignId: string, updates: Partial<Campaign>) => void;
-  addSalesCampaignActivity: (campaignId: string, activity: Activity) => void;
-  updateSalesAgentStatus: (status: AppState['salesAgentStatus']['status'], lastAction: string) => void;
-
-  // NEW: CFO Agent specific actions
-  setCfoWizardStep: (step: number) => void;
-  setGeneratedReport: (report: Report | null) => void;
-  updateCFOAgentStatus: (status: AppState['cfoAgentStatus']['status'], lastAction: string) => void; // New action for CFO Agent status
-
-  // NEW: CMO Agent specific actions
-  setCmoWizardStep: (step: number) => void;
-  setGeneratedContent: (content: Content | null) => void;
-  addContentToLibrary: (content: ContentLibraryItem) => void;
-  updateContentInLibrary: (contentId: string, updates: Partial<ContentLibraryItem>) => void;
-  deleteContentFromLibrary: (contentId: string) => void;
-  addContentTemplate: (template: ContentTemplate) => void;
-  deleteContentTemplate: (templateId: string) => void; // New action
-  updateCMOAgentStatus: (status: AppState['cmoAgentStatus']['status'], lastAction: string) => void;
-  addContentIdea: (idea: string) => void; // New action
-
-  // NEW: HR Agent specific actions
-  setHrWizardStep: (step: number) => void;
-  setPostedJobDetails: (jobPosting: JobPosting | null) => void;
-  updateHRAgentStatus: (status: AppState['hrAgentStatus']['status'], lastAction: string) => void; // New action for HR Agent status
-
-  // NEW: CEO Agent specific actions
-  setCeoWizardStep: (step: number) => void;
-  setGeneratedCEOReport: (report: CEOReport | null) => void;
-  updateCEOAgentStatus: (status: AppState['ceoAgentStatus']['status'], lastAction: string) => void; // New action for CEO Agent status
-  
-  // NEW: Chat Voice Settings
-  isVoiceOutputEnabled: boolean;
-  voiceSpeed: number; // 0.1 to 10, default 1
-  selectedVoice: string | null; // voiceURI of the selected voice
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -533,8 +466,27 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       set({ leads: leadsData?.map(lead => ({ ...lead, created_at: new Date(lead.created_at) })) || [] });
 
-      // Initialize Activities with mock data
-      set({ activities: generateMockActivities(50) }); // Generate 50 mock activities
+      // Fetch Agent Activity
+      const { data: agentActivityData, error: agentActivityError } = await supabase
+        .from('agent_activity')
+        .select('*')
+        .order('timestamp', { ascending: false });
+      if (agentActivityError) {
+        console.error("Error fetching agent activity:", agentActivityError);
+        throw agentActivityError;
+      }
+      const fetchedActivities: Activity[] = agentActivityData?.map(activity => ({
+        ...activity,
+        timestamp: new Date(activity.timestamp),
+        agentIcon: iconMap[activity.agent.replace(' Agent', '')] || iconMap.Home, // Map agent name to icon
+        agentColor: (activity.agent === 'CEO Agent' ? 'bg-green-500' :
+                     activity.agent === 'Sales Agent' ? 'bg-blue-500' :
+                     activity.agent === 'CMO Agent' ? 'bg-purple-500' :
+                     activity.agent === 'CFO Agent' ? 'bg-teal-500' :
+                     activity.agent === 'HR Agent' ? 'bg-orange-500' : 'bg-gray-500'),
+        actionType: 'other', // Default, can be refined
+      })) || [];
+      set({ activities: fetchedActivities });
 
       // Fetch Chat Messages
       const { data: chatMessagesData, error: chatMessagesError } = await supabase
@@ -555,11 +507,82 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Error fetching agent statuses:", agentStatusesError);
         throw agentStatusesError;
       }
-      set({ agentStatuses: agentStatusesData?.map(status => ({
+      const fetchedAgentStatuses = agentStatusesData?.map(status => ({
         ...status,
         icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
         lastActionTime: status.last_action_time, // Keep as string for now
-      })) || [] });
+      })) || [];
+      set({ agentStatuses: fetchedAgentStatuses });
+
+      // Dynamically generate agentActionCards based on fetched agentStatuses and activities
+      const dynamicAgentActionCards: AgentActionCard[] = fetchedAgentStatuses.map(status => {
+        const agentName = status.name;
+        const latestActivity = fetchedActivities.find(activity => activity.agent === agentName);
+
+        let title = "";
+        let description = "";
+        let buttonText = "";
+        let path = "";
+        let gradient = "";
+
+        switch (agentName) {
+          case "CEO Agent":
+            title = "Manage My Schedule";
+            description = "Book meetings, set reminders, organize calendar";
+            buttonText = "Schedule Something";
+            path = "/ceoagent";
+            gradient = "from-green-500 to-green-700";
+            break;
+          case "Sales Agent":
+            title = "Get Me New Leads";
+            description = "Find prospects, send emails, make AI calls";
+            buttonText = "Generate Leads";
+            path = "/salesagent";
+            gradient = "from-blue-500 to-blue-700";
+            break;
+          case "CMO Agent":
+            title = "Build My Social Presence";
+            description = "Create posts, generate images, publish automatically";
+            buttonText = "Create Content";
+            path = "/cmoagent";
+            gradient = "from-purple-500 to-purple-700";
+            break;
+          case "CFO Agent":
+            title = "Track My Money";
+            description = "Monitor expenses, send invoices, watch runway";
+            buttonText = "Check Finances";
+            path = "/cfoagent";
+            gradient = "from-teal-500 to-teal-700";
+            break;
+          case "HR Agent":
+            title = "Help Me Hire";
+            description = "Post jobs, screen resumes, find candidates";
+            buttonText = "Post a Job";
+            path = "/hragent";
+            gradient = "from-orange-500 to-orange-700";
+            break;
+          default:
+            title = "Manage Tasks";
+            description = "Automate various business operations";
+            buttonText = "View Agent";
+            path = "/";
+            gradient = "from-gray-500 to-gray-700";
+        }
+
+        return {
+          agent: agentName,
+          icon: status.icon,
+          gradient: gradient,
+          title: title,
+          description: description,
+          lastActivity: latestActivity?.action || status.last_action,
+          lastActivityTime: latestActivity?.timestamp || new Date(status.last_action_time),
+          buttonText: buttonText,
+          path: path,
+        };
+      });
+      set({ agentActionCards: dynamicAgentActionCards });
+
 
       // Fetch Content and populate cmoContentLibrary
       const { data: contentData, error: contentError } = await supabase
