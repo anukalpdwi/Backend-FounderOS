@@ -4,7 +4,7 @@ import { supabase } from './supabase'; // Import supabase client
 import { iconMap } from '@/config/iconMap'; // Import iconMap from new config file
 import { mockAgentActionCards, mockQuickStats, generateMockActivities, generateMockNews, generateMockPriorities, generateMockGoals } from '@/config/mockData'; // Import mock data generators
 import { toast } from 'sonner'; // Import toast for real-time simulation
-import { isToday, isThisWeek, isYesterday, subDays, isPast, addDays, addHours, subHours } from 'date-fns'; // Added addDays, addHours, subHours
+import { isToday, isThisWeek, isYesterday, subDays, isPast, addDays, addHours, subHours, formatDistanceToNow } from 'date-fns'; // Added addDays, addHours, subHours, formatDistanceToNow
 
 interface AppState {
   // UI state
@@ -238,19 +238,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       createdAt: subDays(new Date(), 45),
     },
   ],
-  cmoPerformanceInsights: {
-    topPerformingPost: {
-      id: 'cmo-content-18',
-      title: "How to Craft a Compelling Investor Pitch",
-      platform: "Website",
-      timeAgo: "25 days ago",
-      impressions: "4,000",
-      engagement: "6.2%",
-      thumbnailUrl: "https://via.placeholder.com/800x400?text=Investor+Pitch",
-    },
-    bestPlatform: { name: "LinkedIn", engagementMultiplier: 2.3 },
-    bestTimeToPost: "Tuesday at 10 AM",
-    suggestedTopics: ["Startup stories", "Productivity tips", "AI & automation", "Fundraising strategies", "Marketing hacks"],
+  cmoPerformanceInsights: { // Initialized with nulls, will be calculated
+    topPerformingPost: null,
+    bestPlatform: null,
+    bestTimeToPost: null,
+    suggestedTopics: [],
   },
   cmoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() },
   cmoContentIdeas: [], // Initialize new state
@@ -502,9 +494,74 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Error fetching content:", contentError);
         throw contentError;
       }
+      const fetchedContentLibrary = contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [];
       set({
-        content: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [],
-        cmoContentLibrary: contentData?.map(item => ({ ...item, scheduled_date: new Date(item.scheduled_date) })) || [],
+        content: fetchedContentLibrary,
+        cmoContentLibrary: fetchedContentLibrary,
+      });
+
+      // Calculate CMO Performance Insights
+      const publishedContent = fetchedContentLibrary.filter(c => c.status === 'published' && c.performance_metrics.engagement !== undefined);
+
+      let topPerformingPost: TopPerformingPost | null = null;
+      if (publishedContent.length > 0) {
+        const sortedByEngagement = [...publishedContent].sort((a, b) => (b.performance_metrics.engagement || 0) - (a.performance_metrics.engagement || 0));
+        const topPost = sortedByEngagement[0];
+        topPerformingPost = {
+          id: topPost.id,
+          title: topPost.title,
+          platform: topPost.platform,
+          timeAgo: formatDistanceToNow(topPost.scheduled_date, { addSuffix: true }),
+          impressions: (topPost.performance_metrics.views || 0).toLocaleString(),
+          engagement: `${((topPost.performance_metrics.engagement || 0) * 100).toFixed(1)}%`,
+          thumbnailUrl: topPost.generatedImageUrl,
+        };
+      }
+
+      const platformEngagement: { [key: string]: { totalEngagement: number; count: number } } = {};
+      publishedContent.forEach(item => {
+        const platforms = item.platforms && item.platforms.length > 0 ? item.platforms : [item.platform];
+        platforms.forEach(platform => {
+          if (!platformEngagement[platform]) {
+            platformEngagement[platform] = { totalEngagement: 0, count: 0 };
+          }
+          platformEngagement[platform].totalEngagement += item.performance_metrics.engagement || 0;
+          platformEngagement[platform].count += 1;
+        });
+      });
+
+      let bestPlatform: { name: string; engagementMultiplier: number } | null = null;
+      let maxAvgEngagement = 0;
+      let overallAvgEngagement = 0;
+      const totalPublishedEngagement = publishedContent.reduce((sum, item) => sum + (item.performance_metrics.engagement || 0), 0);
+      if (publishedContent.length > 0) {
+        overallAvgEngagement = totalPublishedEngagement / publishedContent.length;
+      }
+
+      for (const platform in platformEngagement) {
+        const avgEngagement = platformEngagement[platform].totalEngagement / platformEngagement[platform].count;
+        if (avgEngagement > maxAvgEngagement) {
+          maxAvgEngagement = avgEngagement;
+          bestPlatform = {
+            name: platform,
+            engagementMultiplier: overallAvgEngagement > 0 ? parseFloat((avgEngagement / overallAvgEngagement).toFixed(1)) : 1,
+          };
+        }
+      }
+
+      const recentPublishedTitles = fetchedContentLibrary
+        .filter(c => c.status === 'published')
+        .sort((a, b) => b.scheduled_date.getTime() - a.scheduled_date.getTime())
+        .slice(0, 5)
+        .map(c => c.title);
+
+      set({
+        cmoPerformanceInsights: {
+          topPerformingPost,
+          bestPlatform,
+          bestTimeToPost: "Tuesday at 10 AM", // Keep as default for now, requires more complex data
+          suggestedTopics: recentPublishedTitles,
+        }
       });
 
 
