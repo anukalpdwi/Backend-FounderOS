@@ -24,11 +24,23 @@ import CEOReportCriteriaForm from '@/components/agents/ceo/CEOReportCriteriaForm
 import CEOReportGenerationLoading from '@/components/agents/ceo/CEOReportGenerationLoading';
 import CEOReportPreview from '@/components/agents/ceo/CEOReportPreview';
 import CEOReportHistory from '@/components/agents/ceo/CEOReportHistory'; // Import the new component
+import CEOAgentHeader from '@/components/agents/ceo/CEOAgentHeader'; // Import the new CEOAgentHeader
 import { Activity, CEOReport } from '@/types'; // Import Activity and CEOReport types
 
 const CEOAgent: React.FC = () => {
   const navigate = useNavigate();
-  const { ceoReports, addCEOReport, ceoWizardStep, setCeoWizardStep, generatedCEOReport, setGeneratedCEOReport, addActivity } = useAppStore();
+  const {
+    ceoReports,
+    addCEOReport,
+    ceoWizardStep,
+    setCeoWizardStep,
+    generatedCEOReport,
+    setGeneratedCEOReport,
+    addActivity,
+    updateCEOAgentStatus, // New action
+    ceoAgentStatus, // New state
+    metrics, // For runway, mrr, growthScore
+  } = useAppStore();
 
   const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
     reportPeriod: 'Quarterly',
@@ -44,48 +56,54 @@ const CEOAgent: React.FC = () => {
 
   const handleStartReportGeneration = () => {
     setCeoWizardStep(1); // Move to Report Criteria Form
+    updateCEOAgentStatus('active', 'Defining report criteria');
   };
 
   const handleGenerateReportSubmit = async (reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportPeriod, reportFocus });
     setCeoWizardStep(2); // Move to Loading State
+    updateCEOAgentStatus('generating_report', `Generating ${reportPeriod} report: ${reportFocus}`);
 
     try {
       const result = await generateCEOReport(reportPeriod, reportFocus);
       if (result.success && result.data) {
         addCEOReport(result.data); // Add to the list of CEO reports
         setGeneratedCEOReport(result.data); // Set as the currently generated report for preview
-        addActivity({
-          id: `ceo-report-gen-${Date.now()}`,
-          agent: 'CEO Agent',
-          action: `Generated ${reportPeriod} report`,
-          details: `Focus: ${reportFocus}`,
-          status: 'success',
-          timestamp: new Date(),
-          agentIcon: FileText,
-          agentColor: 'bg-fos-blue',
-          actionType: 'other', // Or a specific 'report_gen' type if added
-        });
         // The onComplete for loading will handle setting step 3
       } else {
         showError("Failed to generate report.");
         setCeoWizardStep(1); // Go back to form on error
+        updateCEOAgentStatus('idle', 'Report generation failed');
       }
     } catch (error) {
       showError("Failed to generate report. Please try again.", error);
       console.error("CEO report generation error:", error);
       setCeoWizardStep(1); // Go back to form on error
+      updateCEOAgentStatus('idle', 'Report generation failed');
     }
   };
 
   const handleCancelGeneration = () => {
     showSuccess("CEO report generation cancelled.");
     setCeoWizardStep(1); // Go back to form
+    updateCEOAgentStatus('idle', 'Report generation cancelled');
   };
 
   const handleReportGenerationComplete = (activities: Activity[]) => {
     setLoadingActivities(activities); // Store activities from loading state
     setCeoWizardStep(3); // Move to Report Preview
+    updateCEOAgentStatus('active', `CEO report ready`);
+    addActivity({
+      id: `ceo-report-gen-${Date.now()}`,
+      agent: 'CEO Agent',
+      action: `Generated ${currentReportCriteria.reportPeriod} report`,
+      details: `Focus: ${currentReportCriteria.reportFocus}`,
+      status: 'success',
+      timestamp: new Date(),
+      agentIcon: FileText,
+      agentColor: 'bg-fos-blue',
+      actionType: 'other', // Or a specific 'report_gen' type if added
+    });
   };
 
   const handleSaveReportTemplate = (reportPeriod: string, reportFocus: string) => {
@@ -105,17 +123,12 @@ const CEOAgent: React.FC = () => {
 
   return (
     <div className="min-h-full">
-      <div className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button onClick={() => navigate('/')} className="text-gray-400 hover:text-white transition-colors">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white flex items-center gap-2">
-            CEO Agent <FileText className="h-8 w-8 text-fos-blue" />
-          </h1>
-        </div>
-        <p className="text-gray-300 mb-8">Executive overview and strategic management.</p>
-      </div>
+      <CEOAgentHeader
+        runway={`${metrics.runway} months`}
+        mrr={`$${metrics.mrr.toLocaleString()}`}
+        growthScore={`${metrics.growthScore}/100`}
+        agentStatus={ceoAgentStatus}
+      />
 
       {/* CEO Report Generation Wizard */}
       {ceoWizardStep === 0 && (

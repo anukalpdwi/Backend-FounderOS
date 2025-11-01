@@ -25,3 +25,4 @@ export { default as CEOReportCriteriaForm } from './CEOReportCriteriaForm'; // N
 export { default as CEOReportGenerationLoading } from './CEOReportGenerationLoading'; // New
 export { default as CEOReportPreview } from './CEOReportPreview'; // New
 export { default as CEOReportHistory } from './CEOReportHistory'; // New export
+export { default as CEOAgentHeader } from './CEOAgentHeader'; // New export

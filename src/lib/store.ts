@@ -70,7 +70,8 @@ interface AppState {
   // NEW: CEO Agent specific state
   ceoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   generatedCEOReport: CEOReport | null;
-
+  ceoAgentStatus: { status: 'active' | 'idle' | 'generating_report'; lastAction: string; lastActionTime: Date; }; // New state for CEO Agent status
+  
   // NEW: Chat Voice Settings
   isVoiceOutputEnabled: boolean;
   voiceSpeed: number; // 0.1 to 10, default 1
@@ -134,6 +135,7 @@ interface AppState {
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step: number) => void;
   setGeneratedCEOReport: (report: CEOReport | null) => void;
+  updateCEOAgentStatus: (status: AppState['ceoAgentStatus']['status'], lastAction: string) => void; // New action for CEO Agent status
 
   // NEW: Chat Voice Settings Actions
   setVoiceOutputEnabled: (enabled: boolean) => void;
@@ -254,6 +256,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CEO Agent specific state initialization
   ceoWizardStep: 0,
   generatedCEOReport: null,
+  ceoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Initialize CEO Agent status
 
   // NEW: Chat Voice Settings
   isVoiceOutputEnabled: true, // Default to true
@@ -710,6 +713,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CEO Agent specific state reset
       ceoWizardStep: 0,
       generatedCEOReport: null,
+      ceoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Reset CEO Agent status
       // NEW: Chat Voice Settings Reset
       isVoiceOutputEnabled: true,
       voiceSpeed: 1.0,
@@ -798,6 +802,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CEO Agent specific actions
   setCeoWizardStep: (step) => set({ ceoWizardStep: step }),
   setGeneratedCEOReport: (report) => set({ generatedCEOReport: report }),
+  updateCEOAgentStatus: (status, lastAction) => set({ ceoAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
 
   // NEW: Chat Voice Settings Actions
   setVoiceOutputEnabled: (enabled) => set({ isVoiceOutputEnabled: enabled }),
