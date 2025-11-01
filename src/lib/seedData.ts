@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { format, addDays, subDays, addHours, subHours } from 'date-fns';
+import { format, addDays, subDays, addHours, subHours, subMinutes } from 'date-fns'; // Added subMinutes and subHours
 
 // Helper to generate random dates within a range
 const getRandomDate = (start: Date, end: Date) => {
