@@ -231,6 +231,8 @@ const UniversalChat: React.FC = () => {
     if (lowerMessage.includes('design ad') || lowerMessage.includes('create ad') || lowerMessage.includes('visual')) return 'creative_design';
     if (lowerMessage.includes('status report') || lowerMessage.includes('daily summary')) return 'status_report';
     if (lowerMessage.includes('cancel subscriptions')) return 'cancel_subscriptions';
+    if (lowerMessage.includes('generate report') || lowerMessage.includes('financial report')) return 'generate_financial_report';
+    if (lowerMessage.includes('generate ceo report') || lowerMessage.includes('executive report')) return 'generate_ceo_report';
     return 'general';
   };
 
@@ -634,6 +636,22 @@ Are you sure?`;
         setIsConfirmationModalOpen(true);
         break;
 
+      case 'generate_financial_report':
+        responseContent = "I can generate a financial report for you. What period should it cover (e.g., 'Monthly', 'Quarterly') and what should be the main focus (e.g., 'Revenue Analysis', 'Expense Breakdown')?";
+        responseActions = [
+          { label: "Go to CFO Agent", onClick: () => navigate('/cfoagent') },
+          { label: "Generate Monthly Report", onClick: () => handleSendMessage("Generate a monthly financial report focusing on overall performance") },
+        ];
+        break;
+
+      case 'generate_ceo_report':
+        responseContent = "I can generate a CEO report for you. What period should it cover (e.g., 'Quarterly', 'Annual') and what should be the main focus (e.g., 'Overall Performance', 'Growth Opportunities')?";
+        responseActions = [
+          { label: "Go to CEO Agent", onClick: () => navigate('/ceoagent') },
+          { label: "Generate Quarterly Report", onClick: () => handleSendMessage("Generate a quarterly CEO report focusing on overall performance") },
+        ];
+        break;
+
       case 'general':
       default:
         // Simulate an error for specific keywords
@@ -655,7 +673,14 @@ Are you sure?`;
           ];
           status = 'failed';
         } else {
-          responseContent = "I'm not sure how to help with that. Can you try rephrasing or ask me to do something specific like 'generate leads' or 'create a post'?";
+          responseContent = "I'm not sure how to help with that. Here are some things I can do:";
+          responseActions = [
+            { label: "Generate Leads", icon: Target, onClick: () => handleSendMessage("Generate new sales leads") },
+            { label: "Create Content", icon: Megaphone, onClick: () => handleSendMessage("Create a social media post") },
+            { label: "Post a Job", icon: Briefcase, onClick: () => handleSendMessage("Post a new job opening") },
+            { label: "Generate Report", icon: FileText, onClick: () => handleSendMessage("Generate a financial report") },
+            { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
+          ];
         }
         break;
     }
