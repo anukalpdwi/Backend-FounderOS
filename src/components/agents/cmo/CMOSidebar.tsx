@@ -4,20 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Calendar, BarChart2, TrendingUp, Lightbulb, ChevronRight } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Content, ContentLibraryItem, TopPerformingPost } from '@/types';
-import { format, isToday, isTomorrow, isThisWeek } from 'date-fns';
+import { format, isToday, isTomorrow, isThisWeek, subDays } from 'date-fns'; // Added subDays
 import { cn } from '@/lib/utils';
 import { showSuccess } from '@/utils/toast';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import PostCard from './PostCard'; // Import PostCard
+import { useAppStore } from '@/lib/store'; // Import useAppStore
 
 interface CMOSidebarProps {
-  contentLibrary: ContentLibraryItem[];
-  performanceInsights: {
-    topPerformingPost: TopPerformingPost | null;
-    bestPlatform: { name: string; engagementMultiplier: number } | null;
-    bestTimeToPost: string | null;
-    suggestedTopics: string[];
-  };
   onViewFullCalendar: () => void;
   onEditScheduledContent: (contentId: string) => void;
   onCancelScheduledContent: (contentId: string) => void;
@@ -25,23 +19,22 @@ interface CMOSidebarProps {
 }
 
 const CMOSidebar: React.FC<CMOSidebarProps> = ({
-  contentLibrary,
-  performanceInsights,
   onViewFullCalendar,
   onEditScheduledContent,
   onCancelScheduledContent,
   onViewPostDetails,
 }) => {
   const navigate = useNavigate(); // Initialize useNavigate
+  const { cmoContentLibrary } = useAppStore(); // Get cmoContentLibrary from store
 
-  const scheduledPosts = contentLibrary
+  const scheduledPosts = cmoContentLibrary
     .filter(c => c.status === 'scheduled' && c.scheduled_date && new Date(c.scheduled_date) > new Date())
     .sort((a, b) => new Date(a.scheduled_date!).getTime() - new Date(b.scheduled_date!).getTime());
 
   // Group content by date for calendar modifiers
   const contentByDate = React.useMemo(() => {
     const map = new Map<string, ContentLibraryItem[]>();
-    contentLibrary.forEach(item => {
+    cmoContentLibrary.forEach(item => {
       if (item.scheduled_date) {
         const dateKey = format(item.scheduled_date, 'yyyy-MM-dd');
         if (!map.has(dateKey)) {
@@ -51,10 +44,10 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
       }
     });
     return map;
-  }, [contentLibrary]);
+  }, [cmoContentLibrary]);
 
   const getScheduledPostsForDate = (date: Date) => {
-    return contentLibrary.filter(content =>
+    return cmoContentLibrary.filter(content =>
       content.status === 'scheduled' &&
       content.scheduled_date &&
       format(content.scheduled_date, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd')
@@ -76,6 +69,71 @@ const CMOSidebar: React.FC<CMOSidebarProps> = ({
     navigate('/cmoagent/calendar'); // Navigate to the new ContentCalendarPage
     showSuccess("Opening full content calendar!");
   };
+
+  // --- Calculate Performance Insights ---
+  const performanceInsights = React.useMemo(() => {
+    const publishedContent = cmoContentLibrary.filter(c => c.status === 'published' && c.performance_metrics.engagement !== undefined);
+
+    let topPerformingPost: TopPerformingPost | null = null;
+    if (publishedContent.length > 0) {
+      const sortedByEngagement = [...publishedContent].sort((a, b) => (b.performance_metrics.engagement || 0) - (a.performance_metrics.engagement || 0));
+      const topPost = sortedByEngagement[0];
+      topPerformingPost = {
+        id: topPost.id,
+        title: topPost.title,
+        platform: topPost.platform,
+        timeAgo: formatDistanceToNow(topPost.scheduled_date!, { addSuffix: true }),
+        impressions: (topPost.performance_metrics.views || 0).toLocaleString(),
+        engagement: `${((topPost.performance_metrics.engagement || 0) * 100).toFixed(1)}%`,
+        thumbnailUrl: topPost.generatedImageUrl,
+      };
+    }
+
+    const platformEngagement: { [key: string]: { totalEngagement: number; count: number } } = {};
+    publishedContent.forEach(item => {
+      const platforms = item.platforms && item.platforms.length > 0 ? item.platforms : [item.platform];
+      platforms.forEach(platform => {
+        if (!platformEngagement[platform]) {
+          platformEngagement[platform] = { totalEngagement: 0, count: 0 };
+        }
+        platformEngagement[platform].totalEngagement += item.performance_metrics.engagement || 0;
+        platformEngagement[platform].count += 1;
+      });
+    });
+
+    let bestPlatform: { name: string; engagementMultiplier: number } | null = null;
+    let maxAvgEngagement = 0;
+    let overallAvgEngagement = 0;
+    const totalPublishedEngagement = publishedContent.reduce((sum, item) => sum + (item.performance_metrics.engagement || 0), 0);
+    if (publishedContent.length > 0) {
+      overallAvgEngagement = totalPublishedEngagement / publishedContent.length;
+    }
+
+    for (const platform in platformEngagement) {
+      const avgEngagement = platformEngagement[platform].totalEngagement / platformEngagement[platform].count;
+      if (avgEngagement > maxAvgEngagement) {
+        maxAvgEngagement = avgEngagement;
+        bestPlatform = {
+          name: platform,
+          engagementMultiplier: overallAvgEngagement > 0 ? parseFloat((avgEngagement / overallAvgEngagement).toFixed(1)) : 1,
+        };
+      }
+    }
+
+    const suggestedTopics = cmoContentLibrary
+      .filter(c => c.status === 'published')
+      .sort((a, b) => b.scheduled_date!.getTime() - a.scheduled_date!.getTime())
+      .slice(0, 5)
+      .map(c => c.title);
+
+    return {
+      topPerformingPost,
+      bestPlatform,
+      bestTimeToPost: "Tuesday at 10 AM", // Placeholder, requires more complex data
+      suggestedTopics,
+    };
+  }, [cmoContentLibrary]);
+
 
   return (
     <div className="flex flex-col gap-6">
