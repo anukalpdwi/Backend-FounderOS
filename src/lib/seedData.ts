@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { format } from 'date-fns';
+import { format, addDays, subDays, addHours, subHours } from 'date-fns';
 
 // Helper to generate random dates within a range
 const getRandomDate = (start: Date, end: Date) => {
@@ -89,14 +89,15 @@ const seedAgentActivity = async () => {
     return;
   }
 
+  const now = new Date();
   const activities = [
-    { agent: "CEO Agent", action: "Generated Q3 Financial Report", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Report covers revenue, expenses, and profit margins." },
-    { agent: "Sales Agent", action: "Generated 50 new leads for SaaS industry", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Leads sourced from LinkedIn Sales Navigator." },
-    { agent: "CMO Agent", action: "Scheduled 'Winter Campaign' on Instagram", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "pending", details: "Awaiting final asset approval from design team." },
-    { agent: "CFO Agent", action: "Attempted to reconcile Stripe payments", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "failed", details: "API connection error with Stripe. Retrying in 10 minutes." },
-    { agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Job posted on LinkedIn and company website." },
-    { agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Sent personalized email sequences." },
-    { agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(new Date(2024, 9, 20), new Date()), status: "success", details: "Identified top 3 performing articles for promotion." },
+    { agent: "CEO Agent", action: "Generated Q3 Financial Report", timestamp: getRandomDate(subDays(now, 2), subHours(now, 1)), status: "success", details: "Report covers revenue, expenses, and profit margins." },
+    { agent: "Sales Agent", action: "Generated 50 new leads for SaaS industry", timestamp: getRandomDate(subDays(now, 1), subHours(now, 3)), status: "success", details: "Leads sourced from LinkedIn Sales Navigator." },
+    { agent: "CMO Agent", action: "Scheduled 'Winter Campaign' on Instagram", timestamp: getRandomDate(addHours(now, 1), addHours(now, 5)), status: "pending", details: "Awaiting final asset approval from design team." },
+    { agent: "CFO Agent", action: "Attempted to reconcile Stripe payments", timestamp: getRandomDate(subHours(now, 6), subHours(now, 2)), status: "failed", details: "API connection error with Stripe. Retrying in 10 minutes." },
+    { agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(subDays(now, 3), subDays(now, 1)), status: "success", details: "Job posted on LinkedIn and company website." },
+    { agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(subHours(now, 10), subHours(now, 5)), status: "success", details: "Sent personalized email sequences." },
+    { agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(subDays(now, 5), subDays(now, 2)), status: "success", details: "Identified top 3 performing articles for promotion." },
   ];
 
   const { error } = await supabase.from('agent_activity').insert(activities);
@@ -112,13 +113,14 @@ const seedSalesLeads = async () => {
     return;
   }
 
+  const now = new Date();
   const leads = [
-    { company_name: "InnovateCorp", contact_name: "Alice Smith", email: "alice@innovatecorp.com", status: "new", lead_score: 75, industry: "SaaS", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
-    { company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Fintech", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
-    { company_name: "HealthBridge", contact_name: "Carol White", email: "carol@healthbridge.com", status: "qualified", lead_score: 90, industry: "Healthcare", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
-    { company_name: "EcomSolutions", contact_name: "David Green", email: "david@ecomsolutions.com", status: "meeting_booked", lead_score: 88, industry: "E-commerce", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
-    { company_name: "FutureAI", contact_name: "Eve Black", email: "eve@futureai.com", status: "new", lead_score: 65, industry: "AI", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
-    { company_name: "DataDriven Inc.", contact_name: "Frank Blue", email: "frank@datadriven.com", status: "contacted", lead_score: 78, industry: "SaaS", created_at: getRandomDate(new Date(2024, 9, 1), new Date()) },
+    { company_name: "InnovateCorp", contact_name: "Alice Smith", email: "alice@innovatecorp.com", status: "new", lead_score: 75, industry: "SaaS", created_at: getRandomDate(subDays(now, 3), subHours(now, 1)) },
+    { company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Fintech", created_at: getRandomDate(subDays(now, 5), subDays(now, 2)) },
+    { company_name: "HealthBridge", contact_name: "Carol White", email: "carol@healthbridge.com", status: "qualified", lead_score: 90, industry: "Healthcare", created_at: getRandomDate(subDays(now, 1), subHours(now, 3)) },
+    { company_name: "EcomSolutions", contact_name: "David Green", email: "david@ecomsolutions.com", status: "meeting_booked", lead_score: 88, industry: "E-commerce", created_at: getRandomDate(subHours(now, 10), subHours(now, 5)) },
+    { company_name: "FutureAI", contact_name: "Eve Black", email: "eve@futureai.com", status: "new", lead_score: 65, industry: "AI", created_at: getRandomDate(subDays(now, 7), subDays(now, 4)) },
+    { company_name: "DataDriven Inc.", contact_name: "Frank Blue", email: "frank@datadriven.com", status: "contacted", lead_score: 78, industry: "SaaS", created_at: getRandomDate(subDays(now, 2), subHours(now, 6)) },
   ];
 
   const { error } = await supabase.from('sales_leads').insert(leads);
@@ -134,13 +136,15 @@ const seedContentQueue = async () => {
     return;
   }
 
+  const now = new Date();
+
   const content = [
     {
       title: "The Future of AI in Business",
       content_type: "blog",
       status: "published",
       platform: "Website",
-      scheduled_date: getRandomDate(new Date(2024, 8, 1), new Date(2024, 8, 30)),
+      scheduled_date: getRandomDate(subDays(now, 10), subDays(now, 5)), // Published last week
       performance_metrics: { views: 1500, clicks: 120, engagement: 0.08 },
     },
     {
@@ -148,7 +152,7 @@ const seedContentQueue = async () => {
       content_type: "social",
       status: "scheduled",
       platform: "LinkedIn",
-      scheduled_date: getRandomDate(new Date(2024, 9, 28), new Date(2024, 9, 30)),
+      scheduled_date: getRandomDate(addHours(now, 1), addHours(now, 5)), // Scheduled for today
       performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
     {
@@ -156,7 +160,7 @@ const seedContentQueue = async () => {
       content_type: "email",
       status: "draft",
       platform: "Mailchimp",
-      scheduled_date: getRandomDate(new Date(2024, 9, 25), new Date(2024, 9, 27)),
+      scheduled_date: getRandomDate(addDays(now, 2), addDays(now, 4)), // Draft for next week
       performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
     {
@@ -164,7 +168,7 @@ const seedContentQueue = async () => {
       content_type: "blog",
       status: "published",
       platform: "Website",
-      scheduled_date: getRandomDate(new Date(2024, 9, 1), new Date(2024, 9, 15)),
+      scheduled_date: getRandomDate(subDays(now, 3), subHours(now, 12)), // Published a few days ago
       performance_metrics: { views: 800, clicks: 70, engagement: 0.09 },
     },
     {
@@ -172,8 +176,24 @@ const seedContentQueue = async () => {
       content_type: "social",
       status: "published",
       platform: "Twitter",
-      scheduled_date: getRandomDate(new Date(2024, 9, 10), new Date(2024, 9, 20)),
+      scheduled_date: getRandomDate(subHours(now, 24), subHours(now, 1)), // Published yesterday/today
       performance_metrics: { views: 2000, clicks: 250, engagement: 0.12 },
+    },
+    {
+      title: "Upcoming Webinar Promotion",
+      content_type: "social",
+      status: "scheduled",
+      platform: "Facebook",
+      scheduled_date: getRandomDate(addDays(now, 1), addDays(now, 1)), // Scheduled for tomorrow
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+    },
+    {
+      title: "Monthly Newsletter Draft",
+      content_type: "email",
+      status: "draft",
+      platform: "Mailchimp",
+      scheduled_date: getRandomDate(addDays(now, 7), addDays(now, 10)), // Draft for next month
+      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
   ];
 
@@ -190,9 +210,10 @@ const seedFinancials = async () => {
     return;
   }
 
+  const now = new Date();
   const financials = [
     {
-      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       current_balance: 1250000,
       monthly_burn_rate: 80000,
       mrr_growth: 5.2,
@@ -203,11 +224,11 @@ const seedFinancials = async () => {
         { category: "Office Rent", amount: 5000 },
       ],
       transactions: [
-        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Software Subscription Renewal", category: "Software", amount: -1200 },
-        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Client Payment - Project Alpha", category: "Revenue", amount: 25000 },
-        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Marketing Campaign Spend", category: "Marketing", amount: -3000 },
-        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Employee Salary - Jane Doe", category: "Salaries", amount: -5000 },
-        { date: getRandomDate(new Date(2024, 9, 20), new Date()), description: "Office Supplies", category: "Office", amount: -300 },
+        { date: getRandomDate(subHours(now, 5), subHours(now, 2)), description: "Software Subscription Renewal", category: "Software", amount: -1200 },
+        { date: getRandomDate(subHours(now, 10), subHours(now, 6)), description: "Client Payment - Project Alpha", category: "Revenue", amount: 25000 },
+        { date: getRandomDate(subDays(now, 1), subHours(now, 12)), description: "Marketing Campaign Spend", category: "Marketing", amount: -3000 },
+        { date: getRandomDate(subDays(now, 2), subDays(now, 1)), description: "Employee Salary - Jane Doe", category: "Salaries", amount: -5000 },
+        { date: getRandomDate(subDays(now, 3), subDays(now, 2)), description: "Office Supplies", category: "Office", amount: -300 },
       ],
     },
   ];
@@ -225,6 +246,7 @@ const seedJobPostings = async () => {
     return;
   }
 
+  const now = new Date();
   const postings = [
     {
       title: "Senior Software Engineer",
@@ -232,7 +254,7 @@ const seedJobPostings = async () => {
       location: "Remote",
       status: "open",
       applications_count: 15,
-      posted_date: getRandomDate(new Date(2024, 8, 1), new Date()),
+      posted_date: getRandomDate(subDays(now, 7), subDays(now, 3)),
       platforms: ["LinkedIn", "Website"],
       description: "We are looking for a talented Senior Software Engineer...",
       experience_level: "senior",
@@ -243,7 +265,7 @@ const seedJobPostings = async () => {
       location: "New York",
       status: "open",
       applications_count: 8,
-      posted_date: getRandomDate(new Date(2024, 8, 15), new Date()),
+      posted_date: getRandomDate(subDays(now, 10), subDays(now, 5)),
       platforms: ["LinkedIn"],
       description: "Join our product team to shape the future of our platform...",
       experience_level: "mid",
@@ -254,7 +276,7 @@ const seedJobPostings = async () => {
       location: "Remote",
       status: "draft",
       applications_count: 0,
-      posted_date: getRandomDate(new Date(2024, 9, 1), new Date()),
+      posted_date: getRandomDate(subDays(now, 2), subHours(now, 1)),
       platforms: [],
       description: "Help us create intuitive and beautiful user experiences...",
       experience_level: "junior",
@@ -279,12 +301,13 @@ const seedApplications = async () => {
   const seniorSWEJobId = jobPostings?.find(job => job.title === "Senior Software Engineer")?.id;
   const productManagerJobId = jobPostings?.find(job => job.title === "Product Manager")?.id;
 
+  const now = new Date();
   const applications = [
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate One", status: "new", applied_date: getRandomDate(new Date(2024, 9, 20), new Date()), score: 85 },
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Two", status: "reviewed", applied_date: getRandomDate(new Date(2024, 9, 15), new Date()), score: 78 },
-    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Three", status: "interview", applied_date: getRandomDate(new Date(2024, 9, 10), new Date()), score: 92 },
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Four", status: "rejected", applied_date: getRandomDate(new Date(2024, 9, 5), new Date()), score: 60 },
-    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Five", status: "hired", applied_date: getRandomDate(new Date(2024, 9, 1), new Date()), score: 95 },
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate One", status: "new", applied_date: getRandomDate(subHours(now, 5), subHours(now, 1)), score: 85 },
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Two", status: "reviewed", applied_date: getRandomDate(subDays(now, 1), subHours(now, 10)), score: 78 },
+    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Three", status: "interview", applied_date: getRandomDate(subDays(now, 2), subDays(now, 1)), score: 92 },
+    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Four", status: "rejected", applied_date: getRandomDate(subDays(now, 5), subDays(now, 3)), score: 60 },
+    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Five", status: "hired", applied_date: getRandomDate(subDays(now, 7), subDays(now, 4)), score: 95 },
   ];
 
   const { error } = await supabase.from('applications').insert(applications);
@@ -300,9 +323,10 @@ const seedCEOReports = async () => {
     return;
   }
 
+  const now = new Date();
   const reports = [
     {
-      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       summary: "The company experienced strong growth in Q3, driven by new product launches and effective marketing campaigns. Revenue exceeded targets by 12%.",
       key_insights: [
         "Product-market fit for new features is excellent.",
@@ -316,7 +340,7 @@ const seedCEOReports = async () => {
       ],
     },
     {
-      created_at: getRandomDate(new Date(2024, 8, 1), new Date(2024, 8, 30)),
+      created_at: getRandomDate(subDays(now, 30), subDays(now, 15)),
       summary: "Q2 performance showed steady progress, with key initiatives in product development nearing completion. Market feedback remains positive.",
       key_insights: [
         "Beta testing for upcoming features received positive feedback.",
@@ -342,15 +366,16 @@ const seedReports = async () => {
     return;
   }
 
+  const now = new Date();
   const reports = [
     {
-      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       report_type: "Financial",
       report_period: "Monthly - October 2024",
       content: "This report details the financial performance for October 2024, including revenue, expenses, and cash flow. Key highlights include a 10% increase in subscription revenue and a 5% reduction in operational costs.",
     },
     {
-      created_at: getRandomDate(new Date(2024, 9, 1), new Date()),
+      created_at: getRandomDate(subDays(now, 3), subDays(now, 1)),
       report_type: "Marketing",
       report_period: "Weekly - Week 42",
       content: "Weekly marketing report for Week 42. Social media engagement saw a 15% increase, and our latest blog post garnered 500 new unique visitors. Next steps involve A/B testing ad creatives.",
@@ -359,7 +384,7 @@ const seedReports = async () => {
 
   const { error } = await supabase.from('reports').insert(reports);
   if (error) console.error('Error seeding general reports:', error);
-  else console.log('General reports seeded successfully.');
+  else console.log('Reports seeded successfully.');
 };
 
 // Mock data for Chat Messages (optional, can be empty)
@@ -370,11 +395,12 @@ const seedChatMessages = async () => {
     return;
   }
 
+  const now = new Date();
   const messages = [
-    { role: "user", content: "Hello Jarvis, what's the current MRR?", timestamp: getRandomDate(new Date(2024, 9, 25), new Date()) },
-    { role: "assistant", content: "Our current Monthly Recurring Revenue (MRR) is $150,000, representing a 5.2% growth this month.", timestamp: getRandomDate(new Date(2024, 9, 25), new Date()) },
-    { role: "user", content: "Can you generate 10 leads for the AI industry?", timestamp: getRandomDate(new Date(2024, 9, 26), new Date()) },
-    { role: "assistant", content: "Generating 10 leads for the AI industry now. I'll let you know once they are ready!", timestamp: getRandomDate(new Date(2024, 9, 26), new Date()) },
+    { role: "user", content: "Hello Jarvis, what's the current MRR?", timestamp: getRandomDate(subHours(now, 2), subHours(now, 1)) },
+    { role: "assistant", content: "Our current Monthly Recurring Revenue (MRR) is $150,000, representing a 5.2% growth this month.", timestamp: getRandomDate(subHours(now, 1), subHours(now, 0.5)) },
+    { role: "user", content: "Can you generate 10 leads for the AI industry?", timestamp: getRandomDate(subHours(now, 0.5), subMinutes(now, 15)) },
+    { role: "assistant", content: "Generating 10 leads for the AI industry now. I'll let you know once they are ready!", timestamp: getRandomDate(subMinutes(now, 10), subMinutes(now, 5)) },
   ];
 
   const { error } = await supabase.from('chat_messages').insert(messages);
