@@ -3,11 +3,25 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "sales/generate-leads",
+        "path": "generate-leads",
         "responseMode": "lastNode",
-        "options": {}
+        "options": {},
+        "responseHeaders": [
+          {
+            "name": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "name": "Access-Control-Allow-Methods",
+            "value": "GET, POST, OPTIONS"
+          },
+          {
+            "name": "Access-Control-Allow-Headers",
+            "value": "Content-Type, Authorization"
+          }
+        ]
       },
-      "name": "Webhook",
+      "name": "Webhook (Receive LeadCriteria)",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1,
       "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
@@ -24,13 +38,26 @@
     }
   ],
   "connections": {
-    "Webhook": {
+    "Webhook (Receive LeadCriteria)": {
       "main": [
-        {
-          "node": "Generate Leads (Code)",
-          "type": "main",
-          "index": 0
-        }
+        [
+          {
+            "node": "Gemini Lead Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Lead Generator": {
+      "main": [
+        [
+          {
+            "node": "Return JSON to Frontend",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   }
