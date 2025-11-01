@@ -3,7 +3,7 @@ import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
 
-const N8N_BASE_URL = import.meta.env.VITE_N8N_URL || 'http://localhost:5678'; // Fallback for development
+const N8N_BASE_URL = 'https://anukalpdwi.app.n8n.cloud'; // Updated to provided production URL
 
 // Helper to generate random data
 const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
