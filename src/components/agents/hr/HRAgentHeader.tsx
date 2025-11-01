@@ -2,7 +2,6 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, Users, Briefcase, FileText, UserCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '@/lib/store';
 import { formatDistanceToNow } from 'date-fns';
 
 interface HRAgentHeaderProps {
