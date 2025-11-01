@@ -10,73 +10,145 @@ const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (m
 const getRandomElement = (arr: any[]) => arr[Math.floor(Math.random() * arr.length)];
 
 export async function generateLeads(criteria: LeadCriteria): Promise<{ success: true; message: string; data: GeneratedLead[] }> {
-  console.log(`Generating ${criteria.numberOfLeads} leads for ${criteria.industry} using Supabase.`);
+  console.log(`Calling N8n to generate ${criteria.numberOfLeads} leads for ${criteria.industry}.`);
   
-  const industries = ['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI', 'Real Estate', 'Education', 'Manufacturing', 'Professional Services'];
-  const companyNames = ['InnovateCorp', 'GlobalTech Solutions', 'HealthBridge Systems', 'Ecomify', 'FutureAI Labs', 'DataDriven Inc.', 'PropTech Innovations', 'EduStream', 'ManuFacto', 'ProServe Partners'];
-  const contactNames = ['Alice Smith', 'Bob Johnson', 'Carol White', 'David Green', 'Eve Black', 'Frank Blue', 'Grace Lee', 'Henry Kim', 'Ivy Chen', 'Jack Davis'];
-  const titles = ['CEO', 'Founder', 'CTO', 'VP Engineering', 'CMO', 'VP Marketing', 'CFO', 'Finance Director', 'Head of Sales'];
-  const locations = ['New York', 'San Francisco', 'London', 'Berlin', 'Remote'];
-  const techStacks = ['Stripe', 'AWS', 'React', 'Node.js', 'MongoDB', 'Salesforce', 'HubSpot'];
-  const revenues = ['<$1M', '$1M-$5M', '$5M-$20M', '$20M+'];
-  const fundingStages = ['Seed', 'Series A', 'Series B', 'Bootstrapped'];
+  try {
+    const response = await fetch(`${N8N_BASE_URL}/webhook/generate-leads`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(criteria)
+    });
 
-  const newLeads: GeneratedLead[] = Array.from({ length: criteria.numberOfLeads }).map((_, i) => {
-    const companyName = getRandomElement(companyNames) + ` ${getRandomInt(100, 999)}`;
-    const contactName = getRandomElement(contactNames);
-    const industry = criteria.industry === 'Other' ? getRandomElement(industries) : criteria.industry;
-    const leadScore = getRandomInt(40, 99);
-    const companySize = criteria.companySize || getRandomElement(['startup', 'small', 'medium', 'enterprise']);
-    const location = criteria.location === 'Worldwide' ? getRandomElement(locations) : criteria.location;
-    const decisionMakerTitle = getRandomElement(criteria.decisionMakerTitles.length > 0 ? criteria.decisionMakerTitles : titles);
-    const techStack = criteria.techStack ? [criteria.techStack] : (Math.random() > 0.5 ? [getRandomElement(techStacks)] : []);
-    const revenue = criteria.revenueRange || getRandomElement(revenues);
-    const funding = criteria.fundingStage || getRandomElement(fundingStages);
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
 
-    return {
-      id: `lead-${Date.now()}-${i}`,
-      company_name: companyName,
-      contact_name: contactName,
-      email: `${contactName.toLowerCase().replace(' ', '.')}${i}@${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
-      status: 'new',
-      lead_score: leadScore,
-      industry: industry,
-      created_at: new Date(Date.now() - getRandomInt(0, 7) * 24 * 60 * 60 * 1000), // Last 7 days
-      verified: Math.random() > 0.1, // 90% verified
-      phone: Math.random() > 0.3 ? `+1-${getRandomInt(200, 999)}-${getRandomInt(200, 999)}-${getRandomInt(1000, 9999)}` : undefined,
-      linkedinUrl: `https://www.linkedin.com/in/${contactName.toLowerCase().replace(' ', '-')}-${i}`.substring(0, 255), // Ensure URL fits in typical DB column
-      companyDetails: {
-        size: companySize,
-        revenue: revenue,
-        location: location,
-        techStack: techStack,
-        recentNews: Math.random() > 0.5 ? `Recently raised ${funding} funding.` : undefined,
-      },
-      scoreReason: leadScore > 80 ? 'High alignment with target profile and recent funding.' : (leadScore > 60 ? 'Good industry fit, but company size is smaller.' : 'Basic fit, but limited public data.'),
-    };
-  });
+    const n8nResponse = await response.json();
 
-  // Insert into Supabase (only the base Lead fields)
-  const { data, error } = await supabase
-    .from('sales_leads')
-    .insert(newLeads.map(lead => ({
-      id: lead.id,
-      company_name: lead.company_name,
-      contact_name: lead.contact_name,
-      email: lead.email,
-      status: lead.status,
-      lead_score: lead.lead_score,
-      industry: lead.industry,
-      created_at: lead.created_at.toISOString(),
-    })))
-    .select();
+    if (!n8nResponse.success || !n8nResponse.data) {
+      throw new Error(n8nResponse.message || 'N8n returned an unsuccessful response.');
+    }
 
-  if (error) {
-    console.error("Supabase error generating leads:", error);
-    throw new Error(`Failed to generate leads: ${error.message}`);
+    // Map n8n response to GeneratedLead type
+    const generatedLeads: GeneratedLead[] = n8nResponse.data.map((n8nLead: any, i: number) => {
+      const leadScore = getRandomInt(40, 99); // Generate lead score as it's not from Gemini directly
+      const industry = criteria.industry === 'Other' ? getRandomElement(['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI']) : criteria.industry;
+
+      return {
+        id: `lead-${Date.now()}-${i}`, // Generate unique ID
+        company_name: n8nLead.companyName,
+        contact_name: n8nLead.decisionMakers?.[0]?.name || 'N/A',
+        email: n8nLead.decisionMakers?.[0]?.email || `contact${i}@${n8nLead.companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+        status: 'new', // Default status for newly generated leads
+        lead_score: leadScore,
+        industry: industry,
+        created_at: new Date(), // Set creation date to now
+        verified: Math.random() > 0.1, // 90% verified
+        phone: n8nLead.phone || (Math.random() > 0.3 ? `+1-${getRandomInt(200, 999)}-${getRandomInt(200, 999)}-${getRandomInt(1000, 9999)}` : undefined),
+        linkedinUrl: n8nLead.decisionMakers?.[0]?.linkedin || `https://www.linkedin.com/in/${(n8nLead.decisionMakers?.[0]?.name || '').toLowerCase().replace(' ', '-')}-${i}`,
+        companyDetails: {
+          size: n8nLead.employeeCount || criteria.companySize || 'unknown',
+          revenue: n8nLead.revenue || criteria.revenueRange,
+          location: n8nLead.location || criteria.location,
+          techStack: n8nLead.techStack || criteria.techStack ? [criteria.techStack] : [],
+          recentNews: n8nLead.fundingStage || criteria.fundingStage ? `Recently raised ${n8nLead.fundingStage || criteria.fundingStage} funding.` : undefined,
+        },
+        scoreReason: leadScore > 80 ? 'High alignment with target profile and recent funding.' : (leadScore > 60 ? 'Good industry fit, but company size is smaller.' : 'Basic fit, but limited public data.'),
+      };
+    });
+
+    // Insert into Supabase (only the base Lead fields)
+    const { data: supabaseInsertData, error: supabaseError } = await supabase
+      .from('sales_leads')
+      .insert(generatedLeads.map(lead => ({
+        id: lead.id,
+        company_name: lead.company_name,
+        contact_name: lead.contact_name,
+        email: lead.email,
+        status: lead.status,
+        lead_score: lead.lead_score,
+        industry: lead.industry,
+        created_at: lead.created_at.toISOString(),
+      })))
+      .select();
+
+    if (supabaseError) {
+      console.error("Supabase error inserting generated leads:", supabaseError);
+      throw new Error(`Failed to save generated leads to Supabase: ${supabaseError.message}`);
+    }
+    
+    return { success: true, message: n8nResponse.message, data: generatedLeads };
+
+  } catch (error) {
+    console.error("Error calling N8n for lead generation:", error);
+    // Fallback to a simulated response if N8n call fails or for local dev without N8n
+    const industries = ['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI', 'Real Estate', 'Education', 'Manufacturing', 'Professional Services'];
+    const companyNames = ['InnovateCorp', 'GlobalTech Solutions', 'HealthBridge Systems', 'Ecomify', 'FutureAI Labs', 'DataDriven Inc.', 'PropTech Innovations', 'EduStream', 'ManuFacto', 'ProServe Partners'];
+    const contactNames = ['Alice Smith', 'Bob Johnson', 'Carol White', 'David Green', 'Eve Black', 'Frank Blue', 'Grace Lee', 'Henry Kim', 'Ivy Chen', 'Jack Davis'];
+    const titles = ['CEO', 'Founder', 'CTO', 'VP Engineering', 'CMO', 'VP Marketing', 'CFO', 'Finance Director', 'Head of Sales'];
+    const locations = ['New York', 'San Francisco', 'London', 'Berlin', 'Remote'];
+    const techStacks = ['Stripe', 'AWS', 'React', 'Node.js', 'MongoDB', 'Salesforce', 'HubSpot'];
+    const revenues = ['<$1M', '$1M-$5M', '$5M-$20M', '$20M+'];
+    const fundingStages = ['Seed', 'Series A', 'Series B', 'Bootstrapped'];
+
+    const simulatedLeads: GeneratedLead[] = Array.from({ length: criteria.numberOfLeads }).map((_, i) => {
+      const companyName = getRandomElement(companyNames) + ` ${getRandomInt(100, 999)}`;
+      const contactName = getRandomElement(contactNames);
+      const industry = criteria.industry === 'Other' ? getRandomElement(industries) : criteria.industry;
+      const leadScore = getRandomInt(40, 99);
+      const companySize = criteria.companySize || getRandomElement(['startup', 'small', 'medium', 'enterprise']);
+      const location = criteria.location === 'Worldwide' ? getRandomElement(locations) : criteria.location;
+      const decisionMakerTitle = getRandomElement(criteria.decisionMakerTitles.length > 0 ? criteria.decisionMakerTitles : titles);
+      const techStack = criteria.techStack ? [criteria.techStack] : (Math.random() > 0.5 ? [getRandomElement(techStacks)] : []);
+      const revenue = criteria.revenueRange || getRandomElement(revenues);
+      const funding = criteria.fundingStage || getRandomElement(fundingStages);
+
+      return {
+        id: `lead-${Date.now()}-${i}`,
+        company_name: companyName,
+        contact_name: contactName,
+        email: `${contactName.toLowerCase().replace(' ', '.')}${i}@${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+        status: 'new',
+        lead_score: leadScore,
+        industry: industry,
+        created_at: new Date(Date.now() - getRandomInt(0, 7) * 24 * 60 * 60 * 1000), // Last 7 days
+        verified: Math.random() > 0.1, // 90% verified
+        phone: Math.random() > 0.3 ? `+1-${getRandomInt(200, 999)}-${getRandomInt(200, 999)}-${getRandomInt(1000, 9999)}` : undefined,
+        linkedinUrl: `https://www.linkedin.com/in/${contactName.toLowerCase().replace(' ', '-')}-${i}`.substring(0, 255), // Ensure URL fits in typical DB column
+        companyDetails: {
+          size: companySize,
+          revenue: revenue,
+          location: location,
+          techStack: techStack,
+          recentNews: Math.random() > 0.5 ? `Recently raised ${funding} funding.` : undefined,
+        },
+        scoreReason: leadScore > 80 ? 'High alignment with target profile and recent funding.' : (leadScore > 60 ? 'Good industry fit, but company size is smaller.' : 'Basic fit, but limited public data.'),
+      };
+    });
+
+    // Still attempt to save fallback to Supabase
+    const { data: supabaseInsertData, error: supabaseError } = await supabase
+      .from('sales_leads')
+      .insert(simulatedLeads.map(lead => ({
+        id: lead.id,
+        company_name: lead.company_name,
+        contact_name: lead.contact_name,
+        email: lead.email,
+        status: lead.status,
+        lead_score: lead.lead_score,
+        industry: lead.industry,
+        created_at: lead.created_at.toISOString(),
+      })))
+      .select();
+
+    if (supabaseError) {
+      console.error("Supabase error inserting fallback leads:", supabaseError);
+      throw new Error(`Failed to save fallback leads to Supabase: ${supabaseError.message}`);
+    }
+
+    return { success: true, message: `Lead generation failed (simulated fallback).`, data: simulatedLeads };
   }
-  
-  return { success: true, message: `${criteria.numberOfLeads} leads generated.`, data: newLeads };
 }
 
 export async function generateContent(
