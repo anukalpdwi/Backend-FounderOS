@@ -194,7 +194,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   savedNews: [], // Initialize new savedNews state
   priorities: [], // Initialize new priorities state
   goals: [], // Initialize new goals state
-  notifications: [], // Initialize new notifications state
+  notifications: [], // Initialize notifications as an empty array
 
   // NEW: Sales Agent specific state initialization
   salesWizardStep: 0,
@@ -758,7 +758,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         savedNews: generateMockNews(7).filter(n => n.isSaved), // Filter saved news from generated
         priorities: generateMockPriorities(5),
         goals: generateMockGoals(4),
-        notifications: mockNotifications, // Initialize notifications with mock data
+        // notifications: mockNotifications, // REMOVED: mockNotifications is now in NotificationPanel.tsx
       });
 
       // After fetching all other data, try to set a default voice
