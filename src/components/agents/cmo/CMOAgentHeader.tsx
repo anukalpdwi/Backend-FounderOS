@@ -5,27 +5,19 @@ import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '@/lib/store';
 import { formatDistanceToNow } from 'date-fns';
 
-const CMOAgentHeader: React.FC = () => {
+interface CMOAgentHeaderProps {
+  postsThisWeek: number;
+  totalImpressions: number;
+  averageEngagementRate: number;
+}
+
+const CMOAgentHeader: React.FC<CMOAgentHeaderProps> = ({
+  postsThisWeek,
+  totalImpressions,
+  averageEngagementRate,
+}) => {
   const navigate = useNavigate();
-  const { cmoAgentStatus, cmoContentLibrary } = useAppStore();
-
-  // Calculate quick stats
-  const postsThisWeek = cmoContentLibrary.filter(
-    (content) => content.status === 'published' && content.scheduled_date &&
-      new Date(content.scheduled_date).getTime() > new Date().getTime() - 7 * 24 * 60 * 60 * 1000
-  ).length;
-
-  const totalImpressions = cmoContentLibrary.reduce((sum, content) =>
-    sum + (content.performance_metrics.views || 0), 0
-  );
-
-  const totalEngagement = cmoContentLibrary.reduce((sum, content) =>
-    sum + (content.performance_metrics.engagement || 0), 0
-  );
-  const publishedContentCount = cmoContentLibrary.filter(c => c.status === 'published').length;
-  const averageEngagementRate = publishedContentCount > 0
-    ? ((totalEngagement / publishedContentCount) * 100).toFixed(1)
-    : '0.0';
+  const { cmoAgentStatus } = useAppStore();
 
   return (
     <div className="mb-8">

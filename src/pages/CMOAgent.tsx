@@ -309,9 +309,31 @@ const CMOAgent: React.FC = () => {
     showError("Template deletion is not yet implemented. (Simulated)");
   };
 
+  // Calculate quick stats for header
+  const postsThisWeek = cmoContentLibrary.filter(
+    (content) => content.status === 'published' && content.scheduled_date &&
+      isThisWeek(content.scheduled_date, { weekStartsOn: 1 })
+  ).length;
+
+  const totalImpressions = cmoContentLibrary.reduce((sum, content) =>
+    sum + (content.performance_metrics.views || 0), 0
+  );
+
+  const totalEngagement = cmoContentLibrary.reduce((sum, content) =>
+    sum + (content.performance_metrics.engagement || 0), 0
+  );
+  const publishedContentCount = cmoContentLibrary.filter(c => c.status === 'published').length;
+  const averageEngagementRate = publishedContentCount > 0
+    ? ((totalEngagement / publishedContentCount) * 100).toFixed(1)
+    : '0.0';
+
   return (
     <div className="min-h-full flex flex-col">
-      <CMOAgentHeader />
+      <CMOAgentHeader
+        postsThisWeek={postsThisWeek}
+        totalImpressions={totalImpressions}
+        averageEngagementRate={parseFloat(averageEngagementRate)}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
         {/* Main Content Area (Wizard) */}
