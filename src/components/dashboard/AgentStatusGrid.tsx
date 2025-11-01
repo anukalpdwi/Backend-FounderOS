@@ -9,7 +9,7 @@ const AgentStatusGrid: React.FC = () => {
   return (
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-8">
       {agentStatuses.map((agent) => (
-        <AgentStatusCard key={agent.name} agent={agent} />
+        <AgentStatusCard key={agent.id} agent={agent} />
       ))}
     </div>
   );

@@ -193,7 +193,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   applications: [],
   ceoReports: [],
   reports: [], // Initialize new reports state
-  agentActionCards: [], // Initialize as empty array
+  agentActionCards: [], // Will be populated from fetchedAgentStatuses
   quickStats: mockQuickStats, // Initialize with mock data
   news: [], // Initialize new news state
   savedNews: [], // Initialize new savedNews state
@@ -584,12 +584,18 @@ export const useAppStore = create<AppState>((set, get) => ({
       console.log('DEBUG: Processed fetchedAgentStatuses length:', fetchedAgentStatuses.length); // Add this log
 
       // Dynamically generate agentActionCards based on fetched agentStatuses and activities
-      const dynamicAgentActionCards: AgentActionCard[] = fetchedAgentStatuses.map(status => {
+      // First, deduplicate the agent statuses by name
+      const uniqueAgentStatuses = Array.from(
+        new Map(fetchedAgentStatuses.map(status => [status.name, status])).values()
+      );
+
+      const dynamicAgentActionCards: AgentActionCard[] = uniqueAgentStatuses.map(status => {
         let title = "";
         let description = "";
         let buttonText = "";
         let path = "";
         let gradient = "";
+        const id = `agent-${status.name.toLowerCase().replace(/\s+/g, '-')}`; // Generate a unique ID based on name
 
         switch (status.name) {
           case "CEO Agent":
@@ -636,7 +642,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
 
         return {
-          id: status.id, // Add id to AgentActionCard
+          id, // Use our generated ID
           agent: status.name,
           icon: status.icon,
           gradient: gradient,
@@ -648,8 +654,12 @@ export const useAppStore = create<AppState>((set, get) => ({
           path: path,
         };
       });
-      console.log('DEBUG: Generated dynamicAgentActionCards length:', dynamicAgentActionCards.length); // Add this log
-      set({ agentActionCards: dynamicAgentActionCards });
+      console.log('DEBUG: Generated dynamicAgentActionCards length:', dynamicAgentActionCards.length);
+      
+      // Only set the cards if we don't already have any
+      set(state => ({
+        agentActionCards: state.agentActionCards.length === 0 ? dynamicAgentActionCards : state.agentActionCards
+      }));
 
 
       // Fetch Content and populate cmoContentLibrary

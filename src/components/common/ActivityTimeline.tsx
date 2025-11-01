@@ -100,7 +100,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({
             <SelectContent className="bg-gray-800 border-gray-700 text-white">
               <SelectItem value="all">All Agents</SelectItem>
               {agentActionCards.map(card => (
-                <SelectItem key={card.agent} value={card.agent}>{card.agent}</SelectItem>
+                <SelectItem key={`filter-${card.agent}-${card.id || Math.random()}`} value={card.agent}>{card.agent}</SelectItem>
               ))}
             </SelectContent>
           </Select>

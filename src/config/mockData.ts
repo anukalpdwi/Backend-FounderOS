@@ -231,6 +231,7 @@ export const generateMockGoals = (count: number): Goal[] => {
 // --- Agent Action Cards ---
 export const mockAgentActionCards: AgentActionCard[] = [
   {
+    id: "agent-social",
     agent: "Social Media Agent",
     icon: iconMap.Megaphone,
     gradient: "from-purple-500 to-purple-700",
