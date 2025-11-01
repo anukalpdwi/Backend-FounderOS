@@ -2,22 +2,22 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, Megaphone, BarChart2, MessageSquareText, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '@/lib/store';
 import { formatDistanceToNow } from 'date-fns';
 
 interface CMOAgentHeaderProps {
   postsThisWeek: number;
   totalImpressions: number;
   averageEngagementRate: number;
+  agentStatus: { status: 'active' | 'idle' | 'generating_content' | 'posting_content'; lastAction: string; lastActionTime: Date; };
 }
 
 const CMOAgentHeader: React.FC<CMOAgentHeaderProps> = ({
   postsThisWeek,
   totalImpressions,
   averageEngagementRate,
+  agentStatus,
 }) => {
   const navigate = useNavigate();
-  const { cmoAgentStatus } = useAppStore();
 
   return (
     <div className="mb-8">
@@ -31,9 +31,9 @@ const CMOAgentHeader: React.FC<CMOAgentHeaderProps> = ({
       </div>
       <div className="flex items-center gap-2 text-gray-300 text-sm mb-4">
         <span className="h-2.5 w-2.5 rounded-full bg-fos-green animate-pulse"></span>
-        <span>{cmoAgentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
+        <span>{agentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
         <span className="text-gray-500">•</span>
-        <span>Last action {formatDistanceToNow(cmoAgentStatus.lastActionTime, { addSuffix: true })}</span>
+        <span>Last action {formatDistanceToNow(agentStatus.lastActionTime, { addSuffix: true })}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

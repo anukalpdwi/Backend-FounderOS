@@ -333,6 +333,7 @@ const CMOAgent: React.FC = () => {
         postsThisWeek={postsThisWeek}
         totalImpressions={totalImpressions}
         averageEngagementRate={parseFloat(averageEngagementRate)}
+        agentStatus={cmoAgentStatus}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1">
