@@ -30,11 +30,16 @@ const AutoScrollingScrollArea = React.forwardRef<
             console.log('  scrollTop:', viewport.scrollTop);
             console.log('  isOverflowing:', viewport.scrollHeight > viewport.clientHeight);
 
-            if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight) {
-              // Reached bottom, scroll to top
-              viewport.scrollTop = 0;
+            if (viewport.scrollHeight > viewport.clientHeight) { // Only scroll if there's actual overflow
+              if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight) {
+                // Reached bottom, scroll to top
+                viewport.scrollTop = 0;
+              } else {
+                viewport.scrollTop += scrollSpeed;
+              }
             } else {
-              viewport.scrollTop += scrollSpeed;
+              // If not overflowing, ensure scrollTop is 0 and do nothing
+              viewport.scrollTop = 0;
             }
           } else {
             console.log('AutoScrollingScrollArea Debug: Viewport element not found.');
@@ -53,7 +58,7 @@ const AutoScrollingScrollArea = React.forwardRef<
   return (
     <ScrollArea
       ref={scrollAreaRef} // Pass ref to the ScrollArea root
-      className={cn("relative h-full w-full", className)}
+      className={cn("relative", className)} // Removed h-full w-full from here
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       {...props}
