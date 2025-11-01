@@ -536,6 +536,36 @@ export async function publishContent(
   }
 }
 
+// NEW: Function to send Telegram message to email via n8n webhook
+export async function sendTelegramMessageToEmail(message: string, email: string): Promise<{ success: boolean; message: string }> {
+  console.log(`Sending Telegram message to email: ${email} with content: "${message}"`);
+
+  try {
+    const response = await fetch(`/api/telegram-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, email })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
+
+    const n8nResponse = await response.json();
+
+    if (n8nResponse.success) {
+      return { success: true, message: n8nResponse.message || "Telegram message sent to email successfully!" };
+    } else {
+      return { success: false, message: n8nResponse.message || "Failed to send Telegram message to email." };
+    }
+
+  } catch (error) {
+    console.error("Error sending Telegram message to email via proxy:", error);
+    return { success: false, message: `Failed to send Telegram message to email. Error: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
 
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to proxy: "${query}".`);

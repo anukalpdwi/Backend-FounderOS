@@ -6,7 +6,7 @@ import {
   MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User,
   LayoutDashboard, Target, Briefcase, CalendarDays, Palette, DollarSign, Lightbulb, CheckCircle, Clock, FileText,
   Loader2, // Added Loader2 here
-  RefreshCw, AlertTriangle,
+  RefreshCw, AlertTriangle, Mail, // Added Mail icon for Telegram-to-Email
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,7 @@ import MessageDisplay from './MessageDisplay';
 import { ChatMessage, UserMessage, AssistantMessage, Action, ChatQuickActionCard, LeadCriteria, Content, JobPosting, Report, CEOReport } from '@/types';
 import { format, formatDistanceToNow } from 'date-fns'; // Added formatDistanceToNow
 import { showSuccess, showError } from '@/utils/toast';
-import { generateLeads, generateContent, postJob, generateReport, generateCEOReport } from '@/lib/api'; // Import API functions
+import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail } from '@/lib/api'; // Import sendTelegramMessageToEmail
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
@@ -34,6 +34,7 @@ const welcomeQuickActions: ChatQuickActionCard[] = [
   { label: "Schedule", icon: CalendarDays, message: "Schedule a meeting" },
   { label: "Creative", icon: Palette, message: "Design an ad" },
   { label: "Finance", icon: DollarSign, message: "What's my runway?" },
+  { label: "Telegram to Email", icon: Mail, message: "Send a Telegram message to an email" }, // New quick action
 ];
 
 const UniversalChat: React.FC = () => {
@@ -224,6 +225,7 @@ const UniversalChat: React.FC = () => {
     if (lowerMessage.includes('cancel subscriptions')) return 'cancel_subscriptions';
     if (lowerMessage.includes('generate report') || lowerMessage.includes('financial report')) return 'generate_financial_report';
     if (lowerMessage.includes('generate ceo report') || lowerMessage.includes('executive report')) return 'generate_ceo_report';
+    if (lowerMessage.includes('send telegram message') || lowerMessage.includes('telegram to email') || lowerMessage.includes('send telegram to')) return 'send_telegram_email'; // New intent
     return 'general';
   };
 
@@ -270,6 +272,18 @@ const UniversalChat: React.FC = () => {
     const reportFocusMatch = lowerMessage.match(/(overall performance|financial health|growth opportunities|operational efficiency|market position|revenue analysis|expense breakdown|cash flow|profitability|budget variance)/);
     if (reportFocusMatch) {
       entities.set('report_focus', reportFocusMatch[1].charAt(0).toUpperCase() + reportFocusMatch[1].slice(1));
+    }
+
+    // Extract message content for Telegram
+    const telegramMessageMatch = lowerMessage.match(/(?:send a telegram message that says |send a telegram message with |message is )"([^"]+)"/);
+    if (telegramMessageMatch) {
+      entities.set('telegram_message_content', telegramMessageMatch[1]);
+    } else {
+      // Broader match for message content if not explicitly quoted
+      const genericMessageMatch = lowerMessage.match(/(?:send a telegram message to .*? with |send a telegram message to .*? that says |send a telegram message to .*? about )(.+)/);
+      if (genericMessageMatch && !lowerMessage.includes('send a telegram message to')) { // Avoid capturing the whole phrase if it's just initiating
+         entities.set('telegram_message_content', genericMessageMatch[1].trim());
+      }
     }
 
     return entities;
@@ -576,6 +590,65 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
         } else {
           responseContent = "What should be the main focus of the CEO report? (e.g., 'Overall Performance', 'Growth Opportunities')";
         }
+      } else if (currentPendingTask === 'send_telegram_email_message') {
+        const messageContent = userQuery; // User's input is the message
+        newContext.entities.set('telegram_message_content_value', messageContent);
+        newContext.pendingTasks.shift(); // Remove message request
+        newContext.pendingTasks.unshift('send_telegram_email_recipient'); // Next, ask for recipient
+        responseContent = `Got it. The message is: "${messageContent}". Now, to which email address should I send this Telegram message?`;
+      } else if (currentPendingTask === 'send_telegram_email_recipient') {
+        const recipientEmail = entities.get('email');
+        if (recipientEmail) {
+          newContext.entities.set('telegram_recipient_email_value', recipientEmail);
+          newContext.pendingTasks.shift(); // Remove recipient request
+
+          const messageToSend = newContext.entities.get('telegram_message_content_value');
+          const emailToSendTo = newContext.entities.get('telegram_recipient_email_value');
+
+          responseContent = `Sending "${messageToSend}" to ${emailToSendTo} via Telegram. Please wait...`;
+          responseType = 'progress';
+          progress = 0;
+          status = 'pending';
+
+          // Execute the API call
+          try {
+            const apiResult = await sendTelegramMessageToEmail(messageToSend, emailToSendTo);
+            if (apiResult.success) {
+              responseContent = `Successfully sent the Telegram message to ${emailToSendTo}!`;
+              status = 'success';
+              progress = 100;
+              addActivity({
+                id: `chat-telegram-email-${Date.now()}`,
+                agent: 'Telegram Agent',
+                action: `Sent Telegram message to ${emailToSendTo}`,
+                details: `Content: "${messageToSend.substring(0, 50)}..."`,
+                status: 'success',
+                timestamp: new Date(),
+                agentIcon: Mail,
+                agentColor: 'bg-blue-500',
+                actionType: 'email',
+              });
+            } else {
+              responseContent = `Failed to send Telegram message to ${emailToSendTo}. Error: ${apiResult.message}`;
+              status = 'failed';
+              progress = 100;
+              showError(responseContent);
+            }
+          } catch (apiError) {
+            responseContent = `An unexpected error occurred while sending the Telegram message. Please try again.`;
+            status = 'failed';
+            progress = 100;
+            showError(responseContent);
+            console.error("Telegram to Email API call failed:", apiError);
+          }
+          newContext.lastIntent = null; // Reset intent after completion
+          newContext.entities.clear();
+          setConversationContext(newContext);
+          return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
+
+        } else {
+          responseContent = "I couldn't find a valid email address. Please provide the recipient's email.";
+        }
       }
     } else { // No pending tasks, process new intent
       switch (intent) {
@@ -644,6 +717,57 @@ Are you sure?`;
           newContext.pendingTasks.push('generate_ceo_report_period');
           break;
 
+        case 'send_telegram_email':
+          const telegramMessage = entities.get('telegram_message_content');
+          const telegramEmail = entities.get('email');
+
+          if (telegramMessage && telegramEmail) {
+            responseContent = `Sending "${telegramMessage}" to ${telegramEmail} via Telegram. Please wait...`;
+            responseType = 'progress';
+            progress = 0;
+            status = 'pending';
+
+            // Execute the API call immediately
+            try {
+              const apiResult = await sendTelegramMessageToEmail(telegramMessage, telegramEmail);
+              if (apiResult.success) {
+                responseContent = `Successfully sent the Telegram message to ${telegramEmail}!`;
+                status = 'success';
+                progress = 100;
+                addActivity({
+                  id: `chat-telegram-email-${Date.now()}`,
+                  agent: 'Telegram Agent',
+                  action: `Sent Telegram message to ${telegramEmail}`,
+                  details: `Content: "${telegramMessage.substring(0, 50)}..."`,
+                  status: 'success',
+                  timestamp: new Date(),
+                  agentIcon: Mail,
+                  agentColor: 'bg-blue-500',
+                  actionType: 'email',
+                });
+              } else {
+                responseContent = `Failed to send Telegram message to ${telegramEmail}. Error: ${apiResult.message}`;
+                status = 'failed';
+                progress = 100;
+                showError(responseContent);
+              }
+            } catch (apiError) {
+              responseContent = `An unexpected error occurred while sending the Telegram message. Please try again.`;
+              status = 'failed';
+              progress = 100;
+              showError(responseContent);
+              console.error("Telegram to Email API call failed:", apiError);
+            }
+          } else if (telegramMessage) {
+            newContext.entities.set('telegram_message_content_value', telegramMessage);
+            newContext.pendingTasks.push('send_telegram_email_recipient');
+            responseContent = `Got it. The message is: "${telegramMessage}". Now, to which email address should I send this Telegram message?`;
+          } else {
+            newContext.pendingTasks.push('send_telegram_email_message');
+            responseContent = "Okay, I can send a Telegram message to an email. What message do you want to send?";
+          }
+          break;
+
         case 'general':
         default:
           // Simulate an error for specific keywords
@@ -671,6 +795,7 @@ Are you sure?`;
               { label: "Create Content", icon: Megaphone, onClick: () => handleSendMessage("Create a social media post") },
               { label: "Post a Job", icon: Briefcase, onClick: () => handleSendMessage("Post a new job opening") },
               { label: "Generate Report", icon: FileText, onClick: () => handleSendMessage("Generate a financial report") },
+              { label: "Send Telegram Message", icon: Mail, onClick: () => handleSendMessage("Send a Telegram message to an email") }, // New quick action
               { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
             ];
           }
@@ -741,12 +866,14 @@ Are you sure?`;
       if (currentTask === 'generate_financial_report_focus') return ["Overall Performance", "Expense Breakdown", "Revenue Analysis"];
       if (currentTask === 'generate_ceo_report_period') return ["Quarterly", "Annual"];
       if (currentTask === 'generate_ceo_report_focus') return ["Overall Performance", "Growth Opportunities", "Market Position"];
+      if (currentTask === 'send_telegram_email_message') return ["Hello from Jarvis!", "Meeting reminder", "Project update"]; // New quick replies
+      if (currentTask === 'send_telegram_email_recipient') return ["myemail@example.com", "team@company.com"]; // New quick replies
       return ["Cancel task", "What's next?"];
     }
     // Default quick replies
     return [
       "What's my runway?", "Generate leads", "Create content",
-      "Post a job", "Daily summary", "Help",
+      "Post a job", "Daily summary", "Send Telegram message", "Help", // Added new quick action
     ];
   }, [conversationContext]);
 
