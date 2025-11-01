@@ -68,12 +68,13 @@ const seedAgentStatuses = async () => {
     return;
   }
 
+  const now = new Date();
   const statuses = [
-    { name: "CEO Agent", status: "active", last_action: "Generated quarterly report", last_action_time: "5 mins ago", tasks_today: 3, icon_name: "Home" },
-    { name: "Sales Agent", status: "idle", last_action: "Awaiting new leads", last_action_time: "1 hour ago", tasks_today: 12, icon_name: "Target" },
-    { name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: "20 mins ago", tasks_today: 8, icon_name: "Megaphone" },
-    { name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: "30 mins ago", tasks_today: 5, icon_name: "DollarSign" },
-    { name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: "15 mins ago", tasks_today: 4, icon_name: "Users" },
+    { name: "CEO Agent", status: "active", last_action: "Generated quarterly report", last_action_time: subMinutes(now, 5).toISOString(), tasks_today: 3, icon_name: "Home" },
+    { name: "Sales Agent", status: "idle", last_action: "Awaiting new leads", last_action_time: subHours(now, 1).toISOString(), tasks_today: 12, icon_name: "Target" },
+    { name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: subMinutes(now, 20).toISOString(), tasks_today: 8, icon_name: "Megaphone" },
+    { name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: subMinutes(now, 30).toISOString(), tasks_today: 5, icon_name: "DollarSign" },
+    { name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: subMinutes(now, 15).toISOString(), tasks_today: 4, icon_name: "Users" },
   ];
 
   const { error } = await supabase.from('agent_statuses').insert(statuses);
