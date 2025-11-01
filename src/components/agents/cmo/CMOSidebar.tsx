@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar, BarChart2, TrendingUp, Lightbulb, ChevronRight } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Content, ContentLibraryItem, TopPerformingPost } from '@/types';
-import { format, isToday, isTomorrow, isThisWeek, subDays } from 'date-fns'; // Added subDays
+import { format, isToday, isTomorrow, isThisWeek, subDays, formatDistanceToNow } from 'date-fns'; // Added formatDistanceToNow
 import { cn } from '@/lib/utils';
 import { showSuccess } from '@/utils/toast';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
