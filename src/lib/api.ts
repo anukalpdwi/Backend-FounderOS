@@ -487,7 +487,53 @@ Review of internal processes and identification of areas for improvement in rela
   return { success: true, message: `CEO report for ${period} generated.`, data: { ...data[0], created_at: new Date(data[0].created_at) } };
 }
 
-// Removed generateSocialMediaPost as generateContent will handle all types via N8n
+export async function postContentToTwitter(
+  contentId: string,
+  shortDescription: string,
+  imagePrompt: string, // Topic for image generation
+  generatedImageUrl?: string, // Existing image URL if already generated
+): Promise<{ success: boolean; message: string; tweetUrl?: string }> {
+  console.log(`Calling proxy to post content to Twitter for content ID: ${contentId}`);
+  console.log(`Short Description: ${shortDescription}`);
+  console.log(`Image Prompt: ${imagePrompt}`);
+  console.log(`Existing Image URL: ${generatedImageUrl}`);
+
+  try {
+    const response = await fetch(`/api/cmo/twitter-post`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contentId,
+        shortDescription,
+        imagePrompt,
+        generatedImageUrl,
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
+
+    const n8nResponse = await response.json();
+
+    if (!n8nResponse.success) {
+      throw new Error(n8nResponse.message || 'n8n workflow returned an unsuccessful response.');
+    }
+
+    return { success: true, message: n8nResponse.message, tweetUrl: n8nResponse.tweetUrl };
+
+  } catch (error) {
+    console.error("Error calling proxy for Twitter post:", error);
+    // Fallback for local development if N8n is not running or fails
+    return {
+      success: false,
+      message: `Failed to post to Twitter (simulated fallback). Error: ${error instanceof Error ? error.message : String(error)}`,
+      tweetUrl: `https://twitter.com/simulated_tweet/${contentId}` // Simulated URL
+    };
+  }
+}
+
 
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to proxy: "${query}".`);

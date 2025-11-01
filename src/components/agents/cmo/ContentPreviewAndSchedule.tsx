@@ -18,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input'; // Added Input for time
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'; // Added Collapsible
+import { postContentToTwitter } from '@/lib/api'; // Import the new API function
+import { useAppStore } from '@/lib/store'; // Import useAppStore
 
 interface ContentPreviewAndScheduleProps {
   content: Content;
@@ -73,6 +75,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   onBackToForm,
 }) => {
   const navigate = useNavigate();
+  const { updateContentInLibrary, addActivity } = useAppStore(); // Get updateContentInLibrary and addActivity
   const [isEditing, setIsEditing] = React.useState(false);
   const [editableContent, setEditableContent] = React.useState(content.fullContent || content.title);
   const [scheduledDate, setScheduledDate] = React.useState<Date | undefined>(content.scheduled_date || new Date());
@@ -80,6 +83,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const [activePlatformTab, setActivePlatformTab] = React.useState(content.platforms?.[0] || content.platform || 'Twitter/X');
   const [isAdvancedEditOpen, setIsAdvancedEditOpen] = React.useState(false);
   const [selectedVersion, setSelectedVersion] = React.useState('Version 1'); // For alternative versions
+  const [twitterDescription, setTwitterDescription] = React.useState(content.shortDescription || ''); // New state for Twitter description
 
   // State for editing advanced options
   const [editTone, setEditTone] = React.useState<ContentTone>(content.tone || "Professional");
@@ -98,6 +102,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
     setEditEmojiOption(content.emojiOption || "Moderate");
     setEditHashtagOption(content.hashtagOption || "Auto-generate");
     setEditCallToAction(content.callToAction || "Comment");
+    setTwitterDescription(content.shortDescription || ''); // Initialize Twitter description
   }, [content]);
 
   const handleSaveEdit = () => {
@@ -108,6 +113,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
       emojiOption: editEmojiOption,
       hashtagOption: editHashtagOption,
       callToAction: editCallToAction,
+      shortDescription: twitterDescription, // Save Twitter description
       // Potentially update custom hashtags/links here too
     });
     setIsEditing(false);
@@ -130,6 +136,59 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const handlePublish = (platformName: string) => {
     onPublishContent(content.id, platformName);
     showSuccess(`Content published immediately on ${platformName}!`);
+  };
+
+  const handlePostToTwitter = async () => {
+    if (!twitterDescription.trim()) {
+      showError("Please provide a short description for your Twitter post.");
+      return;
+    }
+    if (twitterDescription.length > 50) {
+      showError("Twitter description must be 50 characters or less.");
+      return;
+    }
+
+    showLoading("Posting to Twitter...");
+    try {
+      const result = await postContentToTwitter(
+        content.id,
+        twitterDescription,
+        content.title, // Use content title as image prompt
+        content.generatedImageUrl // Pass existing generated image URL
+      );
+
+      if (result.success) {
+        showSuccess(`Content posted to Twitter! ${result.tweetUrl ? `View: ${result.tweetUrl}` : ''}`);
+        // Update content status in store
+        updateContentInLibrary(content.id, {
+          status: 'published',
+          scheduled_date: new Date(),
+          shortDescription: twitterDescription,
+          platforms: content.platforms?.includes('Twitter/X') ? content.platforms : [...(content.platforms || []), 'Twitter/X'],
+          performance_metrics: { // Simulate some performance metrics on publish
+            views: Math.floor(Math.random() * 1000) + 500,
+            clicks: Math.floor(Math.random() * 50) + 20,
+            engagement: parseFloat((Math.random() * 0.03 + 0.02).toFixed(3)), // 2-5% engagement
+          },
+        });
+        addActivity({
+          id: `cmo-twitter-post-${Date.now()}`,
+          agent: 'CMO Agent',
+          action: `Posted to Twitter: "${twitterDescription}"`,
+          details: result.tweetUrl || undefined,
+          status: 'success',
+          timestamp: new Date(),
+          agentIcon: Twitter,
+          agentColor: 'bg-blue-500',
+          actionType: 'post',
+        });
+      } else {
+        showError(`Failed to post to Twitter: ${result.message}`);
+      }
+    } catch (error) {
+      showError(`An unexpected error occurred while posting to Twitter.`);
+      console.error("Twitter post error:", error);
+    }
   };
 
   const handleDownload = () => {
@@ -442,21 +501,25 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
               </Button>
             </div>
 
-            {/* Add to Queue */}
+            {/* Post to Twitter */}
             <div className="p-5 border border-gray-700 rounded-xl bg-white/5 text-center space-y-3">
-              <CalendarCheck className="h-10 w-10 text-purple-500 mx-auto" />
-              <h4 className="text-lg font-semibold text-white">Add to Queue</h4>
-              <p className="text-sm text-gray-300">Let AI decide the best time to post.</p>
-              <p className="text-xs text-gray-400">Will post within next 48 hours.</p>
+              <Twitter className="h-10 w-10 text-blue-400 mx-auto" />
+              <h4 className="text-lg font-semibold text-white">Post to Twitter</h4>
+              <p className="text-sm text-gray-300">Approve and post this content to your Twitter account.</p>
+              <Input
+                placeholder="Short description (max 50 chars)"
+                value={twitterDescription}
+                onChange={(e) => setTwitterDescription(e.target.value)}
+                maxLength={50}
+                className="w-full bg-white/5 border-gray-600 text-white placeholder:text-gray-400"
+              />
+              <p className="text-xs text-gray-400 text-right">{twitterDescription.length}/50</p>
               <Button
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white rounded-lg shadow-glow-blue"
-                onClick={() => {
-                  const autoScheduledDate = new Date(Date.now() + Math.random() * 48 * 60 * 60 * 1000); // Random time within 48 hours
-                  (content.platforms || [content.platform]).forEach(p => onScheduleContent(content.id, autoScheduledDate, p));
-                  showSuccess("Content added to queue! AI will post it soon.");
-                }}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-glow-blue"
+                onClick={handlePostToTwitter}
+                disabled={!twitterDescription.trim() || twitterDescription.length > 50}
               >
-                Add to Queue
+                Approve & Post to Twitter
               </Button>
             </div>
           </div>

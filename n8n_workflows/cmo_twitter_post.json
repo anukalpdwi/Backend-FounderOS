@@ -1,0 +1,147 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cmo/twitter-post",
+        "responseMode": "lastNode",
+        "options": {},
+        "responseHeaders": [
+          {
+            "name": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "name": "Access-Control-Allow-Methods",
+            "value": "GET, POST, OPTIONS"
+          },
+          {
+            "name": "Access-Control-Allow-Headers",
+            "value": "Content-Type, Authorization"
+          }
+        ]
+      },
+      "name": "Webhook (Receive Twitter Post Request)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "id": "twitter-post-webhook"
+    },
+    {
+      "parameters": {
+        "url": "https://api.nanobanana.com/generate-image",
+        "authentication": "none",
+        "sendBody": "json",
+        "jsonBody": "={\n  \"prompt\": \"{{$json.imagePrompt}}\",\n  \"style\": \"{{$json.imageStyle || 'abstract'}}\",\n  \"color_scheme\": \"{{$json.colorScheme || 'vibrant'}}\"\n}",
+        "options": {}
+      },
+      "name": "Nano Banana (Generate Image)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "id": "nano-banana-image-gen",
+      "notesInFlow": "Replace with your actual Nano Banana API endpoint and authentication. This is a placeholder."
+    },
+    {
+      "parameters": {
+        "operation": "post",
+        "resource": "tweet",
+        "text": "={{$json.shortDescription}}",
+        "mediaId": "={{$node[\"Nano Banana (Generate Image)\"].json.media_id}}",
+        "options": {}
+      },
+      "name": "Twitter (Post Tweet)",
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 1,
+      "id": "twitter-post-tweet",
+      "credentials": {
+        "twitterOAuth1Api": {
+          "id": "YOUR_N8N_TWITTER_CREDENTIAL_ID",
+          "name": "My Twitter Account"
+        }
+      },
+      "notesInFlow": "You MUST set up a Twitter OAuth1.0a credential in n8n first. Replace 'YOUR_N8N_TWITTER_CREDENTIAL_ID' with the actual ID of your credential."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "table": "content_queue",
+        "id": "={{$json.contentId}}",
+        "updateFields": {
+          "status": "published",
+          "scheduled_date": "={{new Date().toISOString()}}",
+          "platforms": "={{$json.platforms ? JSON.stringify($json.platforms.includes('Twitter/X') ? $json.platforms : [...$json.platforms, 'Twitter/X']) : JSON.stringify(['Twitter/X'])}}",
+          "shortDescription": "={{$json.shortDescription}}",
+          "generatedImageUrl": "={{$node[\"Nano Banana (Generate Image)\"].json.image_url || $json.generatedImageUrl}}",
+          "performance_metrics": "={{JSON.stringify({\n  \"views\": 500 + Math.floor(Math.random() * 1000),\n  \"clicks\": 20 + Math.floor(Math.random() * 50),\n  \"engagement\": (0.02 + Math.random() * 0.03).toFixed(3)\n})}}"
+        },
+        "options": {}
+      },
+      "name": "Supabase (Update Content Status)",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "id": "supabase-update-content",
+      "credentials": {
+        "supabaseApi": {
+          "id": "YOUR_SUPABASE_CREDENTIAL_ID",
+          "name": "My Supabase Project"
+        }
+      },
+      "notesInFlow": "Replace 'YOUR_SUPABASE_CREDENTIAL_ID' with your actual Supabase credential ID in n8n."
+    },
+    {
+      "parameters": {
+        "responseCode": "200",
+        "responseData": "={\n  \"success\": true,\n  \"message\": \"Content successfully posted to Twitter!\",\n  \"tweetUrl\": \"https://twitter.com/user/status/{{$node['Twitter (Post Tweet)'].json.id_str}}\"\n}"
+      },
+      "name": "Respond to Frontend (Success)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "id": "respond-success"
+    }
+  ],
+  "connections": {
+    "Webhook (Receive Twitter Post Request)": {
+      "main": [
+        [
+          {
+            "node": "Nano Banana (Generate Image)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nano Banana (Generate Image)": {
+      "main": [
+        [
+          {
+            "node": "Twitter (Post Tweet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twitter (Post Tweet)": {
+      "main": [
+        [
+          {
+            "node": "Supabase (Update Content Status)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase (Update Content Status)": {
+      "main": [
+        [
+          {
+            "node": "Respond to Frontend (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

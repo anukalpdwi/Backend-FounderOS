@@ -83,6 +83,7 @@ export interface Content {
   content_type: 'blog' | 'social' | 'email' | 'video_script' | 'twitter_thread'; // Extended content types
   status: 'draft' | 'scheduled' | 'published';
   platform: string;
+  platforms?: string[]; // Array of platforms selected for multi-platform posts
   scheduled_date: Date;
   performance_metrics: {
     views?: number;
@@ -93,7 +94,6 @@ export interface Content {
   generatedImageUrl?: string; // URL for AI-generated image
   contentStyle?: ContentStyle;
   tone?: ContentTone;
-  platforms?: string[]; // Array of platforms selected for multi-platform posts
   imageStyle?: ImageStyle;
   colorScheme?: ColorScheme;
   hashtagOption?: HashtagOption;
@@ -102,6 +102,7 @@ export interface Content {
   audience?: AudienceType;
   characterCount?: number; // For social posts
   wordCount?: number; // For long-form content
+  shortDescription?: string; // NEW: For Twitter post description
 }
 
 // New type for ContentTypeCard
