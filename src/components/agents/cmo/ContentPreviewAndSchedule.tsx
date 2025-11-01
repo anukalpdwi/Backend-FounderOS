@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input'; // Added Input for time
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'; // Added Collapsible
-import { postContentToTwitter } from '@/lib/api'; // Import the new API function
+import { publishContent } from '@/lib/api'; // Import the new API function
 import { useAppStore } from '@/lib/store'; // Import useAppStore
 
 interface ContentPreviewAndScheduleProps {
@@ -83,12 +83,11 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const [activePlatformTab, setActivePlatformTab] = React.useState(content.platforms?.[0] || content.platform || 'Twitter/X');
   const [isAdvancedEditOpen, setIsAdvancedEditOpen] = React.useState(false);
   const [selectedVersion, setSelectedVersion] = React.useState('Version 1'); // For alternative versions
-  const [twitterDescription, setTwitterDescription] = React.useState(content.shortDescription || ''); // New state for Twitter description
 
   // State for editing advanced options
   const [editTone, setEditTone] = React.useState<ContentTone>(content.tone || "Professional");
   const [editEmojiOption, setEditEmojiOption] = React.useState<EmojiOption>(content.emojiOption || "Moderate");
-  const [editHashtagOption, setEditHashtagOption] = React.useState<HashtagOption>(content.hashtagOption || "Auto-generate");
+  const [editHashtagOption, React.useState] = React.useState<HashtagOption>(content.hashtagOption || "Auto-generate");
   const [editCustomHashtags, setEditCustomHashtags] = React.useState('');
   const [editCallToAction, setEditCallToAction] = React.useState<CallToActionType>(content.callToAction || "Comment");
   const [editCustomCallToActionLink, setEditCustomCallToActionLink] = React.useState('');
@@ -102,7 +101,6 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
     setEditEmojiOption(content.emojiOption || "Moderate");
     setEditHashtagOption(content.hashtagOption || "Auto-generate");
     setEditCallToAction(content.callToAction || "Comment");
-    setTwitterDescription(content.shortDescription || ''); // Initialize Twitter description
   }, [content]);
 
   const handleSaveEdit = () => {
@@ -113,7 +111,6 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
       emojiOption: editEmojiOption,
       hashtagOption: editHashtagOption,
       callToAction: editCallToAction,
-      shortDescription: twitterDescription, // Save Twitter description
       // Potentially update custom hashtags/links here too
     });
     setIsEditing(false);
@@ -133,38 +130,17 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
     }
   };
 
-  const handlePublish = (platformName: string) => {
-    onPublishContent(content.id, platformName);
-    showSuccess(`Content published immediately on ${platformName}!`);
-  };
-
-  const handlePostToTwitter = async () => {
-    if (!twitterDescription.trim()) {
-      showError("Please provide a short description for your Twitter post.");
-      return;
-    }
-    if (twitterDescription.length > 50) {
-      showError("Twitter description must be 50 characters or less.");
-      return;
-    }
-
-    showLoading("Posting to Twitter...");
+  const handlePublish = async (platformName: string) => {
+    showSuccess(`Publishing content to ${platformName}...`);
     try {
-      const result = await postContentToTwitter(
-        content.id,
-        twitterDescription,
-        content.title, // Use content title as image prompt
-        content.generatedImageUrl // Pass existing generated image URL
-      );
-
+      const result = await publishContent(content.id, platformName, content.generatedImageUrl);
       if (result.success) {
-        showSuccess(`Content posted to Twitter! ${result.tweetUrl ? `View: ${result.tweetUrl}` : ''}`);
+        showSuccess(`Content published to ${platformName}! ${result.postUrl ? `View: ${result.postUrl}` : ''}`);
         // Update content status in store
         updateContentInLibrary(content.id, {
           status: 'published',
           scheduled_date: new Date(),
-          shortDescription: twitterDescription,
-          platforms: content.platforms?.includes('Twitter/X') ? content.platforms : [...(content.platforms || []), 'Twitter/X'],
+          platforms: content.platforms?.includes(platformName) ? content.platforms : [...(content.platforms || []), platformName],
           performance_metrics: { // Simulate some performance metrics on publish
             views: Math.floor(Math.random() * 1000) + 500,
             clicks: Math.floor(Math.random() * 50) + 20,
@@ -172,22 +148,22 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
           },
         });
         addActivity({
-          id: `cmo-twitter-post-${Date.now()}`,
+          id: `cmo-publish-${Date.now()}`,
           agent: 'CMO Agent',
-          action: `Posted to Twitter: "${twitterDescription}"`,
-          details: result.tweetUrl || undefined,
+          action: `Published content: "${content.title}"`,
+          details: `Platform: ${platformName}`,
           status: 'success',
           timestamp: new Date(),
-          agentIcon: Twitter,
-          agentColor: 'bg-blue-500',
+          agentIcon: Send,
+          agentColor: 'bg-fos-green',
           actionType: 'post',
         });
       } else {
-        showError(`Failed to post to Twitter: ${result.message}`);
+        showError(`Failed to publish to ${platformName}: ${result.message}`);
       }
     } catch (error) {
-      showError(`An unexpected error occurred while posting to Twitter.`);
-      console.error("Twitter post error:", error);
+      showError(`An unexpected error occurred while publishing to ${platformName}.`);
+      console.error("Publish content error:", error);
     }
   };
 
@@ -434,7 +410,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
         {/* Scheduling Options */}
         <div className="mt-8 border-t border-gray-700 pt-6">
           <h3 className="text-xl font-bold text-white mb-4">Scheduling Options</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {/* Changed to 2 columns */}
             {/* Post Now */}
             <div className="p-5 border border-gray-700 rounded-xl bg-white/5 text-center space-y-3">
               <Send className="h-10 w-10 text-fos-green mx-auto" />
@@ -498,28 +474,6 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
                 disabled={!scheduledDate || !scheduledTime}
               >
                 Schedule
-              </Button>
-            </div>
-
-            {/* Post to Twitter */}
-            <div className="p-5 border border-gray-700 rounded-xl bg-white/5 text-center space-y-3">
-              <Twitter className="h-10 w-10 text-blue-400 mx-auto" />
-              <h4 className="text-lg font-semibold text-white">Post to Twitter</h4>
-              <p className="text-sm text-gray-300">Approve and post this content to your Twitter account.</p>
-              <Input
-                placeholder="Short description (max 50 chars)"
-                value={twitterDescription}
-                onChange={(e) => setTwitterDescription(e.target.value)}
-                maxLength={50}
-                className="w-full bg-white/5 border-gray-600 text-white placeholder:text-gray-400"
-              />
-              <p className="text-xs text-gray-400 text-right">{twitterDescription.length}/50</p>
-              <Button
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-glow-blue"
-                onClick={handlePostToTwitter}
-                disabled={!twitterDescription.trim() || twitterDescription.length > 50}
-              >
-                Approve & Post to Twitter
               </Button>
             </div>
           </div>

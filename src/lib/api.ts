@@ -487,49 +487,51 @@ Review of internal processes and identification of areas for improvement in rela
   return { success: true, message: `CEO report for ${period} generated.`, data: { ...data[0], created_at: new Date(data[0].created_at) } };
 }
 
-export async function postContentToTwitter(
+export async function publishContent(
   contentId: string,
-  shortDescription: string,
-  imagePrompt: string, // Topic for image generation
+  platform: string,
   generatedImageUrl?: string, // Existing image URL if already generated
-): Promise<{ success: boolean; message: string; tweetUrl?: string }> {
-  console.log(`Calling proxy to post content to Twitter for content ID: ${contentId}`);
-  console.log(`Short Description: ${shortDescription}`);
-  console.log(`Image Prompt: ${imagePrompt}`);
-  console.log(`Existing Image URL: ${generatedImageUrl}`);
+): Promise<{ success: boolean; message: string; postUrl?: string }> {
+  console.log(`Publishing content ID: ${contentId} to platform: ${platform}`);
 
   try {
-    const response = await fetch(`/api/cmo/twitter-post`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contentId,
-        shortDescription,
-        imagePrompt,
-        generatedImageUrl,
+    // Simulate API call success
+    await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
+
+    // Update content status in Supabase
+    const { data, error } = await supabase
+      .from('content_queue')
+      .update({
+        status: 'published',
+        scheduled_date: new Date().toISOString(), // Set published date to now
+        platforms: supabase.fn.contains('platforms', [platform]) ? supabase.fn.cast('platforms', 'jsonb') : supabase.fn.cast('platforms', 'jsonb').concat(JSON.stringify([platform])), // Add platform if not already present
+        generatedImageUrl: generatedImageUrl,
+        performance_metrics: { // Simulate some performance metrics on publish
+          views: getRandomInt(500, 1500),
+          clicks: getRandomInt(20, 80),
+          engagement: parseFloat((Math.random() * 0.03 + 0.02).toFixed(3)), // 2-5% engagement
+        },
       })
-    });
+      .eq('id', contentId)
+      .select();
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    if (error) {
+      console.error("Supabase error updating content status:", error);
+      throw new Error(`Failed to update content status in Supabase: ${error.message}`);
     }
 
-    const n8nResponse = await response.json();
-
-    if (!n8nResponse.success) {
-      throw new Error(n8nResponse.message || 'n8n workflow returned an unsuccessful response.');
+    if (!data || data.length === 0) {
+      throw new Error("Content not found or could not be updated.");
     }
 
-    return { success: true, message: n8nResponse.message, tweetUrl: n8nResponse.tweetUrl };
+    return { success: true, message: `Content successfully published to ${platform}!`, postUrl: `https://example.com/${platform.toLowerCase()}/post/${contentId}` };
 
   } catch (error) {
-    console.error("Error calling proxy for Twitter post:", error);
-    // Fallback for local development if N8n is not running or fails
+    console.error("Error publishing content:", error);
     return {
       success: false,
-      message: `Failed to post to Twitter (simulated fallback). Error: ${error instanceof Error ? error.message : String(error)}`,
-      tweetUrl: `https://twitter.com/simulated_tweet/${contentId}` // Simulated URL
+      message: `Failed to publish content to ${platform} (simulated fallback). Error: ${error instanceof Error ? error.message : String(error)}`,
+      postUrl: `https://example.com/simulated_post/${contentId}` // Simulated URL
     };
   }
 }

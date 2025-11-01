@@ -102,7 +102,6 @@ export interface Content {
   audience?: AudienceType;
   characterCount?: number; // For social posts
   wordCount?: number; // For long-form content
-  shortDescription?: string; // NEW: For Twitter post description
 }
 
 // New type for ContentTypeCard
