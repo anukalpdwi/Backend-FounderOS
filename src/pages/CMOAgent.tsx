@@ -118,7 +118,7 @@ const CMOAgent: React.FC = () => {
 
     try {
       const result = await generateContent(
-        topic, contentType, tone, platforms[0], // Pass first platform for now, API needs to be multi-platform aware
+        topic, contentType, tone, platforms, // Pass the entire platforms array
         contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience
       );
       if (result.success && result.data) {

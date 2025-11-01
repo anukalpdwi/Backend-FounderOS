@@ -83,7 +83,7 @@ export async function generateContent(
   topic: string,
   contentType: Content['content_type'],
   tone: ContentTone,
-  platforms: string[], // Changed to platforms array
+  platforms: string[], // This is defined as string[]
   contentStyle?: ContentStyle,
   imageStyle?: ImageStyle,
   colorScheme?: ColorScheme,
@@ -103,7 +103,7 @@ export async function generateContent(
         topic,
         contentType,
         tone,
-        platforms, // Pass platforms array
+        platforms: platforms, // Corrected: Pass the entire platforms array
         contentStyle,
         imageStyle,
         colorScheme,
