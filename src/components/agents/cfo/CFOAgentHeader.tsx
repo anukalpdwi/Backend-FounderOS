@@ -2,14 +2,13 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, DollarSign, TrendingUp, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAppStore } from '@/lib/store';
 import { formatDistanceToNow } from 'date-fns';
 
 interface CFOAgentHeaderProps {
   currentBalance: string;
   monthlyBurnRate: string;
   mrrGrowth: number;
-  agentStatus: { status: 'active' | 'idle' | 'running_campaign'; lastAction: string; lastActionTime: Date; };
+  agentStatus: { status: 'active' | 'idle' | 'generating_report'; lastAction: string; lastActionTime: Date; };
 }
 
 const CFOAgentHeader: React.FC<CFOAgentHeaderProps> = ({

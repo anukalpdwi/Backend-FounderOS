@@ -48,6 +48,7 @@ interface AppState {
   // NEW: CFO Agent specific state
   cfoWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview
   generatedReport: Report | null;
+  cfoAgentStatus: { status: 'active' | 'idle' | 'generating_report'; lastAction: string; lastActionTime: Date; }; // New state for CFO Agent status
 
   // NEW: CMO Agent specific state
   cmoWizardStep: number; // 0: CTA, 1: Content Type Selection, 2: Form, 3: Loading, 4: Preview & Edit, 5: Scheduling, 6A: Posting Progress, 6B: Scheduled Success
@@ -117,6 +118,7 @@ interface AppState {
   // NEW: CFO Agent specific actions
   setCfoWizardStep: (step: number) => void;
   setGeneratedReport: (report: Report | null) => void;
+  updateCFOAgentStatus: (status: AppState['cfoAgentStatus']['status'], lastAction: string) => void; // New action for CFO Agent status
 
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step: number) => void;
@@ -138,11 +140,78 @@ interface AppState {
   setCeoWizardStep: (step: number) => void;
   setGeneratedCEOReport: (report: CEOReport | null) => void;
   updateCEOAgentStatus: (status: AppState['ceoAgentStatus']['status'], lastAction: string) => void; // New action for CEO Agent status
+  
+  // NEW: Chat Voice Settings
+  isVoiceOutputEnabled: boolean;
+  voiceSpeed: number; // 0.1 to 10, default 1
+  selectedVoice: string | null; // voiceURI of the selected voice
+  
+  // Actions
+  setSidebarOpen: (open: boolean) => void;
+  setChatOpen: (open: boolean) => void;
+  setCurrentAgent: (agent: string) => void;
+  updateMetrics: (newMetrics: Partial<AppState['metrics']>) => void; // Modified to update partial metrics object
+  addActivity: (activity: Activity) => Promise<void>; // Changed signature
+  filterActivities: (filter: string) => Activity[]; // New action
+  addChatMessage: (message: ChatMessage, isUpdate?: boolean) => Promise<void>; // Updated signature
+  clearChatMessages: () => Promise<void>;
+  addContent: (content: Content) => void; // Now expects full Content object
+  addJobPosting: (jobPosting: JobPosting) => void; // Now expects full JobPosting object
+  addCEOReport: (report: CEOReport) => void; // Now expects full CEOReport object
+  addReport: (report: Report) => void; // Now expects full Report object
+  fetchInitialData: () => Promise<void>;
+  clearAllState: () => void; // New action to clear all state
+  startActivityRefresh: () => void; // New action to start activity refresh
 
-  // NEW: Chat Voice Settings Actions
-  setVoiceOutputEnabled: (enabled: boolean) => void;
-  setVoiceSpeed: (speed: number) => void;
-  setSelectedVoice: (voiceURI: string | null) => void;
+  // News actions
+  fetchNews: () => Promise<void>; // New action
+  saveNews: (newsId: string) => void; // New action
+
+  // Priorities actions
+  dismissPriority: (id: string) => void; // New action
+
+  // Goals actions
+  addGoal: (goal: Omit<Goal, 'id' | 'current' | 'status'>) => void; // New action, simplified for adding
+  updateGoalProgress: (id: string, current: number, status?: Goal['status']) => void; // New action
+
+  // NEW: Sales Agent specific actions
+  setSalesWizardStep: (step: number) => void;
+  setGeneratedLeads: (leads: GeneratedLead[]) => void;
+  addSalesCampaign: (campaign: Campaign) => void;
+  updateSalesCampaign: (campaignId: string, updates: Partial<Campaign>) => void;
+  addSalesCampaignActivity: (campaignId: string, activity: Activity) => void;
+  updateSalesAgentStatus: (status: AppState['salesAgentStatus']['status'], lastAction: string) => void;
+
+  // NEW: CFO Agent specific actions
+  setCfoWizardStep: (step: number) => void;
+  setGeneratedReport: (report: Report | null) => void;
+  updateCFOAgentStatus: (status: AppState['cfoAgentStatus']['status'], lastAction: string) => void; // New action for CFO Agent status
+
+  // NEW: CMO Agent specific actions
+  setCmoWizardStep: (step: number) => void;
+  setGeneratedContent: (content: Content | null) => void;
+  addContentToLibrary: (content: ContentLibraryItem) => void;
+  updateContentInLibrary: (contentId: string, updates: Partial<ContentLibraryItem>) => void;
+  deleteContentFromLibrary: (contentId: string) => void;
+  addContentTemplate: (template: ContentTemplate) => void;
+  deleteContentTemplate: (templateId: string) => void; // New action
+  updateCMOAgentStatus: (status: AppState['cmoAgentStatus']['status'], lastAction: string) => void;
+  addContentIdea: (idea: string) => void; // New action
+
+  // NEW: HR Agent specific actions
+  setHrWizardStep: (step: number) => void;
+  setPostedJobDetails: (jobPosting: JobPosting | null) => void;
+  updateHRAgentStatus: (status: AppState['hrAgentStatus']['status'], lastAction: string) => void; // New action for HR Agent status
+
+  // NEW: CEO Agent specific actions
+  setCeoWizardStep: (step: number) => void;
+  setGeneratedCEOReport: (report: CEOReport | null) => void;
+  updateCEOAgentStatus: (status: AppState['ceoAgentStatus']['status'], lastAction: string) => void; // New action for CEO Agent status
+  
+  // NEW: Chat Voice Settings
+  isVoiceOutputEnabled: boolean;
+  voiceSpeed: number; // 0.1 to 10, default 1
+  selectedVoice: string | null; // voiceURI of the selected voice
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -187,6 +256,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CFO Agent specific state initialization
   cfoWizardStep: 0,
   generatedReport: null,
+  cfoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Initialize CFO Agent status
 
   // NEW: CMO Agent specific state initialization
   cmoWizardStep: 0,
@@ -697,6 +767,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       // NEW: CFO Agent specific state reset
       cfoWizardStep: 0,
       generatedReport: null,
+      cfoAgentStatus: { status: 'idle', lastAction: 'Awaiting instructions', lastActionTime: new Date() }, // Reset CFO Agent status
       // NEW: CMO Agent specific state reset
       cmoWizardStep: 0,
       generatedContent: null,
@@ -766,6 +837,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // NEW: CFO Agent specific actions
   setCfoWizardStep: (step) => set({ cfoWizardStep: step }),
   setGeneratedReport: (report) => set({ generatedReport: report }),
+  updateCFOAgentStatus: (status, lastAction) => set({ cfoAgentStatus: { status, lastAction, lastActionTime: new Date() } }),
 
   // NEW: CMO Agent specific actions
   setCmoWizardStep: (step) => set({ cmoWizardStep: step }),
