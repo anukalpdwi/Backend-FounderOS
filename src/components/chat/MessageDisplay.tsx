@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm'; // For GitHub Flavored Markdown
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, XCircle, Clock, Bot, User, Loader2 } from 'lucide-react'; // Changed Robot to Bot, added Loader2
+import { CheckCircle, XCircle, Clock, Bot, User, Loader2, AlertTriangle, RefreshCw } from 'lucide-react'; // Changed Robot to Bot, added Loader2, AlertTriangle, RefreshCw
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
@@ -27,7 +27,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
       case 'welcome':
         return (
           <div className="text-center space-y-4 py-4">
-            <Bot className="h-16 w-16 text-purple-500 mx-auto" /> {/* Changed Robot to Bot */}
+            <Bot className="h-16 w-16 text-purple-500 mx-auto" />
             <p className="text-xl font-bold text-white">Hey! I'm Jarvis 👋</p>
             <p className="text-gray-300">Your AI assistant. I can help you with:</p>
             {msg.data && msg.data.quickActions && (
@@ -138,7 +138,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
         return (
           <Card className="bg-white/10 border border-gray-700 text-white w-full">
             <CardContent className="p-4">
-              <img src={msg.imageUrl} alt="Generated Visual" className="w-full h-auto rounded-md object-cover" />
+              {msg.imageUrl && <img src={msg.imageUrl} alt="Generated Visual" className="w-full h-auto rounded-md object-cover" />}
               {msg.content && <p className="text-sm text-gray-300 mt-2">{msg.content}</p>}
               {msg.actions && (
                 <div className="flex flex-wrap gap-2 mt-3">
@@ -153,7 +153,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
           </Card>
         );
       case 'progress':
-        const StatusIcon = msg.status === 'success' ? CheckCircle : msg.status === 'pending' ? Clock : msg.status === 'failed' ? XCircle : Loader2; // Use Loader2 for generic progress
+        const StatusIcon = msg.status === 'success' ? CheckCircle : msg.status === 'pending' ? Clock : msg.status === 'failed' ? XCircle : Loader2;
         const statusColorClass = msg.status === 'success' ? 'text-fos-green' : msg.status === 'pending' ? 'text-fos-yellow' : msg.status === 'failed' ? 'text-fos-red' : 'text-fos-blue';
         const indicatorColor = msg.status === 'success' ? 'bg-fos-green' : msg.status === 'pending' ? 'bg-fos-yellow' : msg.status === 'failed' ? 'bg-fos-red' : 'bg-fos-blue';
         return (
@@ -171,6 +171,27 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
               )}
               {msg.data && msg.data.currentCount && msg.data.totalCount && (
                 <p className="text-sm text-gray-400">{msg.data.currentCount} of {msg.data.totalCount} {msg.data.unit} processed.</p>
+              )}
+            </CardContent>
+          </Card>
+        );
+      case 'error': // New error type
+        return (
+          <Card className="bg-white/10 border border-red-700 text-white w-full">
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center gap-2 text-red-400">
+                <AlertTriangle className="h-5 w-5" />
+                <p className="font-medium">Oops! Something went wrong.</p>
+              </div>
+              {msg.content && <p className="text-sm text-gray-300 mt-2">{msg.content}</p>}
+              {msg.actions && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {msg.actions.map((action, idx) => (
+                    <Button key={idx} variant={action.variant || 'default'} onClick={action.onClick} className="text-sm">
+                      {action.icon && <action.icon className="h-4 w-4 mr-2" />} {action.label}
+                    </Button>
+                  ))}
+                </div>
               )}
             </CardContent>
           </Card>
@@ -210,7 +231,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
       {!isUser && (
         <Avatar className="h-8 w-8 mr-2 mt-auto">
           <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" />
-          <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-4 w-4" /></AvatarFallback> {/* Changed Robot to Bot */}
+          <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-4 w-4" /></AvatarFallback>
         </Avatar>
       )}
       <div
