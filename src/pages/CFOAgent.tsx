@@ -24,7 +24,7 @@ import { Activity } from '@/types'; // Import Activity type
 
 const CFOAgent: React.FC = () => {
   const navigate = useNavigate();
-  const { addReport, cfoWizardStep, setCfoWizardStep, generatedReport, setGeneratedReport, addActivity, updateSalesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
+  const { addReport, cfoWizardStep, setCfoWizardStep, generatedReport, setGeneratedReport, addActivity, salesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
 
   const [currentReportCriteria, setCurrentReportCriteria] = React.useState({
     reportType: 'Monthly',
@@ -35,13 +35,13 @@ const CFOAgent: React.FC = () => {
 
   const handleStartReportGeneration = () => {
     setCfoWizardStep(1); // Move to Report Criteria Form
-    updateSalesAgentStatus('active', 'Defining report criteria');
+    // updateSalesAgentStatus('active', 'Defining report criteria'); // Removed as it's not a sales agent
   };
 
   const handleGenerateReportSubmit = async (reportType: string, reportPeriod: string, reportFocus: string) => {
     setCurrentReportCriteria({ reportType, reportPeriod, reportFocus });
     setCfoWizardStep(2); // Move to Loading State
-    updateSalesAgentStatus('active', `Generating ${reportType} report: ${reportFocus}`);
+    // updateSalesAgentStatus('active', `Generating ${reportType} report: ${reportFocus}`); // Removed as it's not a sales agent
 
     try {
       const result = await generateReport(reportType, reportPeriod, reportFocus);
@@ -52,26 +52,26 @@ const CFOAgent: React.FC = () => {
       } else {
         showError("Failed to generate report.");
         setCfoWizardStep(1); // Go back to form on error
-        updateSalesAgentStatus('idle', 'Report generation failed');
+        // updateSalesAgentStatus('idle', 'Report generation failed'); // Removed as it's not a sales agent
       }
     } catch (error) {
       showError("Failed to generate report. Please try again.");
       console.error("Report generation error:", error);
       setCfoWizardStep(1); // Go back to form on error
-      updateSalesAgentStatus('idle', 'Report generation failed');
+      // updateSalesAgentStatus('idle', 'Report generation failed'); // Removed as it's not a sales agent
     }
   };
 
   const handleCancelGeneration = () => {
     showSuccess("Report generation cancelled.");
     setCfoWizardStep(1); // Go back to form
-    updateSalesAgentStatus('idle', 'Report generation cancelled');
+    // updateSalesAgentStatus('idle', 'Report generation cancelled'); // Removed as it's not a sales agent
   };
 
   const handleReportGenerationComplete = (activities: Activity[]) => {
     setLoadingActivities(activities); // Store activities from loading state
     setCfoWizardStep(3); // Move to Report Preview
-    updateSalesAgentStatus('active', `Financial report ready`);
+    // updateSalesAgentStatus('active', `Financial report ready`); // Removed as it's not a sales agent
     addActivity({
       id: `cfo-report-gen-${Date.now()}`,
       agent: 'CFO Agent',
@@ -95,9 +95,26 @@ const CFOAgent: React.FC = () => {
     setCfoWizardStep(1); // Go back to the criteria form
   };
 
+  // Calculate quick stats for header
+  const { financials } = useAppStore();
+  const latestFinancials = financials[0];
+
+  const currentBalance = latestFinancials?.current_balance.toLocaleString() || 'N/A';
+  const monthlyBurnRate = latestFinancials?.monthly_burn_rate.toLocaleString() || 'N/A';
+  const mrrGrowth = latestFinancials?.mrr_growth || 0;
+
+  // For now, using salesAgentStatus as a generic agent status for CFO.
+  // In a full app, you'd have a dedicated cfoAgentStatus in the store.
+  const cfoAgentStatus = salesAgentStatus; 
+
   return (
     <div className="min-h-full">
-      <CFOAgentHeader />
+      <CFOAgentHeader
+        currentBalance={currentBalance}
+        monthlyBurnRate={monthlyBurnRate}
+        mrrGrowth={mrrGrowth}
+        agentStatus={cfoAgentStatus}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <div className="lg:col-span-2">
