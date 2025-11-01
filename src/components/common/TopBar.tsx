@@ -8,15 +8,15 @@ import { UserButton } from '@clerk/clerk-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button'; // Import Button
 import { useAppStore } from '@/lib/store'; // Import useAppStore
-import { showSuccess } from '@/utils/toast'; // Import showSuccess
+// Removed showSuccess import as it's no longer needed for the bell icon directly
 
 const TopBar: React.FC = () => {
   const location = useLocation();
-  const { setSidebarOpen } = useAppStore(); // Get setSidebarOpen
+  const { setSidebarOpen, setNotificationPanelOpen, notifications } = useAppStore(); // Get setNotificationPanelOpen and notifications
+  const unreadCount = notifications.filter(n => !n.read).length; // Calculate unread count
 
   const handleViewNotifications = () => {
-    showSuccess("Opening notifications panel! (Simulated)");
-    // In a real app, this would open a notifications modal or page
+    setNotificationPanelOpen(true); // Open the notification panel
   };
 
   return (
@@ -25,7 +25,7 @@ const TopBar: React.FC = () => {
       <Button
         variant="ghost"
         size="icon"
-        className="text-gray-300 hover:text-white hover:bg-white/10 mr-2" // Removed md:hidden
+        className="text-gray-300 hover:text-white hover:bg-white/10 mr-2"
         onClick={() => setSidebarOpen(true)}
         aria-label="Open sidebar"
       >
@@ -53,9 +53,11 @@ const TopBar: React.FC = () => {
         {/* Notification Bell */}
         <div className="relative">
           <Bell className="h-5 w-5 text-gray-300 hover:text-white cursor-pointer" onClick={handleViewNotifications} />
-          <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 rounded-full text-xs">
-            3
-          </Badge>
+          {unreadCount > 0 && (
+            <Badge variant="destructive" className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center p-0 rounded-full text-xs">
+              {unreadCount}
+            </Badge>
+          )}
         </div>
 
         {/* Theme Toggle */}

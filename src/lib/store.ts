@@ -10,6 +10,7 @@ interface AppState {
   // UI state
   sidebarOpen: boolean;
   chatOpen: boolean;
+  isNotificationPanelOpen: boolean; // New state for notification panel
   currentAgent: string | null;
   isLoading: boolean; // New state
   hasError: boolean; // New state
@@ -37,6 +38,14 @@ interface AppState {
   savedNews: NewsItem[]; // New state
   priorities: Priority[]; // New state
   goals: Goal[]; // New state
+  notifications: { // New state for notifications
+    id: string;
+    title: string;
+    message: string;
+    type: 'info' | 'success' | 'warning' | 'error';
+    read: boolean;
+    timestamp: Date;
+  }[];
 
   // NEW: Sales Agent specific state
   salesWizardStep: number; // 0: CTA, 1: Form, 2: Loading, 3: Preview, 4: What Next?, 5: Campaign Setup, 6: Campaign Running, 7: Campaign Complete
@@ -82,6 +91,7 @@ interface AppState {
   // Actions
   setSidebarOpen: (open: boolean) => void;
   setChatOpen: (open: boolean) => void;
+  setNotificationPanelOpen: (open: boolean) => void; // New action
   setCurrentAgent: (agent: string) => void;
   updateMetrics: (newMetrics: Partial<AppState['metrics']>) => void; // Modified to update partial metrics object
   addActivity: (activity: Activity) => Promise<void>; // Changed signature
@@ -145,6 +155,11 @@ interface AppState {
   isVoiceOutputEnabled: boolean;
   voiceSpeed: number; // 0.1 to 10, default 1
   selectedVoice: string | null; // voiceURI of the selected voice
+  
+  // Actions
+  setVoiceOutputEnabled: (enabled: boolean) => void;
+  setVoiceSpeed: (speed: number) => void;
+  setSelectedVoice: (voiceURI: string | null) => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -152,6 +167,7 @@ let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
 export const useAppStore = create<AppState>((set, get) => ({
   sidebarOpen: true,
   chatOpen: false,
+  isNotificationPanelOpen: false, // Initialize new state
   currentAgent: null,
   isLoading: true, // Default to true
   hasError: false, // Default to false
@@ -178,6 +194,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   savedNews: [], // Initialize new savedNews state
   priorities: [], // Initialize new priorities state
   goals: [], // Initialize new goals state
+  notifications: [], // Initialize new notifications state
 
   // NEW: Sales Agent specific state initialization
   salesWizardStep: 0,
@@ -271,6 +288,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   setChatOpen: (open) => set({ chatOpen: open }),
+  setNotificationPanelOpen: (open) => set({ isNotificationPanelOpen: open }), // New action
   setCurrentAgent: (agent) => set({ currentAgent: agent }),
   updateMetrics: (newMetrics) => set((state) => ({
     metrics: { ...state.metrics, ...newMetrics }
@@ -740,6 +758,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         savedNews: generateMockNews(7).filter(n => n.isSaved), // Filter saved news from generated
         priorities: generateMockPriorities(5),
         goals: generateMockGoals(4),
+        notifications: mockNotifications, // Initialize notifications with mock data
       });
 
       // After fetching all other data, try to set a default voice
@@ -820,6 +839,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       savedNews: [],
       priorities: [],
       goals: [],
+      notifications: [], // Clear notifications on full reset
       // NEW: Sales Agent specific state reset
       salesWizardStep: 0,
       generatedLeads: [],

@@ -3,7 +3,8 @@ import { useAppStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import { UniversalChat } from '../chat'; // Import UniversalChat
+import { UniversalChat } from '../chat';
+import NotificationPanel from './NotificationPanel'; // Import NotificationPanel
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -26,7 +27,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           {children}
         </main>
       </div>
-      <UniversalChat /> {/* Replaced ChatWidget and ChatWindow with UniversalChat */}
+      <UniversalChat />
+      <NotificationPanel /> {/* Render the NotificationPanel here */}
     </div>
   );
 };
