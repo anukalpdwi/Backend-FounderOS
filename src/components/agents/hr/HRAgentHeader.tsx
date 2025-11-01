@@ -5,14 +5,20 @@ import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '@/lib/store';
 import { formatDistanceToNow } from 'date-fns';
 
-const HRAgentHeader: React.FC = () => {
-  const navigate = useNavigate();
-  const { jobPostings, applications, salesAgentStatus } = useAppStore(); // Reusing salesAgentStatus for generic agent status for now
+interface HRAgentHeaderProps {
+  openPositions: number;
+  newApplications: number;
+  interviewsScheduled: number;
+  agentStatus: { status: 'active' | 'idle' | 'running_campaign'; lastAction: string; lastActionTime: Date; };
+}
 
-  // Calculate quick stats
-  const openPositions = jobPostings.filter(j => j.status === 'open').length;
-  const newApplications = applications.filter(a => a.status === 'new').length;
-  const interviewsScheduled = applications.filter(a => a.status === 'interview').length;
+const HRAgentHeader: React.FC<HRAgentHeaderProps> = ({
+  openPositions,
+  newApplications,
+  interviewsScheduled,
+  agentStatus,
+}) => {
+  const navigate = useNavigate();
 
   return (
     <div className="mb-8">
@@ -26,9 +32,9 @@ const HRAgentHeader: React.FC = () => {
       </div>
       <div className="flex items-center gap-2 text-gray-300 text-sm mb-4">
         <span className="h-2.5 w-2.5 rounded-full bg-fos-green animate-pulse"></span>
-        <span>{salesAgentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
+        <span>{agentStatus.status.replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase())}</span>
         <span className="text-gray-500">•</span>
-        <span>Last action {formatDistanceToNow(salesAgentStatus.lastActionTime, { addSuffix: true })}</span>
+        <span>Last action {formatDistanceToNow(agentStatus.lastActionTime, { addSuffix: true })}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
