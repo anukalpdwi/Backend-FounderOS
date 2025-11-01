@@ -8,6 +8,9 @@ const getRandomDate = (start: Date, end: Date) => {
   return newDate.toISOString();
 };
 
+// Helper to generate UUIDs
+const generateUUID = () => crypto.randomUUID();
+
 // Mock data for Metrics
 const seedMetrics = async () => {
   const { data: existingMetrics } = await supabase.from('metrics').select('id');
@@ -18,6 +21,7 @@ const seedMetrics = async () => {
 
   const metrics = [
     {
+      id: generateUUID(), // Add explicit ID
       label: "Total Revenue",
       value: "$1.2M",
       change: 12.5,
@@ -26,6 +30,7 @@ const seedMetrics = async () => {
       sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 100000) + 500000 })),
     },
     {
+      id: generateUUID(), // Add explicit ID
       label: "New Customers",
       value: "345",
       change: 5.2,
@@ -34,6 +39,7 @@ const seedMetrics = async () => {
       sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 50) + 100 })),
     },
     {
+      id: generateUUID(), // Add explicit ID
       label: "Active Projects",
       value: "18",
       change: 1.1,
@@ -42,6 +48,7 @@ const seedMetrics = async () => {
       sparkline_data: Array.from({ length: 7 }).map((_, i) => ({ name: `Day ${i + 1}`, value: Math.floor(Math.random() * 5) + 10 })),
     },
     {
+      id: generateUUID(), // Add explicit ID
       label: "Customer Churn",
       value: "2.1%",
       change: 0.3,
@@ -66,23 +73,22 @@ const seedAgentStatuses = async () => {
   const { error: deleteError } = await supabase.from('agent_statuses').delete().neq('id', '0');
   if (deleteError) {
     console.error('Error clearing existing agent statuses:', deleteError);
-    // Continue to try seeding even if clearing fails, but log the error
   } else {
     console.log('Existing agent statuses cleared.');
   }
 
   const now = new Date();
   const statuses = [
-    { name: "CEO Agent", status: "active", last_action: "Generated quarterly report", last_action_time: subMinutes(now, 5).toISOString(), tasks_today: 3, icon_name: "Home" },
-    { name: "Sales Agent", status: "idle", last_action: "Awaiting new leads", last_action_time: subHours(now, 1).toISOString(), tasks_today: 12, icon_name: "Target" },
-    { name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: subMinutes(now, 20).toISOString(), tasks_today: 8, icon_name: "Megaphone" },
-    { name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: subMinutes(now, 30).toISOString(), tasks_today: 5, icon_name: "DollarSign" },
-    { name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: subMinutes(now, 15).toISOString(), tasks_today: 4, icon_name: "Users" },
+    { id: generateUUID(), name: "CEO Agent", status: "active", last_action: "Generated quarterly report", last_action_time: subMinutes(now, 5).toISOString(), tasks_today: 3, icon_name: "Home" },
+    { id: generateUUID(), name: "Sales Agent", status: "idle", last_action: "Awaiting new leads", last_action_time: subHours(now, 1).toISOString(), tasks_today: 12, icon_name: "Target" },
+    { id: generateUUID(), name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: subMinutes(now, 20).toISOString(), tasks_today: 8, icon_name: "Megaphone" },
+    { id: generateUUID(), name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: subMinutes(now, 30).toISOString(), tasks_today: 5, icon_name: "DollarSign" },
+    { id: generateUUID(), name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: subMinutes(now, 15).toISOString(), tasks_today: 4, icon_name: "Users" },
   ];
 
   const { error } = await supabase.from('agent_statuses').insert(statuses);
   if (error) console.error('Error seeding agent statuses:', error);
-  else console.log('Agent statuses seeded successfully.');
+  else console.log('Agent statuses seeded successfully. Inserted data:', statuses.map(s => s.name));
 };
 
 // Mock data for Agent Activity
@@ -95,13 +101,13 @@ const seedAgentActivity = async () => {
 
   const now = new Date();
   const activities = [
-    { agent: "CEO Agent", action: "Generated Q3 Financial Report", timestamp: getRandomDate(subDays(now, 2), subHours(now, 1)), status: "success", details: "Report covers revenue, expenses, and profit margins." },
-    { agent: "Sales Agent", action: "Generated 50 new leads for SaaS industry", timestamp: getRandomDate(subDays(now, 1), subHours(now, 3)), status: "success", details: "Leads sourced from LinkedIn Sales Navigator." },
-    { agent: "CMO Agent", action: "Scheduled 'Winter Campaign' on Instagram", timestamp: getRandomDate(addHours(now, 1), addHours(now, 5)), status: "pending", details: "Awaiting final asset approval from design team." },
-    { agent: "CFO Agent", action: "Attempted to reconcile Stripe payments", timestamp: getRandomDate(subHours(now, 6), subHours(now, 2)), status: "failed", details: "API connection error with Stripe. Retrying in 10 minutes." },
-    { agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(subDays(now, 3), subDays(now, 1)), status: "success", details: "Job posted on LinkedIn and company website." },
-    { agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(subHours(now, 10), subHours(now, 5)), status: "success", details: "Sent personalized email sequences." },
-    { agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(subDays(now, 5), subDays(now, 2)), status: "success", details: "Identified top 3 performing articles for promotion." },
+    { id: generateUUID(), agent: "CEO Agent", action: "Generated Q3 Financial Report", timestamp: getRandomDate(subDays(now, 2), subHours(now, 1)), status: "success", details: "Report covers revenue, expenses, and profit margins." },
+    { id: generateUUID(), agent: "Sales Agent", action: "Generated 50 new leads for SaaS industry", timestamp: getRandomDate(subDays(now, 1), subHours(now, 3)), status: "success", details: "Leads sourced from LinkedIn Sales Navigator." },
+    { id: generateUUID(), agent: "CMO Agent", action: "Scheduled 'Winter Campaign' on Instagram", timestamp: getRandomDate(addHours(now, 1), addHours(now, 5)), status: "pending", details: "Awaiting final asset approval from design team." },
+    { id: generateUUID(), agent: "CFO Agent", action: "Attempted to reconcile Stripe payments", timestamp: getRandomDate(subHours(now, 6), subHours(now, 2)), status: "failed", details: "API connection error with Stripe. Retrying in 10 minutes." },
+    { id: generateUUID(), agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(subDays(now, 3), subDays(now, 1)), status: "success", details: "Job posted on LinkedIn and company website." },
+    { id: generateUUID(), agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(subHours(now, 10), subHours(now, 5)), status: "success", details: "Sent personalized email sequences." },
+    { id: generateUUID(), agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(subDays(now, 5), subDays(now, 2)), status: "success", details: "Identified top 3 performing articles for promotion." },
   ];
 
   const { error } = await supabase.from('agent_activity').insert(activities);
@@ -112,19 +118,19 @@ const seedAgentActivity = async () => {
 // Mock data for Sales Leads
 const seedSalesLeads = async () => {
   const { data: existingLeads } = await supabase.from('sales_leads').select('id');
-  if (existingLeads && existingLeads.length > 0) {
+  if (existingLeads && existingLeeds.length > 0) {
     console.log('Sales leads already exist, skipping seed.');
     return;
   }
 
   const now = new Date();
   const leads = [
-    { company_name: "InnovateCorp", contact_name: "Alice Smith", email: "alice@innovatecorp.com", status: "new", lead_score: 75, industry: "SaaS", created_at: getRandomDate(subDays(now, 3), subHours(now, 1)) },
-    { company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Fintech", created_at: getRandomDate(subDays(now, 5), subDays(now, 2)) },
-    { company_name: "HealthBridge", contact_name: "Carol White", email: "carol@healthbridge.com", status: "qualified", lead_score: 90, industry: "Healthcare", created_at: getRandomDate(subDays(now, 1), subHours(now, 3)) },
-    { company_name: "EcomSolutions", contact_name: "David Green", email: "david@ecomsolutions.com", status: "meeting_booked", lead_score: 88, industry: "E-commerce", created_at: getRandomDate(subHours(now, 10), subHours(now, 5)) },
-    { company_name: "FutureAI", contact_name: "Eve Black", email: "eve@futureai.com", status: "new", lead_score: 65, industry: "AI", created_at: getRandomDate(subDays(now, 7), subDays(now, 4)) },
-    { company_name: "DataDriven Inc.", contact_name: "Frank Blue", email: "frank@datadriven.com", status: "contacted", lead_score: 78, industry: "SaaS", created_at: getRandomDate(subDays(now, 2), subHours(now, 6)) },
+    { id: generateUUID(), company_name: "InnovateCorp", contact_name: "Alice Smith", email: "alice@innovatecorp.com", status: "new", lead_score: 75, industry: "SaaS", created_at: getRandomDate(subDays(now, 3), subHours(now, 1)) },
+    { id: generateUUID(), company_name: "GlobalTech", contact_name: "Bob Johnson", email: "bob@globaltech.com", status: "contacted", lead_score: 82, industry: "Fintech", created_at: getRandomDate(subDays(now, 5), subDays(now, 2)) },
+    { id: generateUUID(), company_name: "HealthBridge", contact_name: "Carol White", email: "carol@healthbridge.com", status: "qualified", lead_score: 90, industry: "Healthcare", created_at: getRandomDate(subDays(now, 1), subHours(now, 3)) },
+    { id: generateUUID(), company_name: "EcomSolutions", contact_name: "David Green", email: "david@ecomsolutions.com", status: "meeting_booked", lead_score: 88, industry: "E-commerce", created_at: getRandomDate(subHours(now, 10), subHours(now, 5)) },
+    { id: generateUUID(), company_name: "FutureAI", contact_name: "Eve Black", email: "eve@futureai.com", status: "new", lead_score: 65, industry: "AI", created_at: getRandomDate(subDays(now, 7), subDays(now, 4)) },
+    { id: generateUUID(), company_name: "DataDriven Inc.", contact_name: "Frank Blue", email: "frank@datadriven.com", status: "contacted", lead_score: 78, industry: "SaaS", created_at: getRandomDate(subDays(now, 2), subHours(now, 6)) },
   ];
 
   const { error } = await supabase.from('sales_leads').insert(leads);
@@ -144,6 +150,7 @@ const seedContentQueue = async () => {
 
   const content = [
     {
+      id: generateUUID(),
       title: "The Future of AI in Business",
       content_type: "blog",
       status: "published",
@@ -152,6 +159,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 1500, clicks: 120, engagement: 0.08 },
     },
     {
+      id: generateUUID(),
       title: "Boost Your Productivity with FounderOS",
       content_type: "social",
       status: "scheduled",
@@ -160,6 +168,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
     {
+      id: generateUUID(),
       title: "Q4 Marketing Strategy Overview",
       content_type: "email",
       status: "draft",
@@ -168,6 +177,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
     {
+      id: generateUUID(),
       title: "Understanding SaaS Metrics",
       content_type: "blog",
       status: "published",
@@ -176,6 +186,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 800, clicks: 70, engagement: 0.09 },
     },
     {
+      id: generateUUID(),
       title: "New Feature Announcement!",
       content_type: "social",
       status: "published",
@@ -184,6 +195,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 2000, clicks: 250, engagement: 0.12 },
     },
     {
+      id: generateUUID(),
       title: "Upcoming Webinar Promotion",
       content_type: "social",
       status: "scheduled",
@@ -192,6 +204,7 @@ const seedContentQueue = async () => {
       performance_metrics: { views: 0, clicks: 0, engagement: 0 },
     },
     {
+      id: generateUUID(),
       title: "Monthly Newsletter Draft",
       content_type: "email",
       status: "draft",
@@ -217,6 +230,7 @@ const seedFinancials = async () => {
   const now = new Date();
   const financials = [
     {
+      id: generateUUID(),
       created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       current_balance: 1250000,
       monthly_burn_rate: 80000,
@@ -253,6 +267,7 @@ const seedJobPostings = async () => {
   const now = new Date();
   const postings = [
     {
+      id: generateUUID(),
       title: "Senior Software Engineer",
       department: "Engineering",
       location: "Remote",
@@ -264,6 +279,7 @@ const seedJobPostings = async () => {
       experience_level: "senior",
     },
     {
+      id: generateUUID(),
       title: "Product Manager",
       department: "Product",
       location: "New York",
@@ -275,6 +291,7 @@ const seedJobPostings = async () => {
       experience_level: "mid",
     },
     {
+      id: generateUUID(),
       title: "UI/UX Designer",
       department: "Design",
       location: "Remote",
@@ -307,11 +324,11 @@ const seedApplications = async () => {
 
   const now = new Date();
   const applications = [
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate One", status: "new", applied_date: getRandomDate(subHours(now, 5), subHours(now, 1)), score: 85 },
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Two", status: "reviewed", applied_date: getRandomDate(subDays(now, 1), subHours(now, 10)), score: 78 },
-    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Three", status: "interview", applied_date: getRandomDate(subDays(now, 2), subDays(now, 1)), score: 92 },
-    { job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Four", status: "rejected", applied_date: getRandomDate(subDays(now, 5), subDays(now, 3)), score: 60 },
-    { job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Five", status: "hired", applied_date: getRandomDate(subDays(now, 7), subDays(now, 4)), score: 95 },
+    { id: generateUUID(), job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate One", status: "new", applied_date: getRandomDate(subHours(now, 5), subHours(now, 1)), score: 85 },
+    { id: generateUUID(), job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Two", status: "reviewed", applied_date: getRandomDate(subDays(now, 1), subHours(now, 10)), score: 78 },
+    { id: generateUUID(), job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Three", status: "interview", applied_date: getRandomDate(subDays(now, 2), subDays(now, 1)), score: 92 },
+    { id: generateUUID(), job_id: seniorSWEJobId || 'unknown-job-id-1', applicant_name: "Candidate Four", status: "rejected", applied_date: getRandomDate(subDays(now, 5), subDays(now, 3)), score: 60 },
+    { id: generateUUID(), job_id: productManagerJobId || 'unknown-job-id-2', applicant_name: "Candidate Five", status: "hired", applied_date: getRandomDate(subDays(now, 7), subDays(now, 4)), score: 95 },
   ];
 
   const { error } = await supabase.from('applications').insert(applications);
@@ -330,6 +347,7 @@ const seedCEOReports = async () => {
   const now = new Date();
   const reports = [
     {
+      id: generateUUID(),
       created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       summary: "The company experienced strong growth in Q3, driven by new product launches and effective marketing campaigns. Revenue exceeded targets by 12%.",
       key_insights: [
@@ -344,6 +362,7 @@ const seedCEOReports = async () => {
       ],
     },
     {
+      id: generateUUID(),
       created_at: getRandomDate(subDays(now, 30), subDays(now, 15)),
       summary: "Q2 performance showed steady progress, with key initiatives in product development nearing completion. Market feedback remains positive.",
       key_insights: [
@@ -373,12 +392,14 @@ const seedReports = async () => {
   const now = new Date();
   const reports = [
     {
+      id: generateUUID(),
       created_at: getRandomDate(subDays(now, 1), subHours(now, 1)),
       report_type: "Financial",
       report_period: "Monthly - October 2024",
       content: "This report details the financial performance for October 2024, including revenue, expenses, and cash flow. Key highlights include a 10% increase in subscription revenue and a 5% reduction in operational costs.",
     },
     {
+      id: generateUUID(),
       created_at: getRandomDate(subDays(now, 3), subDays(now, 1)),
       report_type: "Marketing",
       report_period: "Weekly - Week 42",
@@ -401,10 +422,10 @@ const seedChatMessages = async () => {
 
   const now = new Date();
   const messages = [
-    { role: "user", content: "Hello Jarvis, what's the current MRR?", timestamp: getRandomDate(subHours(now, 2), subHours(now, 1)) },
-    { role: "assistant", content: "Our current Monthly Recurring Revenue (MRR) is $150,000, representing a 5.2% growth this month.", timestamp: getRandomDate(subHours(now, 1), subHours(now, 0.5)) },
-    { role: "user", content: "Can you generate 10 leads for the AI industry?", timestamp: getRandomDate(subHours(now, 0.5), subMinutes(now, 15)) },
-    { role: "assistant", content: "Generating 10 leads for the AI industry now. I'll let you know once they are ready!", timestamp: getRandomDate(subMinutes(now, 10), subMinutes(now, 5)) },
+    { id: generateUUID(), role: "user", content: "Hello Jarvis, what's the current MRR?", timestamp: getRandomDate(subHours(now, 2), subHours(now, 1)) },
+    { id: generateUUID(), role: "assistant", content: "Our current Monthly Recurring Revenue (MRR) is $150,000, representing a 5.2% growth this month.", timestamp: getRandomDate(subHours(now, 1), subHours(now, 0.5)) },
+    { id: generateUUID(), role: "user", content: "Can you generate 10 leads for the AI industry?", timestamp: getRandomDate(subHours(now, 0.5), subMinutes(now, 15)) },
+    { id: generateUUID(), role: "assistant", content: "Generating 10 leads for the AI industry now. I'll let you know once they are ready!", timestamp: getRandomDate(subMinutes(now, 10), subMinutes(now, 5)) },
   ];
 
   const { error } = await supabase.from('chat_messages').insert(messages);

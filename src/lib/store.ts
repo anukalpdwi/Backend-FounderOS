@@ -576,6 +576,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         const lastActionTime = isNaN(parsedDate.getTime()) ? new Date() : parsedDate; // Fallback to new Date() if parsing fails
         return {
           ...status,
+          id: status.id, // Ensure id is passed through
           icon: iconMap[status.icon_name] || iconMap.Home, // Map string name to LucideIcon component
           lastActionTime: lastActionTime, // Ensure it's a valid Date object
         };
@@ -584,16 +585,13 @@ export const useAppStore = create<AppState>((set, get) => ({
 
       // Dynamically generate agentActionCards based on fetched agentStatuses and activities
       const dynamicAgentActionCards: AgentActionCard[] = fetchedAgentStatuses.map(status => {
-        const agentName = status.name;
-        const latestActivity = fetchedActivities.find(activity => activity.agent === agentName);
-
         let title = "";
         let description = "";
         let buttonText = "";
         let path = "";
         let gradient = "";
 
-        switch (agentName) {
+        switch (status.name) {
           case "CEO Agent":
             title = "Manage My Schedule";
             description = "Book meetings, set reminders, organize calendar";
@@ -638,13 +636,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         }
 
         return {
-          agent: agentName,
+          id: status.id, // Add id to AgentActionCard
+          agent: status.name,
           icon: status.icon,
           gradient: gradient,
           title: title,
           description: description,
-          lastActivity: latestActivity?.action || status.last_action,
-          lastActivityTime: latestActivity?.timestamp || status.lastActionTime, // Use the already parsed and validated date
+          lastActivity: fetchedActivities.find(activity => activity.agent === status.name)?.action || status.last_action,
+          lastActivityTime: fetchedActivities.find(activity => activity.agent === status.name)?.timestamp || status.lastActionTime, // Use the already parsed and validated date
           buttonText: buttonText,
           path: path,
         };

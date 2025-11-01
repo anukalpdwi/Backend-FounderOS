@@ -20,6 +20,7 @@ export interface Metric {
 }
 
 export interface AgentStatus {
+  id: string; // Added unique ID
   name: string;
   status: 'active' | 'idle' | 'error';
   lastAction: string;
@@ -245,6 +246,7 @@ export type ChatMessage = UserMessage | AssistantMessage;
 
 // New interfaces for the homepage
 export interface AgentActionCard {
+  id: string; // Added unique ID
   agent: string;
   icon: LucideIcon;
   gradient: string; // Tailwind gradient class, e.g., "from-purple-500 to-purple-700"

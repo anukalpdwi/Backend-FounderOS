@@ -58,7 +58,7 @@ const Index: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {agentActionCards.map((card) => (
-                <AgentCard key={card.agent} agentCard={card} />
+                <AgentCard key={card.id} agentCard={card} />
               ))}
             </div>
           )}
