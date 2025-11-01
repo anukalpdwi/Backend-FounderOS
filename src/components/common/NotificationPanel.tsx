@@ -19,62 +19,13 @@ interface Notification {
   timestamp: Date;
 }
 
-const mockNotifications: Notification[] = [
-  {
-    id: 'notif-1',
-    title: 'New Leads Generated!',
-    message: 'Your Sales Agent found 20 new prospects in the SaaS industry.',
-    type: 'success',
-    read: false,
-    timestamp: new Date(Date.now() - 1000 * 60 * 5), // 5 minutes ago
-  },
-  {
-    id: 'notif-2',
-    title: 'CMO Campaign Scheduled',
-    message: 'Social media campaign "Winter Launch" is scheduled for tomorrow.',
-    type: 'info',
-    read: false,
-    timestamp: new Date(Date.now() - 1000 * 60 * 30), // 30 minutes ago
-  },
-  {
-    id: 'notif-3',
-    title: 'CFO Report Failed',
-    message: 'Financial report generation encountered an error. Please check the CFO Agent dashboard.',
-    type: 'error',
-    read: true,
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
-  },
-  {
-    id: 'notif-4',
-    title: 'New Job Application',
-    message: 'Candidate John Doe applied for the Senior Software Engineer position.',
-    type: 'info',
-    read: false,
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 5), // 5 hours ago
-  },
-  {
-    id: 'notif-5',
-    title: 'Runway Alert',
-    message: 'Your projected cash runway is now below 9 months. Review financials urgently.',
-    type: 'warning',
-    read: true,
-    timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24), // 1 day ago
-  },
-];
+// Removed mockNotifications from here, as they are now managed by the store.
 
 const NotificationPanel: React.FC = () => {
-  const { isNotificationPanelOpen, setNotificationPanelOpen } = useAppStore();
-  const [notifications, setNotifications] = React.useState<Notification[]>(mockNotifications);
-
-  const handleMarkAsRead = (id: string) => {
-    setNotifications(prev =>
-      prev.map(notif => (notif.id === id ? { ...notif, read: true } : notif))
-    );
-    showSuccess("Notification marked as read.");
-  };
+  const { isNotificationPanelOpen, setNotificationPanelOpen, notifications, markNotificationAsRead, clearAllNotifications } = useAppStore();
 
   const handleClearAll = () => {
-    setNotifications([]);
+    clearAllNotifications();
     showSuccess("All notifications cleared.");
   };
 
@@ -149,7 +100,7 @@ const NotificationPanel: React.FC = () => {
                             variant="link"
                             size="sm"
                             className="p-0 h-auto text-xs text-fos-blue hover:text-blue-400 mt-2"
-                            onClick={() => handleMarkAsRead(notif.id)}
+                            onClick={() => markNotificationAsRead(notif.id)}
                           >
                             Mark as Read
                           </Button>

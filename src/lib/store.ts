@@ -160,6 +160,11 @@ interface AppState {
   setVoiceOutputEnabled: (enabled: boolean) => void;
   setVoiceSpeed: (speed: number) => void;
   setSelectedVoice: (voiceURI: string | null) => void;
+
+  // Notification actions
+  addNotification: (notification: Omit<AppState['notifications'][0], 'id' | 'read' | 'timestamp'>) => void;
+  markNotificationAsRead: (id: string) => void;
+  clearAllNotifications: () => void;
 }
 
 let activityRefreshInterval: ReturnType<typeof setInterval> | null = null;
@@ -194,7 +199,32 @@ export const useAppStore = create<AppState>((set, get) => ({
   savedNews: [], // Initialize new savedNews state
   priorities: [], // Initialize new priorities state
   goals: [], // Initialize new goals state
-  notifications: [], // Initialize notifications as an empty array
+  notifications: [ // Initialize notifications with mock data
+    {
+      id: 'notif-1',
+      title: 'New Leads Generated!',
+      message: 'Your Sales Agent found 20 new prospects in the SaaS industry.',
+      type: 'success',
+      read: false,
+      timestamp: new Date(Date.now() - 1000 * 60 * 5), // 5 minutes ago
+    },
+    {
+      id: 'notif-2',
+      title: 'CMO Campaign Scheduled',
+      message: 'Social media campaign "Winter Launch" is scheduled for tomorrow.',
+      type: 'info',
+      read: false,
+      timestamp: new Date(Date.now() - 1000 * 60 * 30), // 30 minutes ago
+    },
+    {
+      id: 'notif-3',
+      title: 'CFO Report Failed',
+      message: 'Financial report generation encountered an error. Please check the CFO Agent dashboard.',
+      type: 'error',
+      read: true,
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
+    },
+  ],
 
   // NEW: Sales Agent specific state initialization
   salesWizardStep: 0,
@@ -299,6 +329,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       activities: [activity, ...state.activities] // Add directly
     }));
     toast.success(`${activity.agent} completed: ${activity.action}`);
+
+    // Also add a notification for this activity
+    get().addNotification({
+      title: `${activity.agent} Update`,
+      message: activity.action,
+      type: activity.status === 'success' ? 'success' : activity.status === 'failed' ? 'error' : 'info',
+    });
+
     // Optional: If you want to persist activities to Supabase
     // const { data, error } = await supabase
     //   .from('agent_activity')
@@ -758,7 +796,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         savedNews: generateMockNews(7).filter(n => n.isSaved), // Filter saved news from generated
         priorities: generateMockPriorities(5),
         goals: generateMockGoals(4),
-        // notifications: mockNotifications, // REMOVED: mockNotifications is now in NotificationPanel.tsx
+        // notifications are initialized above with mock data
       });
 
       // After fetching all other data, try to set a default voice
@@ -967,4 +1005,13 @@ export const useAppStore = create<AppState>((set, get) => ({
   setVoiceOutputEnabled: (enabled) => set({ isVoiceOutputEnabled: enabled }),
   setVoiceSpeed: (speed) => set({ voiceSpeed: speed }),
   setSelectedVoice: (voiceURI) => set({ selectedVoice: voiceURI }),
+
+  // Notification actions
+  addNotification: (notification) => set((state) => ({
+    notifications: [{ ...notification, id: `notif-${Date.now()}`, read: false, timestamp: new Date() }, ...state.notifications]
+  })),
+  markNotificationAsRead: (id) => set((state) => ({
+    notifications: state.notifications.map(notif => notif.id === id ? { ...notif, read: true } : notif)
+  })),
+  clearAllNotifications: () => set({ notifications: [] }),
 }));
