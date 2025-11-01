@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm'; // For GitHub Flavored Markdown
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle, XCircle, Clock, Bot, User } from 'lucide-react'; // Changed Robot to Bot
+import { CheckCircle, XCircle, Clock, Bot, User, Loader2 } from 'lucide-react'; // Changed Robot to Bot, added Loader2
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
@@ -153,14 +153,14 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
           </Card>
         );
       case 'progress':
-        const StatusIcon = msg.status === 'success' ? CheckCircle : msg.status === 'pending' ? Clock : XCircle;
-        const statusColorClass = msg.status === 'success' ? 'text-fos-green' : msg.status === 'pending' ? 'text-fos-yellow' : 'text-fos-red';
-        const indicatorColor = msg.status === 'success' ? 'bg-fos-green' : msg.status === 'pending' ? 'bg-fos-yellow' : 'bg-fos-red';
+        const StatusIcon = msg.status === 'success' ? CheckCircle : msg.status === 'pending' ? Clock : msg.status === 'failed' ? XCircle : Loader2; // Use Loader2 for generic progress
+        const statusColorClass = msg.status === 'success' ? 'text-fos-green' : msg.status === 'pending' ? 'text-fos-yellow' : msg.status === 'failed' ? 'text-fos-red' : 'text-fos-blue';
+        const indicatorColor = msg.status === 'success' ? 'bg-fos-green' : msg.status === 'pending' ? 'bg-fos-yellow' : msg.status === 'failed' ? 'bg-fos-red' : 'bg-fos-blue';
         return (
           <Card className="bg-white/10 border border-gray-700 text-white w-full">
             <CardContent className="p-4 space-y-3">
               <div className="flex items-center gap-2">
-                <StatusIcon className={cn("h-5 w-5", statusColorClass)} />
+                <StatusIcon className={cn("h-5 w-5", statusColorClass, msg.status === 'pending' && 'animate-spin')} />
                 <p className="font-medium text-white">{msg.content}</p>
               </div>
               {msg.progress !== undefined && (
@@ -188,7 +188,7 @@ const MessageDisplay: React.FC<MessageDisplayProps> = ({ message, onQuickReply }
               <div className="flex flex-wrap gap-2 mt-3">
                 {msg.actions.map((action, idx) => (
                   <Button key={idx} variant={action.variant || 'default'} onClick={action.onClick} className="text-sm">
-                    {action.icon && <action.icon className="h-4 w-4 mr-2" />} {action.label}
+                      {action.icon && <action.icon className="h-4 w-4 mr-2" />} {action.label}
                   </Button>
                 ))}
               </div>
