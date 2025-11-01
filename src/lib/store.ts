@@ -193,7 +193,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   applications: [],
   ceoReports: [],
   reports: [], // Initialize new reports state
-  agentActionCards: mockAgentActionCards, // Initialize with mock data
+  agentActionCards: [], // Initialize as empty array
   quickStats: mockQuickStats, // Initialize with mock data
   news: [], // Initialize new news state
   savedNews: [], // Initialize new savedNews state
@@ -570,6 +570,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         console.error("Error fetching agent statuses:", agentStatusesError);
         throw agentStatusesError;
       }
+      console.log('DEBUG: Fetched agentStatusesData length:', agentStatusesData?.length); // Add this log
       const fetchedAgentStatuses = agentStatusesData?.map(status => {
         const parsedDate = status.last_action_time ? new Date(status.last_action_time) : new Date();
         const lastActionTime = isNaN(parsedDate.getTime()) ? new Date() : parsedDate; // Fallback to new Date() if parsing fails
@@ -579,7 +580,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           lastActionTime: lastActionTime, // Ensure it's a valid Date object
         };
       }) || [];
-      set({ agentStatuses: fetchedAgentStatuses });
+      console.log('DEBUG: Processed fetchedAgentStatuses length:', fetchedAgentStatuses.length); // Add this log
 
       // Dynamically generate agentActionCards based on fetched agentStatuses and activities
       const dynamicAgentActionCards: AgentActionCard[] = fetchedAgentStatuses.map(status => {
@@ -648,6 +649,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           path: path,
         };
       });
+      console.log('DEBUG: Generated dynamicAgentActionCards length:', dynamicAgentActionCards.length); // Add this log
       set({ agentActionCards: dynamicAgentActionCards });
 
 
@@ -871,7 +873,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       applications: [],
       ceoReports: [],
       reports: [],
-      agentActionCards: mockAgentActionCards, // Reset to initial mock data
+      agentActionCards: [], // Reset to empty array
       quickStats: mockQuickStats, // Reset to initial mock data
       news: [],
       savedNews: [],
