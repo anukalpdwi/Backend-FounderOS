@@ -118,7 +118,7 @@ const seedAgentActivity = async () => {
 // Mock data for Sales Leads
 const seedSalesLeads = async () => {
   const { data: existingLeads } = await supabase.from('sales_leads').select('id');
-  if (existingLeads && existingLeeds.length > 0) {
+  if (existingLeads && existingLeads.length > 0) { // Corrected typo here
     console.log('Sales leads already exist, skipping seed.');
     return;
   }
@@ -311,16 +311,15 @@ const seedJobPostings = async () => {
 
 // Mock data for Applications
 const seedApplications = async () => {
+  const { data: jobPostings } = await supabase.from('job_postings').select('id, title');
+  const seniorSWEJobId = jobPostings?.find(job => job.title === "Senior Software Engineer")?.id;
+  const productManagerJobId = jobPostings?.find(job => job.title === "Product Manager")?.id;
+
   const { data: existingApplications } = await supabase.from('applications').select('id');
   if (existingApplications && existingApplications.length > 0) {
     console.log('Applications already exist, skipping seed.');
     return;
   }
-
-  // Fetch job_ids to link applications
-  const { data: jobPostings } = await supabase.from('job_postings').select('id, title');
-  const seniorSWEJobId = jobPostings?.find(job => job.title === "Senior Software Engineer")?.id;
-  const productManagerJobId = jobPostings?.find(job => job.title === "Product Manager")?.id;
 
   const now = new Date();
   const applications = [
