@@ -3,17 +3,18 @@ import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
 
-const N8N_BASE_URL = 'https://anukalpdwi.app.n8n.cloud'; // Updated to provided production URL
+// Removed N8N_BASE_URL as it's now handled by Vite proxy
 
 // Helper to generate random data
 const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const getRandomElement = (arr: any[]) => arr[Math.floor(Math.random() * arr.length)];
 
 export async function generateLeads(criteria: LeadCriteria): Promise<{ success: true; message: string; data: GeneratedLead[] }> {
-  console.log(`Calling N8n to generate ${criteria.numberOfLeads} leads for ${criteria.industry}.`);
+  console.log(`Calling proxy to generate ${criteria.numberOfLeads} leads for ${criteria.industry}.`);
   
   try {
-    const response = await fetch(`${N8N_BASE_URL}/webhook/generate-leads`, {
+    // Call the local proxy path
+    const response = await fetch(`/api/generate-leads`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(criteria)
@@ -21,13 +22,13 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
     }
 
     const n8nResponse = await response.json();
 
     if (!n8nResponse.success || !n8nResponse.data) {
-      throw new Error(n8nResponse.message || 'N8n returned an unsuccessful response.');
+      throw new Error(n8nResponse.message || 'API returned an unsuccessful response.');
     }
 
     // Map n8n response to GeneratedLead type
@@ -81,8 +82,8 @@ export async function generateLeads(criteria: LeadCriteria): Promise<{ success: 
     return { success: true, message: n8nResponse.message, data: generatedLeads };
 
   } catch (error) {
-    console.error("Error calling N8n for lead generation:", error);
-    // Fallback to a simulated response if N8n call fails or for local dev without N8n
+    console.error("Error calling proxy for lead generation:", error);
+    // Fallback to a simulated response if API call fails or for local dev without N8n
     const industries = ['SaaS', 'Healthcare', 'E-commerce', 'Fintech', 'AI', 'Real Estate', 'Education', 'Manufacturing', 'Professional Services'];
     const companyNames = ['InnovateCorp', 'GlobalTech Solutions', 'HealthBridge Systems', 'Ecomify', 'FutureAI Labs', 'DataDriven Inc.', 'PropTech Innovations', 'EduStream', 'ManuFacto', 'ProServe Partners'];
     const contactNames = ['Alice Smith', 'Bob Johnson', 'Carol White', 'David Green', 'Eve Black', 'Frank Blue', 'Grace Lee', 'Henry Kim', 'Ivy Chen', 'Jack Davis'];
@@ -164,11 +165,12 @@ export async function generateContent(
   callToAction?: CallToActionType,
   audience?: AudienceType
 ): Promise<{ success: true; message: string; data: Content; generatedImageUrl?: string }> {
-  console.log(`Calling N8n to generate ${contentType} content on topic: ${topic} for platforms: ${platforms.join(', ')} with tone: ${tone}.`);
+  console.log(`Calling proxy to generate ${contentType} content on topic: ${topic} for platforms: ${platforms.join(', ')} with tone: ${tone}.`);
   console.log('Additional criteria:', { contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience });
 
   try {
-    const response = await fetch(`${N8N_BASE_URL}/webhook/cmo/generate-content`, {
+    // Call the local proxy path for CMO content generation
+    const response = await fetch(`/api/cmo/generate-content`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -188,13 +190,13 @@ export async function generateContent(
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(`N8n API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
     }
 
     const n8nResponse = await response.json();
 
     if (!n8nResponse.success || !n8nResponse.data) {
-      throw new Error(n8nResponse.message || 'N8n returned an unsuccessful response.');
+      throw new Error(n8nResponse.message || 'API returned an unsuccessful response.');
     }
 
     const newContent: Omit<Content, 'id'> = {
@@ -236,8 +238,8 @@ export async function generateContent(
     return { success: true, message: n8nResponse.message, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: n8nResponse.data.generatedImageUrl };
 
   } catch (error) {
-    console.error("Error calling N8n for content generation:", error);
-    // Fallback to a simulated response if N8n call fails or for local dev without N8n
+    console.error("Error calling proxy for content generation:", error);
+    // Fallback to a simulated response if API call fails or for local dev without N8n
     const simulatedContent: Omit<Content, 'id'> = {
       id: `content-${Date.now()}`, // Generate ID for fallback
       title: topic,
@@ -487,20 +489,10 @@ Review of internal processes and identification of areas for improvement in rela
 // Removed generateSocialMediaPost as generateContent will handle all types via N8n
 
 export async function sendAIQuery(query: string) {
-  console.log(`Sending AI query to n8n: "${query}".`);
-  // This is an example of how an N8n workflow could post back an activity
-  // Example N8n workflow output to trigger a new activity:
-  /*
-  {
-    "agent": "CEO Assistant",
-    "action": "Responded to query: 'What's my MRR?'",
-    "details": "Current MRR is $12,450 with 12% growth.",
-    "status": "success",
-    "actionType": "other"
-  }
-  */
+  console.log(`Sending AI query to proxy: "${query}".`);
   try {
-    const response = await fetch(`${N8N_BASE_URL}/webhook/ai/query`, {
+    // Call the local proxy path for AI queries
+    const response = await fetch(`/api/ai/query`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ query })
@@ -510,7 +502,7 @@ export async function sendAIQuery(query: string) {
     }
     return response.json();
   } catch (error) {
-    console.error("Error sending AI query to N8n:", error);
+    console.error("Error sending AI query to proxy:", error);
     // Fallback for local development if N8n is not running
     return {
       response: `(Simulated) I received your query: "${query}". In a real scenario, I would process this and provide a detailed answer.`,
