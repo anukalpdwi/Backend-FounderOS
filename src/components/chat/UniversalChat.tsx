@@ -1,3 +1,4 @@
+<pre>
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
@@ -19,7 +20,7 @@ import MessageDisplay from './MessageDisplay';
 import { ChatMessage, UserMessage, AssistantMessage, Action, ChatQuickActionCard, LeadCriteria, Content, JobPosting, Report, CEOReport } from '@/types';
 import { format, formatDistanceToNow, parseISO, addMinutes, addHours, addDays, subDays, setHours, setMinutes } from 'date-fns'; // Added parseISO, addMinutes, addHours, addDays, subDays, setHours, setMinutes
 import { showSuccess, showError } from '@/utils/toast';
-import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail, sendEmail, bookGoogleCalendarEvent, setGoogleCalendarReminder } from '@/lib/api'; // Import new API functions
+import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail, sendEmail, bookGoogleCalendarEvent, setGoogleCalendarReminder, askForReports } from '@/lib/api'; // Import new API functions
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
@@ -38,6 +39,7 @@ const welcomeQuickActions: ChatQuickActionCard[] = [
   { label: "Send Email", icon: Mail, message: "Send an email" }, // New quick action
   { label: "Finance", icon: DollarSign, message: "What's my runway?" },
   { label: "Telegram to Email", icon: Mail, message: "Send a Telegram message to an email" },
+  { label: "Ask for Reports", icon: FileText, message: "Ask Anukalp to give me reports today" }, // New quick action
 ];
 
 interface ConversationContext {
@@ -256,6 +258,7 @@ const UniversalChat: React.FC = () => {
     if (lowerMessage.includes('generate report') || lowerMessage.includes('financial report')) return 'generate_financial_report';
     if (lowerMessage.includes('generate ceo report') || lowerMessage.includes('executive report')) return 'generate_ceo_report';
     if (lowerMessage.includes('send telegram message') || lowerMessage.includes('telegram to email') || lowerMessage.includes('send telegram to')) return 'send_telegram_email';
+    if (lowerMessage.includes('ask for reports') || lowerMessage.includes('ask anukalp') || lowerMessage.includes('request reports')) return 'ask_for_reports'; // New intent
     return 'general';
   };
 
@@ -377,6 +380,22 @@ const UniversalChat: React.FC = () => {
     if (attendeesMatch) {
       const attendeesString = attendeesMatch[1].replace(' and ', ',').trim();
       entities.set('attendees', attendeesString.split(',').map((s: string) => s.trim()));
+    }
+
+    // NEW: Ask for Reports entities
+    const recipientNameMatch = lowerMessage.match(/(?:ask|request)\s*([\w\s]+?)\s*(?:to give me|for)\s*(?:reports|report)/);
+    if (recipientNameMatch) {
+      entities.set('recipient_name', recipientNameMatch[1].trim());
+    }
+
+    const reportTypeMatch = lowerMessage.match(/(financial|sales|marketing|hr|ceo)\s*(?:reports|report)/);
+    if (reportTypeMatch) {
+      entities.set('report_type', reportTypeMatch[1].charAt(0).toUpperCase() + reportTypeMatch[1].slice(1));
+    }
+
+    const timeframeMatch = lowerMessage.match(/(today|this week|this month|this quarter|this year|yesterday|last week|last month|last quarter|last year)/);
+    if (timeframeMatch) {
+      entities.set('timeframe', timeframeMatch[1]);
     }
 
     return entities;
@@ -552,6 +571,32 @@ const UniversalChat: React.FC = () => {
             ];
             showError(responseContent);
           }
+        } else if (newContext.confirmationDetails.action === 'ask_for_reports' && newContext.confirmationDetails.payload) {
+            const payload = newContext.confirmationDetails.payload;
+            const apiResult = await askForReports(payload.recipientEmail, payload.reportType, payload.timeframe);
+            if (apiResult.success) {
+                responseContent = `Successfully asked ${payload.recipientEmail} for ${payload.reportType} reports for ${payload.timeframe}!`;
+                addActivity({
+                    id: `chat-ask-reports-${Date.now()}`,
+                    agent: 'Email Agent',
+                    action: `Requested ${payload.reportType} reports from ${payload.recipientEmail}`,
+                    details: `Timeframe: ${payload.timeframe}`,
+                    status: 'success',
+                    timestamp: new Date(),
+                    agentIcon: Mail,
+                    agentColor: 'bg-blue-500',
+                    actionType: 'email',
+                });
+            } else {
+                responseContent = `Failed to ask ${payload.recipientEmail} for reports: ${apiResult.message}`;
+                status = 'error';
+                responseType = 'error';
+                responseActions = [
+                    { label: "Retry", onClick: () => handleSendMessage("Yes, confirm", (newContext.confirmationDetails?.retryAttempt || 0) + 1), icon: RefreshCw },
+                    { label: "Cancel", onClick: () => handleSendMessage("No, never mind"), variant: 'destructive' }
+                ];
+                showError(responseContent);
+            }
         }
         newContext.awaitingConfirmation = false;
         newContext.confirmationDetails = null;
@@ -1049,6 +1094,69 @@ Does this look correct?`;
           if (!body) missing.push('body');
           responseContent = `I need more information to send the email. Please tell me the ${missing.join(', ')} for the email.`;
         }
+      } else if (currentPendingTask === 'ask_for_reports_all_details') {
+          const recipientName = entities.get('recipient_name') || newContext.entities.get('ask_for_reports_recipient_name_value');
+          const reportType = entities.get('report_type') || newContext.entities.get('ask_for_reports_report_type_value');
+          const timeframe = entities.get('timeframe') || newContext.entities.get('ask_for_reports_timeframe_value');
+
+          if (recipientName && reportType && timeframe) {
+              newContext.entities.set('ask_for_reports_recipient_name_value', recipientName);
+              newContext.entities.set('ask_for_reports_report_type_value', reportType);
+              newContext.entities.set('ask_for_reports_timeframe_value', timeframe);
+
+              let recipientEmail = '';
+              if (recipientName.toLowerCase() === 'anukalp') {
+                  recipientEmail = 'anukalpdwi@gmail.com'; // Hardcoded email for Anukalp
+              } else {
+                  // If recipient is not Anukalp, or if email is not explicitly provided, ask for it
+                  newContext.pendingTasks.push('ask_for_reports_email');
+                  responseContent = `I have the details: ${recipientName} for ${reportType} reports for ${timeframe}. What is ${recipientName}'s email address?`;
+                  setConversationContext(newContext);
+                  return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
+              }
+
+              // If email is found or hardcoded, proceed to confirmation
+              newContext.awaitingConfirmation = true;
+              newContext.confirmationDetails = {
+                  action: 'ask_for_reports',
+                  actionLabel: `Ask ${recipientName} for ${reportType} reports for ${timeframe}`,
+                  details: `**Recipient:** ${recipientName} (${recipientEmail})\n**Report Type:** ${reportType}\n**Timeframe:** ${timeframe}`,
+                  payload: { recipientEmail, reportType, timeframe },
+                  retryAttempt: 0,
+              };
+              responseContent = `I'm ready to ask ${recipientName} (${recipientEmail}) for the ${reportType} reports for ${timeframe}. Does this look correct?`;
+              setIsConfirmationModalOpen(true);
+          } else {
+              newContext.pendingTasks.push('ask_for_reports_all_details');
+              const missing = [];
+              if (!recipientName) missing.push('recipient name');
+              if (!reportType) missing.push('report type');
+              if (!timeframe) missing.push('timeframe');
+              responseContent = `I need more information to ask for reports. Please tell me the ${missing.join(', ')}.`;
+          }
+      } else if (currentPendingTask === 'ask_for_reports_email') {
+          const recipientEmail = entities.get('email');
+          if (recipientEmail) {
+              newContext.entities.set('ask_for_reports_recipient_email_value', recipientEmail);
+              newContext.pendingTasks.shift(); // Email collected, proceed to confirmation
+
+              const recipientName = newContext.entities.get('ask_for_reports_recipient_name_value');
+              const reportType = newContext.entities.get('ask_for_reports_report_type_value');
+              const timeframe = newContext.entities.get('ask_for_reports_timeframe_value');
+
+              newContext.awaitingConfirmation = true;
+              newContext.confirmationDetails = {
+                  action: 'ask_for_reports',
+                  actionLabel: `Ask ${recipientName} for ${reportType} reports for ${timeframe}`,
+                  details: `**Recipient:** ${recipientName} (${recipientEmail})\n**Report Type:** ${reportType}\n**Timeframe:** ${timeframe}`,
+                  payload: { recipientEmail, reportType, timeframe },
+                  retryAttempt: 0,
+              };
+              responseContent = `I'm ready to ask ${recipientName} (${recipientEmail}) for the ${reportType} reports for ${timeframe}. Does this look correct?`;
+              setIsConfirmationModalOpen(true);
+          } else {
+              responseContent = "I couldn't find a valid email address. Please provide the email address for the recipient.";
+          }
       }
     } else { // No pending tasks, process new intent
       switch (intent) {
@@ -1343,6 +1451,48 @@ Are you sure?`;
           }
           break;
 
+        case 'ask_for_reports':
+          const recipientName = entities.get('recipient_name');
+          const reportType = entities.get('report_type');
+          const timeframe = entities.get('timeframe');
+
+          if (recipientName && reportType && timeframe) {
+              newContext.entities.set('ask_for_reports_recipient_name_value', recipientName);
+              newContext.entities.set('ask_for_reports_report_type_value', reportType);
+              newContext.entities.set('ask_for_reports_timeframe_value', timeframe);
+
+              let recipientEmail = '';
+              if (recipientName.toLowerCase() === 'anukalp') {
+                  recipientEmail = 'anukalpdwi@gmail.com'; // Hardcoded email for Anukalp
+              } else {
+                  // If recipient is not Anukalp, or if email is not explicitly provided, ask for it
+                  newContext.pendingTasks.push('ask_for_reports_email');
+                  responseContent = `I have the details: ${recipientName} for ${reportType} reports for ${timeframe}. What is ${recipientName}'s email address?`;
+                  setConversationContext(newContext);
+                  return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
+              }
+
+              // If email is found or hardcoded, proceed to confirmation
+              newContext.awaitingConfirmation = true;
+              newContext.confirmationDetails = {
+                  action: 'ask_for_reports',
+                  actionLabel: `Ask ${recipientName} for ${reportType} reports for ${timeframe}`,
+                  details: `**Recipient:** ${recipientName} (${recipientEmail})\n**Report Type:** ${reportType}\n**Timeframe:** ${timeframe}`,
+                  payload: { recipientEmail, reportType, timeframe },
+                  retryAttempt: 0,
+              };
+              responseContent = `I'm ready to ask ${recipientName} (${recipientEmail}) for the ${reportType} reports for ${timeframe}. Does this look correct?`;
+              setIsConfirmationModalOpen(true);
+          } else {
+              newContext.pendingTasks.push('ask_for_reports_all_details');
+              const missing = [];
+              if (!recipientName) missing.push('recipient name');
+              if (!reportType) missing.push('report type');
+              if (!timeframe) missing.push('timeframe');
+              responseContent = `I need more information to ask for reports. Please tell me the ${missing.join(', ')}.`;
+          }
+          break;
+
         case 'general':
         default:
           // Simulate an error for specific keywords
@@ -1374,6 +1524,7 @@ Are you sure?`;
               { label: "Book Meeting", icon: CalendarPlus, onClick: () => handleSendMessage("Book a meeting") },
               { label: "Set Reminder", icon: CalendarDays, onClick: () => handleSendMessage("Set a reminder") },
               { label: "Send Email", icon: Mail, onClick: () => handleSendMessage("Send an email") },
+              { label: "Ask for Reports", icon: FileText, onClick: () => handleSendMessage("Ask Anukalp to give me reports today") }, // Added new quick action
               { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
             ];
           }
@@ -1383,7 +1534,7 @@ Are you sure?`;
 
     setConversationContext(newContext);
     return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
-  }, [conversationContext, activities, metrics, addChatMessage, addActivity, clearChatMessages, navigate, setGeneratedLeads, setGeneratedContent, setPostedJobDetails, setGeneratedReport, setGeneratedCEOReport, addJobPosting, addContentToLibrary, addReport, addCEOReport, updateSalesAgentStatus, updateCMOAgentStatus, setSalesWizardStep, setCmoWizardStep, setHrWizardStep, setCfoWizardStep, setCeoWizardStep]);
+  }, [conversationContext, activities, metrics, addChatMessage, addActivity, clearChatMessages, navigate, setGeneratedLeads, setGeneratedContent, setPostedJobDetails, setGeneratedReport, setGeneratedCEOReport, addJobPosting, addContentToLibrary, addReport, addCEOReport, updateSalesAgentStatus, updateCMOAgentStatus, setSalesWizardStep, setCmoWizardStep, setHrWizardStep, setCfoWizardStep, setCeoWizardStep, isVoiceOutputEnabled, voiceSpeed, selectedVoice]);
 
 
   const handleSendMessage = async (message: string, retryAttempt: number = 0, isUpdate = false) => {
@@ -1479,12 +1630,14 @@ Are you sure?`;
       if (currentTask === 'book_meeting_attendee_emails') return ["john@example.com, jane@example.com", "bulk_emails@list.com"];
       if (currentTask === 'set_reminder_all_details') return ["Follow up on leads", "Review Q4 budget", "Tomorrow at 9am"];
       if (currentTask === 'send_email_all_details') return ["support@example.com", "Quick Question", "Hi, just a quick question..."];
+      if (currentTask === 'ask_for_reports_all_details') return ["Anukalp", "Financial reports", "Today", "This week"];
+      if (currentTask === 'ask_for_reports_email') return ["anukalpdwi@gmail.com", "john.doe@example.com"];
       return ["Cancel task", "What's next?"];
     }
     // Default quick replies
     return [
       "What's my runway?", "Generate leads", "Create content",
-      "Post a job", "Daily summary", "Send Telegram message", "Book a meeting", "Set a reminder", "Send an email", "Help",
+      "Post a job", "Daily summary", "Send Telegram message", "Book a meeting", "Set a reminder", "Send an email", "Ask for reports", "Help",
     ];
   }, [conversationContext]);
 
@@ -1757,4 +1910,4 @@ Are you sure?`;
   );
 };
 
-export default UniversalChat;
+export default UniversalChat;</pre>
