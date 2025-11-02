@@ -3,7 +3,7 @@ import CEOReportSummary from '@/components/agents/ceo/CEOReportSummary';
 import StrategicInsights from '@/components/agents/ceo/StrategicInsights';
 import CriticalActionItems from '@/components/agents/ceo/CriticalActionItems';
 import { Button } from '@/components/ui/button';
-import { FileText, Lightbulb, ListChecks, ArrowLeft, Download } from 'lucide-react'; // Added Download
+import { FileText, Lightbulb, ListChecks, ArrowLeft, Download, Mail } from 'lucide-react'; // Added Mail
 import Modal from '@/components/common/Modal';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +25,8 @@ import CEOReportGenerationLoading from '@/components/agents/ceo/CEOReportGenerat
 import CEOReportPreview from '@/components/agents/ceo/CEOReportPreview';
 import CEOReportHistory from '@/components/agents/ceo/CEOReportHistory';
 import CEOAgentHeader from '@/components/agents/ceo/CEOAgentHeader';
+import CEOEmailComposerModal from '@/components/ceo/CEOEmailComposerModal'; // New: Import CEOEmailComposerModal
+import CEOEmailComposerCard from '@/components/ceo/CEOEmailComposerCard'; // New: Import CEOEmailComposerCard
 import { Activity, CEOReport } from '@/types';
 
 const CEOAgent: React.FC = () => {
@@ -50,6 +52,7 @@ const CEOAgent: React.FC = () => {
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
   const [isReportPreviewModalOpen, setIsReportPreviewModalOpen] = React.useState(false);
   const [selectedReportForPreview, setSelectedReportForPreview] = React.useState<CEOReport | null>(null);
+  const [isCEOEmailComposerModalOpen, setIsCEOEmailComposerModalOpen] = React.useState(false); // New: State for email composer modal
 
 
   const latestReportFromStore = ceoReports[0];
@@ -93,7 +96,7 @@ const CEOAgent: React.FC = () => {
     setCeoWizardStep(3);
     updateCEOAgentStatus('active', `CEO report ready`);
     addActivity({
-      id: `ceo-report-gen-${Date.now()}`,
+      id: `chat-ceo-report-gen-${Date.now()}`,
       agent: 'CEO Agent',
       action: `Generated ${currentReportCriteria.reportPeriod} report`,
       details: `Focus: ${currentReportCriteria.reportFocus}`,
@@ -123,7 +126,7 @@ const CEOAgent: React.FC = () => {
     showSuccess(`Downloading "${report.summary.substring(0, 30)}..." as PDF!`);
     const filename = `CEO_Report_${report.id}.pdf`;
     const element = document.createElement('a');
-    const file = new Blob([report.fullContent || report.summary], { type: 'application/pdf' });
+    const file = new Blob([report.fullcontent || report.summary], { type: 'application/pdf' });
     element.href = URL.createObjectURL(file);
     element.download = filename;
     document.body.appendChild(element);
@@ -207,9 +210,9 @@ const CEOAgent: React.FC = () => {
             <Button
               variant="outline"
               className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-              onClick={() => showSuccess("Simulating task delegation interface...")}
+              onClick={() => setIsCEOEmailComposerModalOpen(true)} // New: Open email composer modal
             >
-              <ListChecks className="h-5 w-5" /> Delegate Tasks
+              <Mail className="h-5 w-5" /> Compose Email
             </Button>
           </div>
         </Card>
@@ -230,7 +233,7 @@ const CEOAgent: React.FC = () => {
       >
         <div className="prose prose-invert max-w-none custom-scrollbar max-h-[60vh] overflow-y-auto">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {selectedReportForPreview?.fullContent || selectedReportForPreview?.summary || "No content available."}
+            {selectedReportForPreview?.fullcontent || selectedReportForPreview?.summary || "No content available."}
           </ReactMarkdown>
         </div>
         <div className="flex justify-end gap-2 mt-4">
@@ -249,6 +252,12 @@ const CEOAgent: React.FC = () => {
           </Button>
         </div>
       </Modal>
+
+      {/* New: CEO Email Composer Modal */}
+      <CEOEmailComposerModal
+        isOpen={isCEOEmailComposerModalOpen}
+        onClose={() => setIsCEOEmailComposerModalOpen(false)}
+      />
     </div>
   );
 };
