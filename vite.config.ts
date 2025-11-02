@@ -28,6 +28,12 @@ export default defineConfig(() => ({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/ceo\/generate-email-draft/, ''),
       },
+      // New proxy for CEO Report Generation
+      '/api/ceo/generate-report': {
+        target: 'https://anukalpdwi.app.n8n.cloud/webhook/ceo/generate-report', // IMPORTANT: Replace with your n8n webhook base URL
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/ceo\/generate-report/, ''),
+      },
     },
   },
   plugins: [dyadComponentTagger(), react()],
