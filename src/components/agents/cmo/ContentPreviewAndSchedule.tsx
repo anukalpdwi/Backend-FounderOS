@@ -87,7 +87,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   // State for editing advanced options
   const [editTone, setEditTone] = React.useState<ContentTone>(content.tone || "Professional");
   const [editEmojiOption, setEditEmojiOption] = React.useState<EmojiOption>(content.emojiOption || "Moderate");
-  const [editHashtagOption, React.useState] = React.useState<HashtagOption>(content.hashtagOption || "Auto-generate");
+  const [editHashtagOption, setEditHashtagOption] = React.useState<HashtagOption>(content.hashtagOption || "Auto-generate");
   const [editCustomHashtags, setEditCustomHashtags] = React.useState('');
   const [editCallToAction, setEditCallToAction] = React.useState<CallToActionType>(content.callToAction || "Comment");
   const [editCustomCallToActionLink, setEditCustomCallToActionLink] = React.useState('');
