@@ -84,6 +84,8 @@ const seedAgentStatuses = async () => {
     { id: generateUUID(), name: "CMO Agent", status: "active", last_action: "Scheduled social media campaign", last_action_time: subMinutes(now, 20).toISOString(), tasks_today: 8, icon_name: "Megaphone" },
     { id: generateUUID(), name: "CFO Agent", status: "error", last_action: "Failed to reconcile accounts", last_action_time: subMinutes(now, 30).toISOString(), tasks_today: 5, icon_name: "DollarSign" },
     { id: generateUUID(), name: "HR Agent", status: "active", last_action: "Posted new job opening", last_action_time: subMinutes(now, 15).toISOString(), tasks_today: 4, icon_name: "Users" },
+    { id: generateUUID(), name: "Google Calendar Agent", status: "active", last_action: "Booked team meeting", last_action_time: subMinutes(now, 10).toISOString(), tasks_today: 2, icon_name: "CalendarDays" },
+    { id: generateUUID(), name: "Email Agent", status: "active", last_action: "Sent welcome email", last_action_time: subMinutes(now, 8).toISOString(), tasks_today: 7, icon_name: "Mail" },
   ];
 
   const { error } = await supabase.from('agent_statuses').insert(statuses);
@@ -108,6 +110,8 @@ const seedAgentActivity = async () => {
     { id: generateUUID(), agent: "HR Agent", action: "Posted 'Senior Software Engineer' job", timestamp: getRandomDate(subDays(now, 3), subDays(now, 1)), status: "success", details: "Job posted on LinkedIn and company website." },
     { id: generateUUID(), agent: "Sales Agent", action: "Contacted 10 qualified leads", timestamp: getRandomDate(subHours(now, 10), subHours(now, 5)), status: "success", details: "Sent personalized email sequences." },
     { id: generateUUID(), agent: "CMO Agent", action: "Analyzed blog post performance", timestamp: getRandomDate(subDays(now, 5), subDays(now, 2)), status: "success", details: "Identified top 3 performing articles for promotion." },
+    { id: generateUUID(), agent: "Google Calendar Agent", action: "Booked 'Project X Kickoff' meeting", timestamp: getRandomDate(subHours(now, 4), subHours(now, 2)), status: "success", details: "Meeting with John Doe and Jane Smith." },
+    { id: generateUUID(), agent: "Email Agent", action: "Sent 'Follow-up on Proposal' email", timestamp: getRandomDate(subHours(now, 3), subHours(now, 1)), status: "success", details: "Sent to client@example.com." },
   ];
 
   const { error } = await supabase.from('agent_activity').insert(activities);

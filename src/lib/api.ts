@@ -625,6 +625,62 @@ export async function sendTelegramMessageToEmail(message: string, email: string)
   }
 }
 
+// NEW: Function to send a general email via n8n webhook
+export async function sendEmail(recipient: string, subject: string, body: string): Promise<{ success: boolean; message: string }> {
+  console.log(`Sending email to: ${recipient} with subject: "${subject}"`);
+
+  try {
+    const response = await fetch(`/api/send-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipient, subject, body })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
+
+    const n8nResponse = await response.json();
+
+    if (n8nResponse.success) {
+      return { success: true, message: n8nResponse.message || "Email sent successfully!" };
+    } else {
+      return { success: false, message: n8nResponse.message || "Failed to send email." };
+    }
+
+  } catch (error) {
+    console.error("Error sending email via proxy:", error);
+    return { success: false, message: `Failed to send email. Error: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+// NEW: Simulated Google Calendar event booking
+export async function bookGoogleCalendarEvent(title: string, date: Date, time: string, durationMinutes: number, attendees: string[]): Promise<{ success: boolean; message: string; eventLink?: string }> {
+  console.log(`Simulating Google Calendar event booking: "${title}" on ${date.toDateString()} at ${time}`);
+  await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API latency
+
+  const eventLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${date.toISOString().split('T')[0]}T${time.replace(':', '')}00/${date.toISOString().split('T')[0]}T${time.replace(':', '')}00&details=Simulated+event+details&add=${attendees.map(encodeURIComponent).join(',')}`;
+
+  if (Math.random() > 0.1) { // 90% success rate
+    return { success: true, message: `Meeting "${title}" booked for ${date.toDateString()} at ${time} with ${attendees.join(', ')}!`, eventLink };
+  } else {
+    return { success: false, message: "Failed to book meeting. Google Calendar API error (simulated)." };
+  }
+}
+
+// NEW: Simulated Google Calendar reminder setting
+export async function setGoogleCalendarReminder(text: string, date: Date, time: string): Promise<{ success: boolean; message: string }> {
+  console.log(`Simulating Google Calendar reminder: "${text}" on ${date.toDateString()} at ${time}`);
+  await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API latency
+
+  if (Math.random() > 0.1) { // 90% success rate
+    return { success: true, message: `Reminder "${text}" set for ${date.toDateString()} at ${time}!` };
+  } else {
+    return { success: false, message: "Failed to set reminder. Google Calendar API error (simulated)." };
+  }
+}
+
 
 export async function sendAIQuery(query: string) {
   console.log(`Sending AI query to proxy: "${query}".`);

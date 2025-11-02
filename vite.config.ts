@@ -16,6 +16,12 @@ export default defineConfig(() => ({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/telegram-email/, ''), // Remove /api/telegram-email prefix
       },
+      // New proxy for the Send Email workflow
+      '/api/send-email': {
+        target: 'https://sourabhmajhee.app.n8n.cloud/webhook/861859ea-b934-4b3e-9fb0-2138d2ae65d2/webhook', // Replace with your n8n webhook base URL
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/send-email/, ''), // Remove /api/send-email prefix
+      },
     },
   },
   plugins: [dyadComponentTagger(), react()],

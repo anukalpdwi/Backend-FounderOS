@@ -1,0 +1,84 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "send-email",
+        "responseMode": "lastNode",
+        "options": {},
+        "responseHeaders": [
+          {
+            "name": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "name": "Access-Control-Allow-Methods",
+            "value": "GET, POST, OPTIONS"
+          },
+          {
+            "name": "Access-Control-Allow-Headers",
+            "value": "Content-Type, Authorization"
+          }
+        ]
+      },
+      "name": "Webhook (Receive Email Request)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "id": "email-webhook"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{$env.N8N_EMAIL_SENDER_ADDRESS}}",
+        "toEmail": "={{$json.body.recipient}}",
+        "subject": "={{$json.body.subject}}",
+        "text": "={{$json.body.body}}",
+        "options": {}
+      },
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "id": "send-email-node",
+      "credentials": {
+        "smtpAuth": {
+          "id": "YOUR_N8N_SMTP_CREDENTIAL_ID",
+          "name": "My SMTP Account"
+        }
+      },
+      "notesInFlow": "You MUST set up an SMTP credential in n8n first. Replace 'YOUR_N8N_SMTP_CREDENTIAL_ID' with the actual ID of your credential. Also, set the 'N8N_EMAIL_SENDER_ADDRESS' environment variable in n8n to your sender email."
+    },
+    {
+      "parameters": {
+        "responseCode": "200",
+        "responseData": "={\n  \"success\": true,\n  \"message\": \"Email sent successfully!\"\n}"
+      },
+      "name": "Respond to Frontend (Success)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "id": "respond-success"
+    }
+  ],
+  "connections": {
+    "Webhook (Receive Email Request)": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Respond to Frontend (Success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
