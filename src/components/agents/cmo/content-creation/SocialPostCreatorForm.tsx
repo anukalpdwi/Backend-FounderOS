@@ -166,9 +166,6 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   const [audience, setAudience] = React.useState<AudienceType>(initialData?.audience || "General");
   const [isAdvancedOpen, setIsAdvancedOpen] = React.useState(false);
 
-  // Removed the useEffect that was causing the infinite loop.
-  // The useState initializer now correctly handles initialTopic and initialData.
-
   const handleTopicSuggestion = (suggestedTopic: string) => {
     setTopic(suggestedTopic);
     showSuccess(`Topic set to: "${suggestedTopic}"`);
