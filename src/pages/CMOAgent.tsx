@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Plus, Share2, CalendarDays, Megaphone, ArrowLeft, Send } from 'lucide-react';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateContent } from '@/lib/api';
-import { Content, Activity, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, ContentLibraryItem, ContentTemplate, SocialPostPlatform } from '@/types';
+import { Content, Activity, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
 import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -353,6 +353,7 @@ const CMOAgent: React.FC = () => {
             // Render specific form based on selectedContentType
             selectedContentType === 'social' || selectedContentType === 'twitter_thread' ? (
               <SocialPostCreatorForm
+                key={selectedContentType + (prefilledTopic || '') + (prefilledTemplateCriteria?.id || '')} // Added key prop
                 onSubmit={handleGenerateContentSubmit}
                 onSaveTemplate={(topic, contentType, contentStyle, tone, platforms, includeImage, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink) => {
                   addContentTemplate({
