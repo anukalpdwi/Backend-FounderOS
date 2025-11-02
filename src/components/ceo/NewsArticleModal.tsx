@@ -38,7 +38,7 @@ const NewsArticleModal: React.FC<NewsArticleModalProps> = ({ isOpen, onClose, ar
           *This is a simulated full article view. In a real application, this would fetch the full content.*
         </p>
         <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose prose-invert max-w-none text-gray-200">
-          {`
+          {article.fullcontent || `
 **AI Summary (TL;DR):**
 - Key takeaway 1: The article discusses ${article.title.toLowerCase().substring(0, Math.min(article.title.length, 50))}...
 - Key takeaway 2: It highlights trends in the ${article.category} sector.

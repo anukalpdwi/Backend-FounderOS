@@ -201,11 +201,6 @@ In today's rapidly evolving digital landscape, the role of **${topic.toLowerCase
 2.  **Personalization at Scale:** Leveraging ${topic}, companies can now offer highly personalized experiences to their customers, enhancing engagement and loyalty.
 3.  **Data-Driven Insights:** The ability to analyze vast amounts of data through ${topic} provides actionable insights, enabling smarter business decisions.
 
-## Impact on Industries
-*   **SaaS:** Faster product development cycles and more intelligent features.
-*   **Healthcare:** Improved diagnostics and personalized patient care.
-*   **E-commerce:** Enhanced customer recommendations and optimized supply chains.
-
 ## Conclusion
 The future is bright for businesses that embrace ${topic}. By integrating these advancements, companies can unlock new opportunities for growth and innovation.
 
@@ -242,9 +237,7 @@ Hi Founder,
 Are you looking for ways to supercharge your business growth and efficiency? We believe **${topic.toLowerCase()}** holds the key.
 
 In this email, we'll quickly highlight how integrating ${topic.toLowerCase()} can:
-*   **Streamline Operations:** Automate repetitive tasks and free up your valuable time.
-*   **Enhance Customer Engagement:** Deliver tailored experiences that resonate with your audience.
-*   **Drive Smarter Decisions:** Leverage data to gain insights and optimize your strategies.
+*   **Streamline Operations:** Automate repetitive tasks and free up your valuable time.\n*   **Enhance Customer Engagement:** Deliver tailored experiences that resonate with your audience.\n*   **Drive Smarter Decisions:** Leverage data to gain insights and optimize your strategies.
 
 Ready to explore the possibilities?
 
@@ -317,7 +310,7 @@ The FounderOS Team
     platform: platforms[0] || 'Website', // Primary platform for display
     scheduled_date: new Date(),
     performance_metrics: { views: 0, clicks: 0, engagement: 0 },
-    fullContent: generatedText,
+    fullcontent: generatedText, // Changed to fullcontent (lowercase)
     generatedImageUrl: generatedImageUrl,
     contentStyle: contentStyle,
     tone: tone,
@@ -343,7 +336,7 @@ The FounderOS Team
       platforms: newContent.platforms,
       scheduled_date: newContent.scheduled_date.toISOString(),
       performance_metrics: newContent.performance_metrics,
-      fullContent: newContent.fullContent,
+      fullcontent: newContent.fullcontent, // Changed to fullcontent (lowercase)
       generatedImageUrl: newContent.generatedImageUrl,
       contentStyle: newContent.contentStyle,
       tone: newContent.tone,
@@ -537,7 +530,7 @@ Review of internal processes and identification of areas for improvement in rela
     key_insights: keyInsights,
     action_items: actionItems,
     created_at: new Date().toISOString(),
-    fullContent: fullContent, // Add fullContent to the CEOReport
+    fullcontent: fullContent, // Changed to fullcontent (lowercase)
   };
 
   const { data, error } = await supabase

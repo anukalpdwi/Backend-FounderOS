@@ -90,7 +90,7 @@ export interface Content {
     clicks?: number;
     engagement?: number;
   };
-  fullContent?: string; // The full markdown content generated
+  fullcontent?: string; // The full markdown content generated (changed to lowercase)
   generatedImageUrl?: string; // URL for AI-generated image
   contentStyle?: ContentStyle;
   tone?: ContentTone;
@@ -210,7 +210,7 @@ export interface CEOReport {
   summary: string;
   key_insights: string[];
   action_items: string[];
-  fullContent?: string; // Added fullContent to CEOReport
+  fullcontent?: string; // Added fullcontent to CEOReport (changed to lowercase)
 }
 
 export interface Report { // New interface for general reports
@@ -300,7 +300,7 @@ export interface NewsItem { // Refined NewsItem
   source: string;
   category: 'startup' | 'tech' | 'funding' | 'ai' | 'market' | 'your_industry';
   summary: string;
-  fullContent?: string; // Optional full content for modal
+  fullcontent?: string; // Optional full content for modal (changed to lowercase)
   url: string;
   publishedAt: Date;
   relevance: number; // How relevant to user's industry
