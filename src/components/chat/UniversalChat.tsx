@@ -1424,6 +1424,7 @@ Are you sure?`;
   };
 
   const handleClearChat = () => {
+    console.log("Clear Chat button clicked!"); // Debug log
     clearChatMessages();
     setConversationContext({
       lastIntent: null,
@@ -1437,6 +1438,7 @@ Are you sure?`;
   };
 
   const handleRestartJarvis = () => {
+    console.log("Restart Jarvis button clicked!"); // Debug log
     clearChatMessages();
     setConversationContext({
       lastIntent: null,
@@ -1450,6 +1452,7 @@ Are you sure?`;
   };
 
   const handleMuteToggle = () => {
+    console.log("Mute/Unmute button clicked! Current state:", isVoiceOutputEnabled); // Debug log
     setVoiceOutputEnabled(!isVoiceOutputEnabled);
     stopSpeaking();
     showSuccess(isVoiceOutputEnabled ? "Voice output muted." : "Voice output unmuted.");
