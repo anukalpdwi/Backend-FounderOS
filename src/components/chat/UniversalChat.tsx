@@ -266,6 +266,21 @@ const UniversalChat: React.FC = () => {
     if (emailMatch) {
       entities.set('email', emailMatch[0]);
     }
+    
+    // Bulk email extraction (simplified, comma/space separated)
+    const bulkEmailMatch = lowerMessage.match(/emails\s*are\s*([\w\s,.-]+@[\w\s,.-]+\.\w+)/);
+    if (bulkEmailMatch) {
+        const emails = bulkEmailMatch[1].split(/[\s,]+/).filter(e => e.includes('@'));
+        if (emails.length > 0) {
+            entities.set('bulk_emails', emails);
+        }
+    }
+
+    // Spreadsheet link extraction (simulated)
+    if (lowerMessage.includes('spreadsheet link') || lowerMessage.includes('google sheet') || lowerMessage.includes('excel file')) {
+        entities.set('spreadsheet_link', 'https://docs.google.com/spreadsheets/d/example');
+    }
+
 
     // Date extraction (simplified)
     const today = format(new Date(), 'yyyy-MM-dd');
@@ -412,6 +427,30 @@ const UniversalChat: React.FC = () => {
                 variant: 'default'
               }
             ];
+
+            // Send confirmation email to attendees (simulated)
+            if (payload.attendeeEmails && payload.attendeeEmails.length > 0) {
+                const emailSubject = `Meeting Confirmation: ${payload.title}`;
+                const emailBody = `Hi,\n\nThis is a confirmation for the meeting titled "${payload.title}" scheduled for ${format(payload.date, 'PPP')} at ${payload.time}. Please click the link below to add it to your calendar:\n\n${apiResult.eventLink}\n\nThanks,\nJarvis`;
+                
+                // Simulate sending email to all attendees
+                payload.attendeeEmails.forEach(async (email: string) => {
+                    await sendEmail(email, emailSubject, emailBody);
+                });
+
+                responseContent += `\n\nConfirmation emails sent to ${payload.attendeeEmails.length} attendees.`;
+                addActivity({
+                    id: `chat-send-meeting-email-${Date.now()}`,
+                    agent: 'Email Agent',
+                    action: `Sent meeting confirmation for "${payload.title}"`,
+                    details: `Recipients: ${payload.attendeeEmails.join(', ')}`,
+                    status: 'success',
+                    timestamp: new Date(),
+                    agentIcon: Mail,
+                    agentColor: 'bg-blue-500',
+                    actionType: 'email',
+                });
+            }
 
             addActivity({
               id: `chat-book-meeting-${Date.now()}`,
@@ -835,41 +874,109 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           newContext.entities.set('meeting_time_value', time);
           newContext.pendingTasks.shift();
           newContext.pendingTasks.unshift('book_meeting_attendees');
-          responseContent = `And who should be invited to this meeting? (e.g., "John Doe and Jane Smith")`;
+          responseContent = `And who should be invited to this meeting? Please provide names or emails, or a spreadsheet link. (e.g., "John Doe and Jane Smith", "john@example.com, jane@example.com", or "spreadsheet link")`;
         } else {
           responseContent = "Please specify a time (e.g., 'at 10am', 'at 2:30pm').";
         }
       } else if (currentPendingTask === 'book_meeting_attendees') {
         const attendees = entities.get('attendees');
-        const attendeesString = attendees ? attendees.join(', ') : 'no one else';
-        newContext.entities.set('meeting_attendees_value', attendees || []);
+        const bulkEmails = entities.get('bulk_emails');
+        const spreadsheetLink = entities.get('spreadsheet_link');
+        
+        let attendeeEmails: string[] = [];
+        let attendeeNames: string[] = [];
+        let attendeeDetails = '';
+
+        if (spreadsheetLink) {
+            // Simulate fetching data from spreadsheet
+            attendeeEmails = ['simulated1@example.com', 'simulated2@example.com'];
+            attendeeNames = ['Simulated Attendee 1', 'Simulated Attendee 2'];
+            attendeeDetails = `2 attendees imported from spreadsheet link: ${spreadsheetLink}`;
+        } else if (bulkEmails) {
+            attendeeEmails = bulkEmails;
+            attendeeNames = bulkEmails; // Use emails as names if names aren't provided
+            attendeeDetails = `${attendeeEmails.length} emails provided: ${attendeeEmails.join(', ')}`;
+        } else if (attendees) {
+            // Assume attendees are names, and we need to ask for emails next
+            newContext.entities.set('meeting_attendee_names_value', attendees);
+            newContext.pendingTasks.shift();
+            newContext.pendingTasks.unshift('book_meeting_attendee_emails');
+            responseContent = `I have the names: ${attendees.join(', ')}. Now, please provide their email addresses (comma-separated) so I can send the calendar invite and confirmation email.`;
+            setConversationContext(newContext);
+            return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
+        } else {
+            attendeeDetails = 'No attendees specified.';
+        }
+
+        // If we reached here, we have emails (either bulk or from spreadsheet) or no attendees.
+        newContext.entities.set('meeting_attendee_emails_value', attendeeEmails);
+        newContext.entities.set('meeting_attendee_names_value', attendeeNames);
         newContext.pendingTasks.shift();
 
         const title = newContext.entities.get('meeting_title_value');
         const dateStr = newContext.entities.get('meeting_date_value');
         const timeStr = newContext.entities.get('meeting_time_value');
-        const dateObj = parseISO(dateStr); // Convert string date to Date object
+        const dateObj = parseISO(dateStr);
 
         newContext.awaitingConfirmation = true;
         newContext.confirmationDetails = {
           action: 'book_meeting',
           actionLabel: `Book meeting "${title}"`,
-          details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeesString}`,
+          details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ') || 'None'}\n**Emails:** ${attendeeEmails.join(', ') || 'None'}`,
           payload: {
             title,
             date: dateObj,
             time: timeStr,
             durationMinutes: 60, // Default duration
-            attendees: attendees || [],
+            attendees: attendeeNames,
+            attendeeEmails: attendeeEmails,
           },
         };
         responseContent = `I'm ready to book the meeting:
 **Title:** ${title}
 **Date:** ${format(dateObj, 'PPP')}
 **Time:** ${timeStr}
-**Attendees:** ${attendeesString}
+**Attendees:** ${attendeeNames.join(', ') || 'None'}
+**Emails:** ${attendeeEmails.join(', ') || 'None'}
 Does this look correct?`;
         setIsConfirmationModalOpen(true);
+      } else if (currentPendingTask === 'book_meeting_attendee_emails') {
+        const bulkEmails = entities.get('bulk_emails');
+        if (bulkEmails && bulkEmails.length > 0) {
+            newContext.entities.set('meeting_attendee_emails_value', bulkEmails);
+            newContext.pendingTasks.shift(); // Emails collected, proceed to confirmation
+
+            const title = newContext.entities.get('meeting_title_value');
+            const dateStr = newContext.entities.get('meeting_date_value');
+            const timeStr = newContext.entities.get('meeting_time_value');
+            const dateObj = parseISO(dateStr);
+            const attendeeNames = newContext.entities.get('meeting_attendee_names_value');
+
+            newContext.awaitingConfirmation = true;
+            newContext.confirmationDetails = {
+                action: 'book_meeting',
+                actionLabel: `Book meeting "${title}"`,
+                details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ')}\n**Emails:** ${bulkEmails.join(', ')}`,
+                payload: {
+                    title,
+                    date: dateObj,
+                    time: timeStr,
+                    durationMinutes: 60,
+                    attendees: attendeeNames,
+                    attendeeEmails: bulkEmails,
+                },
+            };
+            responseContent = `I'm ready to book the meeting:
+**Title:** ${title}
+**Date:** ${format(dateObj, 'PPP')}
+**Time:** ${timeStr}
+**Attendees:** ${attendeeNames.join(', ')}
+**Emails:** ${bulkEmails.join(', ')}
+Does this look correct?`;
+            setIsConfirmationModalOpen(true);
+        } else {
+            responseContent = "I couldn't find valid email addresses. Please provide them comma-separated.";
+        }
       } else if (currentPendingTask === 'set_reminder_text') {
         const text = entities.get('reminder_text') || userQuery;
         if (text) {
@@ -985,29 +1092,23 @@ Does this look correct?`;
           const meetingDate = entities.get('date');
           const meetingTime = entities.get('time');
           const attendees = entities.get('attendees');
+          const bulkEmails = entities.get('bulk_emails');
+          const spreadsheetLink = entities.get('spreadsheet_link');
 
-          if (meetingTitle && meetingDate && meetingTime && attendees) {
-            const dateObj = parseISO(meetingDate);
-            newContext.awaitingConfirmation = true;
-            newContext.confirmationDetails = {
-              action: 'book_meeting',
-              actionLabel: `Book meeting "${meetingTitle}"`,
-              details: `**Title:** ${meetingTitle}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${meetingTime}\n**Attendees:** ${attendees.join(', ')}`,
-              payload: {
-                title: meetingTitle,
-                date: dateObj,
-                time: meetingTime,
-                durationMinutes: 60,
-                attendees: attendees,
-              },
-            };
-            responseContent = `I'm ready to book the meeting:
-**Title:** ${meetingTitle}
-**Date:** ${format(dateObj, 'PPP')}
-**Time:** ${meetingTime}
-**Attendees:** ${attendees.join(', ')}
-Does this look correct?`;
-            setIsConfirmationModalOpen(true);
+          if (meetingTitle && meetingDate && meetingTime) {
+            newContext.entities.set('meeting_title_value', meetingTitle);
+            newContext.entities.set('meeting_date_value', meetingDate);
+            newContext.entities.set('meeting_time_value', meetingTime);
+            
+            // If attendees/emails/spreadsheet link are provided in the initial query, skip the next step
+            if (attendees || bulkEmails || spreadsheetLink) {
+                newContext.pendingTasks.push('book_meeting_attendees'); // Jump to processing attendees
+                handleSendMessage(userQuery); // Re-process the message to hit the next step immediately
+                return { id: `jarvis-${Date.now()}`, role: 'assistant', content: "Processing attendees...", timestamp: new Date(), type: 'progress', progress: 50, status: 'pending' };
+            } else {
+                newContext.pendingTasks.push('book_meeting_attendees');
+                responseContent = `I have the title, date, and time. Now, who should be invited? Please provide names, emails, or a spreadsheet link.`;
+            }
           } else if (meetingTitle) {
             newContext.entities.set('meeting_title_value', meetingTitle);
             newContext.pendingTasks.push('book_meeting_date');
@@ -1278,7 +1379,8 @@ Are you sure?`;
       if (currentTask === 'book_meeting_title') return ["Team Sync", "Client Demo", "Investor Update"];
       if (currentTask === 'book_meeting_date') return ["Today", "Tomorrow", "Day after tomorrow"];
       if (currentTask === 'book_meeting_time') return ["10am", "2pm", "4:30pm"];
-      if (currentTask === 'book_meeting_attendees') return ["John Doe", "Jane Smith", "Team"];
+      if (currentTask === 'book_meeting_attendees') return ["John Doe", "Jane Smith", "spreadsheet link"];
+      if (currentTask === 'book_meeting_attendee_emails') return ["john@example.com, jane@example.com", "bulk_emails@list.com"];
       if (currentTask === 'set_reminder_text') return ["Follow up on leads", "Review Q4 budget", "Prepare for investor call"];
       if (currentTask === 'set_reminder_date') return ["Today", "Tomorrow", "Next Monday"];
       if (currentTask === 'set_reminder_time') return ["9am", "1pm", "5pm"];
