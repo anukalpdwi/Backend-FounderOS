@@ -1,9 +1,9 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, Share2, CalendarDays, Megaphone, ArrowLeft, Send } from 'lucide-react';
+import { Plus, Share2, CalendarDays, Megaphone, ArrowLeft, Send, FileText } from 'lucide-react';
 import { showSuccess, showError, showLoading } from '@/utils/toast';
 import { generateContent } from '@/lib/api';
-import { Content, Activity, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
+import { Content, Activity, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform, ContentTemplate } from '@/types';
 import { useAppStore } from '@/lib/store';
 import { Card } from '@/components/ui/card';
 import { useNavigate } from 'react-router-dom';
@@ -64,7 +64,7 @@ const CMOAgent: React.FC = () => {
   } | null>(null);
   const [loadingActivities, setLoadingActivities] = React.useState<Activity[]>([]);
   const [prefilledTopic, setPrefilledTopic] = React.useState<string>('');
-  const [prefilledTemplateCriteria, setPrefilledTemplateCriteria] = React.useState<Partial<Content> | null>(null);
+  const [prefilledTemplateCriteria, setPrefilledTemplateCriteria] = React.useState<ContentTemplate['criteria'] | null>(null);
 
   // Helper to reset wizard state
   const resetWizard = () => {
@@ -122,11 +122,11 @@ const CMOAgent: React.FC = () => {
         contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience
       );
       if (result.success && result.data) {
-        const newContentItem: ContentLibraryItem = {
+        const newContentItem: Content = {
           ...result.data,
           scheduled_date: new Date(result.data.scheduled_date),
-          fullContent: result.data.fullContent,
-          generatedImageUrl: result.generatedImageUrl,
+          fullcontent: result.data.fullcontent,
+          generatedImageUrl: result.data.generatedImageUrl,
           contentStyle, tone, platforms, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience,
         };
         setGeneratedContent(newContentItem);
@@ -353,14 +353,14 @@ const CMOAgent: React.FC = () => {
             // Render specific form based on selectedContentType
             selectedContentType === 'social' || selectedContentType === 'twitter_thread' ? (
               <SocialPostCreatorForm
-                key={selectedContentType + (prefilledTopic || '') + (prefilledTemplateCriteria?.id || '')} // Added key prop
+                key={selectedContentType + (prefilledTopic || '') + (prefilledTemplateCriteria?.topic || '')} // Changed key prop
                 onSubmit={handleGenerateContentSubmit}
                 onSaveTemplate={(topic, contentType, contentStyle, tone, platforms, includeImage, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink) => {
                   addContentTemplate({
                     id: `tpl-${Date.now()}`,
                     name: `${topic} (${contentType})`,
                     usedCount: 0,
-                    criteria: { topic, contentType, contentStyle, tone, platform: platforms[0], imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink },
+                    criteria: { topic, contentType, contentStyle, tone, platforms, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience, customHashtags, customCallToActionLink },
                     createdAt: new Date(),
                   });
                   showSuccess("Template saved!");
@@ -376,7 +376,7 @@ const CMOAgent: React.FC = () => {
                 <p className="text-gray-300 text-center mb-6">This content type is under development. For now, you can generate a basic draft.</p>
                 <Input
                   placeholder="Enter topic..."
-                  value={currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || ''}
+                  value={currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.topic || ''}
                   onChange={(e) => setCurrentContentCriteria(prev => prev ? { ...prev, topic: e.target.value } : {
                     topic: e.target.value,
                     contentType: selectedContentType,
@@ -390,14 +390,14 @@ const CMOAgent: React.FC = () => {
                 <Button
                   className="w-full mt-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg shadow-glow-blue text-lg py-3"
                   onClick={() => handleGenerateContentSubmit(
-                    currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.title || 'Default Topic',
+                    currentContentCriteria?.topic || prefilledTopic || prefilledTemplateCriteria?.topic || 'Default Topic',
                     selectedContentType,
                     currentContentCriteria?.contentStyle || prefilledTemplateCriteria?.contentStyle || 'Educational',
                     currentContentCriteria?.tone || prefilledTemplateCriteria?.tone || 'Professional',
                     currentContentCriteria?.platforms || prefilledTemplateCriteria?.platforms || ['Website'], // Default platform for non-social
                     currentContentCriteria?.includeImage || 'none',
                   )}
-                  disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.title}
+                  disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.topic}
                 >
                   Generate Draft
                 </Button>

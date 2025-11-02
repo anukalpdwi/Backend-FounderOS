@@ -1,5 +1,3 @@
-// Shared TypeScript interfaces will be defined here.
-
 import { LucideIcon } from "lucide-react";
 
 export interface Action {
@@ -82,7 +80,6 @@ export interface Content {
   title: string;
   content_type: 'blog' | 'social' | 'email' | 'video_script' | 'twitter_thread'; // Extended content types
   status: 'draft' | 'scheduled' | 'published';
-  platform: string;
   platforms?: string[]; // Array of platforms selected for multi-platform posts
   scheduled_date: Date;
   performance_metrics: {
@@ -140,7 +137,7 @@ export interface ContentTemplate {
     topic: string;
     contentType: Content['content_type'];
     tone: ContentTone;
-    platform: string;
+    platforms: string[];
     contentStyle?: ContentStyle;
     imageStyle?: ImageStyle;
     colorScheme?: ColorScheme;
@@ -234,7 +231,7 @@ export interface AssistantMessage {
   role: 'assistant';
   content: string; // Markdown supported
   timestamp: Date;
-  type?: 'text' | 'action_card' | 'chart' | 'table' | 'image' | 'progress' | 'welcome';
+  type?: 'text' | 'action_card' | 'chart' | 'table' | 'image' | 'progress' | 'welcome' | 'error'; // Added 'error' type
   data?: any; // For structured data (tables, charts, cards)
   actions?: Action[]; // For quick action buttons
   imageUrl?: string; // For image type messages

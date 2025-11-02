@@ -8,7 +8,7 @@ export type Tables = {
     summary: string;
     key_insights: string[];
     action_items: string[];
-    fullcontent?: string; // Changed to fullcontent (lowercase)
+    fullcontent?: string; // Changed to fullcontent (lowercase) and optional
   };
   sales_leads: {
     id: string;
@@ -33,7 +33,7 @@ export type Tables = {
       clicks?: number;
       engagement?: number;
     };
-    fullcontent?: string; // Changed to fullcontent (lowercase)
+    fullcontent?: string; // Changed to fullcontent (lowercase) and optional
     generatedImageUrl?: string; // URL for AI-generated image
     contentStyle?: 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Story';
     tone?: 'Formal' | 'Professional' | 'Casual' | 'Witty' | 'Informative' | 'Technical' | 'Empathetic';
@@ -114,7 +114,7 @@ export type Tables = {
     created_at: string;
     report_type: string;
     report_period: string;
-    content: string;
+    content: string; // The actual report content
   };
 }
 
