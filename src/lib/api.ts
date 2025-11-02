@@ -3,8 +3,6 @@ import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
 
-// Removed N8N_BASE_URL as it's now handled by Vite proxy
-
 // Helper to generate random data
 const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const getRandomElement = (arr: any[]) => arr[Math.floor(Math.random() * arr.length)];
@@ -157,7 +155,7 @@ export async function generateContent(
   topic: string,
   contentType: Content['content_type'],
   tone: ContentTone,
-  platforms: string[], // This is defined as string[]
+  platforms: string[],
   contentStyle?: ContentStyle,
   imageStyle?: ImageStyle,
   colorScheme?: ColorScheme,
@@ -166,138 +164,206 @@ export async function generateContent(
   callToAction?: CallToActionType,
   audience?: AudienceType
 ): Promise<{ success: true; message: string; data: Content; generatedImageUrl?: string }> {
-  console.log(`Calling proxy to generate ${contentType} content on topic: ${topic} for platforms: ${platforms.join(', ')} with tone: ${tone}.`);
+  console.log(`Simulating OpenAI content generation for ${contentType} on topic: ${topic} for platforms: ${platforms.join(', ')} with tone: ${tone}.`);
   console.log('Additional criteria:', { contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience });
 
-  try {
-    // Call the local proxy path for CMO content generation
-    const response = await fetch(`/api/cmo/generate-content`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        topic,
-        contentType,
-        tone,
-        platforms: platforms, // Corrected: Pass the entire platforms array
-        contentStyle,
-        imageStyle,
-        colorScheme,
-        hashtagOption,
-        emojiOption,
-        callToAction,
-        audience,
-      })
-    });
+  // IMPORTANT: This is a SIMULATED OpenAI API call.
+  // In a real application, you would send a request to your secure backend,
+  // which would then call the OpenAI API using your securely stored API key.
+  // The backend would also handle image generation if requested.
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
-    }
+  const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 
-    const n8nResponse = await response.json();
-
-    if (!n8nResponse.success || !n8nResponse.data) {
-      throw new Error(n8nResponse.message || 'API returned an unsuccessful response.');
-    }
-
-    const newContent: Omit<Content, 'id'> = {
-      ...n8nResponse.data,
-      scheduled_date: new Date(n8nResponse.data.scheduled_date), // Ensure Date object
-    };
-
-    const { data, error } = await supabase
-      .from('content_queue')
-      .insert({
-        id: newContent.id, // Ensure ID is passed
-        title: newContent.title,
-        content_type: newContent.content_type,
-        status: newContent.status,
-        platform: newContent.platform,
-        platforms: newContent.platforms,
-        scheduled_date: newContent.scheduled_date.toISOString(),
-        performance_metrics: newContent.performance_metrics,
-        fullContent: newContent.fullContent,
-        generatedImageUrl: newContent.generatedImageUrl,
-        contentStyle: newContent.contentStyle,
-        tone: newContent.tone,
-        imageStyle: newContent.imageStyle,
-        colorScheme: newContent.colorScheme,
-        hashtagOption: newContent.hashtagOption,
-        emojiOption: newContent.emojiOption,
-        callToAction: newContent.callToAction,
-        audience: newContent.audience,
-        characterCount: newContent.characterCount,
-        wordCount: newContent.wordCount,
-      })
-      .select();
-
-    if (error) {
-      console.error("Supabase error inserting generated content:", error);
-      throw new Error(`Failed to save generated content to Supabase: ${error.message}`);
-    }
-    
-    return { success: true, message: n8nResponse.message, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: n8nResponse.data.generatedImageUrl };
-
-  } catch (error) {
-    console.error("Error calling proxy for content generation:", error);
-    // Fallback to a simulated response if API call fails or for local dev without N8n
-    const simulatedContent: Omit<Content, 'id'> = {
-      id: generateUUID(), // Generate ID for fallback
-      title: topic,
-      content_type: contentType,
-      status: 'draft',
-      platforms: platforms, // Use the platforms array
-      platform: platforms[0] || 'Website', // Fallback to first platform or 'Website'
-      scheduled_date: new Date(),
-      performance_metrics: { views: 0, clicks: 0, engagement: 0 },
-      fullContent: `(Simulated) Content for "${topic}" of type "${contentType}" with a "${tone}" tone for "${platforms.join(', ')}". This is a fallback response because the N8n workflow could not be reached or failed.`,
-      generatedImageUrl: 'https://via.placeholder.com/400x200?text=AI+Generated+Content+(Fallback)',
-      contentStyle: contentStyle,
-      tone: tone,
-      imageStyle: imageStyle,
-      colorScheme: colorScheme,
-      hashtagOption: hashtagOption,
-      emojiOption: emojiOption,
-      callToAction: callToAction,
-      audience: audience,
-      characterCount: (contentType === 'social' || contentType === 'twitter_thread') ? getRandomInt(150, 280) : undefined,
-      wordCount: (contentType === 'blog' || contentType === 'email' || contentType === 'video_script') ? getRandomInt(500, 1500) : undefined,
-    };
-
-    // Still attempt to save fallback to Supabase
-    const { data, error: supabaseError } = await supabase
-      .from('content_queue')
-      .insert({
-        id: simulatedContent.id, // Ensure ID is passed
-        title: simulatedContent.title,
-        content_type: simulatedContent.content_type,
-        status: simulatedContent.status,
-        platform: simulatedContent.platform,
-        platforms: simulatedContent.platforms,
-        scheduled_date: simulatedContent.scheduled_date.toISOString(),
-        performance_metrics: simulatedContent.performance_metrics,
-        fullContent: simulatedContent.fullContent,
-        generatedImageUrl: simulatedContent.generatedImageUrl,
-        contentStyle: simulatedContent.contentStyle,
-        tone: simulatedContent.tone,
-        imageStyle: simulatedContent.imageStyle,
-        colorScheme: simulatedContent.colorScheme,
-        hashtagOption: simulatedContent.hashtagOption,
-        emojiOption: simulatedContent.emojiOption,
-        callToAction: simulatedContent.callToAction,
-        audience: simulatedContent.audience,
-        characterCount: simulatedContent.characterCount,
-        wordCount: simulatedContent.wordCount,
-      })
-      .select();
-
-    if (supabaseError) {
-      console.error("Supabase error inserting fallback content:", supabaseError);
-      throw new Error(`Failed to save fallback content to Supabase: ${supabaseError.message}`);
-    }
-
-    return { success: true, message: `Content for "${topic}" created (simulated fallback).`, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: simulatedContent.generatedImageUrl };
+  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'YOUR_OPENAI_API_KEY_HERE') {
+    console.warn("OpenAI API key is not set or is a placeholder. Using fallback content generation.");
   }
+
+  await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API latency
+
+  let generatedText = '';
+  let generatedImageUrl = '';
+  let characterCount: number | undefined;
+  let wordCount: number | undefined;
+
+  const basePrompt = `Generate a ${contentType.replace(/_/g, ' ')} about "${topic}" with a ${tone} tone, for platforms: ${platforms.join(', ')}. Content style: ${contentStyle}. Audience: ${audience}.`;
+
+  // Simulate different content types
+  switch (contentType) {
+    case 'blog':
+      generatedText = `
+# The Future of ${topic} in Business
+
+## Introduction
+In today's rapidly evolving digital landscape, the role of **${topic.toLowerCase()}** is becoming increasingly critical for businesses aiming to stay competitive. This blog post explores the transformative impact of ${topic.toLowerCase()} and how it's reshaping various industries.
+
+## Key Trends
+1.  **Automation & Efficiency:** ${topic} is driving unprecedented levels of automation, streamlining operations and reducing manual effort.
+2.  **Personalization at Scale:** Leveraging ${topic}, companies can now offer highly personalized experiences to their customers, enhancing engagement and loyalty.
+3.  **Data-Driven Insights:** The ability to analyze vast amounts of data through ${topic} provides actionable insights, enabling smarter business decisions.
+
+## Impact on Industries
+*   **SaaS:** Faster product development cycles and more intelligent features.
+*   **Healthcare:** Improved diagnostics and personalized patient care.
+*   **E-commerce:** Enhanced customer recommendations and optimized supply chains.
+
+## Conclusion
+The future is bright for businesses that embrace ${topic}. By integrating these advancements, companies can unlock new opportunities for growth and innovation.
+
+*Generated by AI with a ${tone} tone for ${platforms.join(', ')} on ${new Date().toLocaleDateString()}*
+      `;
+      generatedImageUrl = 'https://via.placeholder.com/800x400?text=AI+Generated+Blog+Header';
+      wordCount = getRandomInt(1000, 1500);
+      break;
+    case 'social':
+      generatedText = `
+📢 **New Post Alert!** 📢
+
+Discover how **${topic}** is revolutionizing the ${platforms.join(', ')} landscape! From boosting efficiency to unlocking unparalleled personalization, the future is here.
+
+✨ **Key Takeaways:**
+- Automate tasks & save time!
+- Deliver hyper-personalized customer experiences.
+- Make smarter decisions with data-driven insights.
+
+Read more about the power of ${topic.toLowerCase()} and how it can transform your business!
+#${topic.replace(/\s/g, '')} #Innovation #BusinessGrowth #AI #FounderOS
+
+*Generated by AI with a ${tone} tone for ${platforms.join(', ')} on ${new Date().toLocaleDateString()}*
+      `;
+      generatedImageUrl = 'https://via.placeholder.com/600x300?text=AI+Generated+Social+Graphic';
+      characterCount = getRandomInt(150, 280);
+      break;
+    case 'email':
+      generatedText = `
+Subject: Unlock Growth: The Power of ${topic} for Your Business
+
+Hi Founder,
+
+Are you looking for ways to supercharge your business growth and efficiency? We believe **${topic.toLowerCase()}** holds the key.
+
+In this email, we'll quickly highlight how integrating ${topic.toLowerCase()} can:
+*   **Streamline Operations:** Automate repetitive tasks and free up your valuable time.
+*   **Enhance Customer Engagement:** Deliver tailored experiences that resonate with your audience.
+*   **Drive Smarter Decisions:** Leverage data to gain insights and optimize your strategies.
+
+Ready to explore the possibilities?
+
+[Learn More Here](https://www.example.com/learn-more-about-${topic.toLowerCase().replace(/\s/g, '-')})
+
+Best regards,
+The FounderOS Team
+
+*Generated by AI with a ${tone} tone for ${platforms.join(', ')} on ${new Date().toLocaleDateString()}*
+      `;
+      generatedImageUrl = ''; // Emails typically don't have a primary generated image like this
+      wordCount = getRandomInt(500, 800);
+      break;
+    case 'video_script':
+      generatedText = `
+## Video Script: The Power of ${topic}
+
+**[0:00-0:15] INTRO:** Hook the audience with a compelling question about ${topic}.
+**[0:15-0:45] PROBLEM:** Explain the challenges businesses face without leveraging ${topic}.
+**[0:45-1:30] SOLUTION:** Introduce how ${topic} provides solutions, using engaging examples.
+**[1:30-2:00] CTA:** Encourage viewers to learn more or try a related product/service.
+
+*Generated by AI with a ${tone} tone for ${platforms.join(', ')} on ${new Date().toLocaleDateString()}*
+      `;
+      generatedImageUrl = 'https://via.placeholder.com/800x450?text=AI+Generated+Video+Thumbnail';
+      wordCount = getRandomInt(300, 500);
+      break;
+    case 'twitter_thread':
+      generatedText = `
+1/🧵 The ultimate guide to **${topic}**!
+
+2/ Here are 5 key insights you NEED to know to master ${topic.toLowerCase()} and boost your business.
+
+3/ Insight 1: [Detail about insight 1]
+
+4/ Insight 2: [Detail about insight 2]
+
+5/ Insight 3: [Detail about insight 3]
+
+6/ Insight 4: [Detail about insight 4]
+
+7/ Insight 5: [Detail about insight 5]
+
+8/ What are your thoughts on ${topic.toLowerCase()}? Share below! 👇
+
+#${topic.replace(/\s/g, '')} #TwitterThread #AIContent
+
+*Generated by AI with a ${tone} tone for ${platforms.join(', ')} on ${new Date().toLocaleDateString()}*
+      `;
+      generatedImageUrl = 'https://via.placeholder.com/600x300?text=AI+Generated+Thread+Graphic';
+      characterCount = getRandomInt(180, 280); // Per tweet
+      break;
+    default:
+      generatedText = `(Simulated) Content for "${topic}" of type "${contentType}" with a "${tone}" tone for "${platforms.join(', ')}". This is a fallback response because the content type was not specifically handled.`;
+      generatedImageUrl = 'https://via.placeholder.com/400x200?text=AI+Generated+Content+(Fallback)';
+      if (contentType === 'social' || contentType === 'twitter_thread') {
+        characterCount = getRandomInt(150, 280);
+      } else {
+        wordCount = getRandomInt(500, 1500);
+      }
+      break;
+  }
+
+  const newContent: Omit<Content, 'id'> = {
+    id: generateUUID(), // Generate ID for new content
+    title: topic,
+    content_type: contentType,
+    status: 'draft',
+    platforms: platforms,
+    platform: platforms[0] || 'Website', // Primary platform for display
+    scheduled_date: new Date(),
+    performance_metrics: { views: 0, clicks: 0, engagement: 0 },
+    fullContent: generatedText,
+    generatedImageUrl: generatedImageUrl,
+    contentStyle: contentStyle,
+    tone: tone,
+    imageStyle: imageStyle,
+    colorScheme: colorScheme,
+    hashtagOption: hashtagOption,
+    emojiOption: emojiOption,
+    callToAction: callToAction,
+    audience: audience,
+    characterCount: characterCount,
+    wordCount: wordCount,
+  };
+
+  // Insert into Supabase
+  const { data, error: supabaseError } = await supabase
+    .from('content_queue')
+    .insert({
+      id: newContent.id,
+      title: newContent.title,
+      content_type: newContent.content_type,
+      status: newContent.status,
+      platform: newContent.platform,
+      platforms: newContent.platforms,
+      scheduled_date: newContent.scheduled_date.toISOString(),
+      performance_metrics: newContent.performance_metrics,
+      fullContent: newContent.fullContent,
+      generatedImageUrl: newContent.generatedImageUrl,
+      contentStyle: newContent.contentStyle,
+      tone: newContent.tone,
+      imageStyle: newContent.imageStyle,
+      colorScheme: newContent.colorScheme,
+      hashtagOption: newContent.hashtagOption,
+      emojiOption: newContent.emojiOption,
+      callToAction: newContent.callToAction,
+      audience: newContent.audience,
+      characterCount: newContent.characterCount,
+      wordCount: newContent.wordCount,
+    })
+    .select();
+
+  if (supabaseError) {
+    console.error("Supabase error inserting generated content:", supabaseError);
+    throw new Error(`Failed to save generated content to Supabase: ${supabaseError.message}`);
+  }
+
+  return { success: true, message: `Content for "${topic}" created (simulated via OpenAI).`, data: { ...data[0], scheduled_date: new Date(data[0].scheduled_date) }, generatedImageUrl: newContent.generatedImageUrl };
 }
 
 export async function generateReport(reportType: string, reportPeriod: string, reportFocus: string): Promise<{ success: true; message: string; data: Report }> {

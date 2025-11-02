@@ -9,11 +9,7 @@ export default defineConfig(() => ({
     port: 8080,
     proxy: {
       // Proxy requests starting with /api to the n8n webhook base URL
-      '/api': {
-        target: 'https://anukalpdwi.app.n8n.cloud/webhook',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ''), // Remove /api prefix when forwarding to n8n
-      },
+      // Removed '/api' proxy for CMO content generation as it's now simulated directly
       // New proxy for the Telegram-to-Email workflow
       '/api/telegram-email': {
         target: 'https://sourabhmajhee.app.n8n.cloud/webhook/861859ea-b934-4b3e-9fb0-2138d2ae65d2/webhook',
