@@ -20,10 +20,10 @@ export { default as FinancialDeepDiveModal } from './FinancialDeepDiveModal'; //
 export { default as CEOReportSummary } from '../agents/ceo/CEOReportSummary'; // Corrected path
 export { default as StrategicInsights } from '../agents/ceo/StrategicInsights'; // Corrected path
 export { default as CriticalActionItems } from '../agents/ceo/CriticalActionItems'; // Corrected path
-export { default as CEOReportGenerationCTA } from './CEOReportGenerationCTA'; // New
-export { default as CEOReportCriteriaForm } from './CEOReportCriteriaForm'; // New
-export { default as CEOReportGenerationLoading } from './CEOReportGenerationLoading'; // New
-export { default as CEOReportPreview } from './CEOReportPreview'; // New
-export { default as CEOReportHistory } from './CEOReportHistory'; // New export
-export { default as CEOAgentHeader } from './CEOAgentHeader'; // New export
+export { default as CEOReportGenerationCTA } from '../agents/ceo/CEOReportGenerationCTA'; // Corrected path
+export { default as CEOReportCriteriaForm } from '../agents/ceo/CEOReportCriteriaForm'; // Corrected path
+export { default as CEOReportGenerationLoading } from '../agents/ceo/CEOReportGenerationLoading'; // Corrected path
+export { default as CEOReportPreview } from '../agents/ceo/CEOReportPreview'; // Corrected path
+export { default as CEOReportHistory } from '../agents/ceo/CEOReportHistory'; // Corrected path
+export { default as CEOAgentHeader } from '../agents/ceo/CEOAgentHeader'; // Corrected path
 export { default as CEOEmailComposerModal } from './CEOEmailComposerModal'; // New export
