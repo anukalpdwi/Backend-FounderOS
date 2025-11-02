@@ -51,7 +51,7 @@ const CMOAgent: React.FC = () => {
     contentType: Content['content_type'];
     contentStyle: ContentStyle;
     tone: ContentTone;
-    platforms: string[];
+    platforms: string[]; // Now an array with one item
     includeImage: 'ai' | 'upload' | 'none';
     imageStyle?: ImageStyle;
     colorScheme?: ColorScheme;
@@ -97,7 +97,7 @@ const CMOAgent: React.FC = () => {
     contentType: Content['content_type'],
     contentStyle: ContentStyle,
     tone: ContentTone,
-    platforms: string[],
+    platforms: string[], // Now an array with one item
     includeImage: 'ai' | 'upload' | 'none',
     imageStyle?: ImageStyle,
     colorScheme?: ColorScheme,
@@ -118,7 +118,7 @@ const CMOAgent: React.FC = () => {
 
     try {
       const result = await generateContent(
-        topic, contentType, tone, platforms, // Pass the entire platforms array
+        topic, contentType, tone, platforms, // Pass the platforms array (now with one item)
         contentStyle, imageStyle, colorScheme, hashtagOption, emojiOption, callToAction, audience
       );
       if (result.success && result.data) {
@@ -382,7 +382,7 @@ const CMOAgent: React.FC = () => {
                     contentType: selectedContentType,
                     contentStyle: 'Educational',
                     tone: 'Professional',
-                    platforms: ['Website'],
+                    platforms: ['Website'], // Default platform for non-social
                     includeImage: 'none',
                   })}
                   className="bg-white/5 border-gray-600 text-white placeholder:text-gray-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
@@ -394,7 +394,7 @@ const CMOAgent: React.FC = () => {
                     selectedContentType,
                     currentContentCriteria?.contentStyle || prefilledTemplateCriteria?.contentStyle || 'Educational',
                     currentContentCriteria?.tone || prefilledTemplateCriteria?.tone || 'Professional',
-                    currentContentCriteria?.platforms || prefilledTemplateCriteria?.platforms || ['Website'],
+                    currentContentCriteria?.platforms || prefilledTemplateCriteria?.platforms || ['Website'], // Default platform for non-social
                     currentContentCriteria?.includeImage || 'none',
                   )}
                   disabled={!currentContentCriteria?.topic && !prefilledTopic && !prefilledTemplateCriteria?.title}

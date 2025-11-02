@@ -21,7 +21,7 @@ interface SocialPostCreatorFormProps {
     contentType: Content['content_type'],
     contentStyle: ContentStyle,
     tone: ContentTone,
-    platforms: string[],
+    platforms: string[], // Still expects an array, but will contain one item
     includeImage: 'ai' | 'upload' | 'none',
     imageStyle?: ImageStyle,
     colorScheme?: ColorScheme,
@@ -37,7 +37,7 @@ interface SocialPostCreatorFormProps {
     contentType: Content['content_type'],
     contentStyle: ContentStyle,
     tone: ContentTone,
-    platforms: string[],
+    platforms: string[], // Still expects an array, but will contain one item
     includeImage: 'ai' | 'upload' | 'none',
     imageStyle?: ImageStyle,
     colorScheme?: ColorScheme,
@@ -154,7 +154,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   const [contentStyle, setContentStyle] = React.useState<ContentStyle>(initialData?.contentStyle || "Educational");
   const [tone, setTone] = React.useState<ContentTone>(initialData?.tone || "Professional");
   const [toneSliderValue, setToneSliderValue] = React.useState(tones.find(t => t.value === (initialData?.tone || "Professional"))?.position || 50);
-  const [selectedPlatforms, setSelectedPlatforms] = React.useState<string[]>(initialData?.platforms || []);
+  const [primaryPlatform, setPrimaryPlatform] = React.useState(initialData?.platform || socialPlatforms[0].name); // Single platform state
   const [includeImage, setIncludeImage] = React.useState<'ai' | 'upload' | 'none'>(initialData?.generatedImageUrl ? 'ai' : 'none');
   const [imageStyle, setImageStyle] = React.useState<ImageStyle>(initialData?.imageStyle || "Modern");
   const [colorScheme, setColorScheme] = React.useState<ColorScheme>(initialData?.colorScheme || "Auto");
@@ -172,7 +172,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
     setContentStyle(initialData?.contentStyle || "Educational");
     setTone(initialData?.tone || "Professional");
     setToneSliderValue(tones.find(t => t.value === (initialData?.tone || "Professional"))?.position || 50);
-    setSelectedPlatforms(initialData?.platforms || []);
+    setPrimaryPlatform(initialData?.platform || socialPlatforms[0].name); // Sync primary platform
     setIncludeImage(initialData?.generatedImageUrl ? 'ai' : 'none');
     setImageStyle(initialData?.imageStyle || "Modern");
     setColorScheme(initialData?.colorScheme || "Auto");
@@ -190,12 +190,6 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
     showSuccess(`Topic set to: "${suggestedTopic}"`);
   };
 
-  const handlePlatformChange = (platformName: string, checked: boolean) => {
-    setSelectedPlatforms(prev =>
-      checked ? [...prev, platformName] : prev.filter(p => p !== platformName)
-    );
-  };
-
   const handleToneChange = (value: number[]) => {
     setToneSliderValue(value[0]);
     if (value[0] <= 25) setTone("Formal");
@@ -209,8 +203,8 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
       showError("Please enter a topic for your content.");
       return;
     }
-    if (selectedPlatforms.length === 0) {
-      showError("Please select at least one platform.");
+    if (!primaryPlatform) {
+      showError("Please select a primary platform.");
       return;
     }
 
@@ -219,7 +213,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
       selectedContentType,
       contentStyle,
       tone,
-      selectedPlatforms,
+      [primaryPlatform], // Pass as an array with one item
       includeImage,
       imageStyle,
       colorScheme,
@@ -242,7 +236,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
       selectedContentType,
       contentStyle,
       tone,
-      selectedPlatforms,
+      [primaryPlatform], // Pass as an array with one item
       includeImage,
       imageStyle,
       colorScheme,
@@ -340,50 +334,28 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
             </div>
           </div>
 
-          {/* Platform Selection */}
+          {/* Primary Platform Selection (Single Select) */}
           <div className="grid gap-2">
-            <Label className="text-gray-300 flex items-center gap-2">
-              <Twitter className="h-4 w-4" /> Platforms
+            <Label htmlFor="primary-platform" className="text-gray-300 flex items-center gap-2">
+              <Twitter className="h-4 w-4" /> Primary Platform
             </Label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {socialPlatforms.map(platform => {
-                const PlatformIcon = platform.icon;
-                const isSelected = selectedPlatforms.includes(platform.name);
-                return (
-                  <div
-                    key={platform.name}
-                    className={cn(
-                      "flex items-start space-x-3 p-4 border rounded-lg cursor-pointer transition-all duration-200",
-                      isSelected ? "border-purple-500 bg-purple-500/10" : "border-gray-600 bg-white/5 hover:bg-white/10"
-                    )}
-                    onClick={() => handlePlatformChange(platform.name, !isSelected)}
-                  >
-                    <Checkbox
-                      id={`platform-${platform.name}`}
-                      checked={isSelected}
-                      onCheckedChange={(checked: boolean) => handlePlatformChange(platform.name, checked)}
-                      className="mt-1 border-gray-500 data-[state=checked]:bg-purple-500 data-[state=checked]:text-white"
-                    />
-                    <div className="flex-1">
-                      <Label htmlFor={`platform-${platform.name}`} className="flex items-center gap-2 text-lg font-medium text-white cursor-pointer">
-                        <PlatformIcon className="h-5 w-5" /> {platform.name}
-                      </Label>
-                      <p className="text-sm text-gray-300 mt-1">
-                        {platform.characterLimit && `Character limit: ${platform.characterLimit}`}
-                        {platform.recommendedLength && `Recommended length: ${platform.recommendedLength}`}
-                        {platform.requiresImage && `Requires image`}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Best time to post: {platform.bestTimeToPost}
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Expected reach: {platform.expectedReach}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <Select value={primaryPlatform} onValueChange={setPrimaryPlatform}>
+              <SelectTrigger className="bg-white/5 border-gray-600 text-white">
+                <SelectValue placeholder="Select a platform" />
+              </SelectTrigger>
+              <SelectContent className="bg-gray-800 border-gray-700 text-white">
+                {socialPlatforms.map(platform => {
+                  const PlatformIcon = platform.icon;
+                  return (
+                    <SelectItem key={platform.name} value={platform.name}>
+                      <div className="flex items-center gap-2">
+                        <PlatformIcon className="h-4 w-4" /> {platform.name}
+                      </div>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
           </div>
 
           {/* Include Image - Using new ImageOptions component */}
