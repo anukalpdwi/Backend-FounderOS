@@ -1,4 +1,4 @@
-import { supabase } from './supabase'; // Import supabase client
+<pre>import { supabase } from './supabase'; // Import supabase client
 import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
@@ -219,8 +219,7 @@ Discover how **${topic}** is revolutionizing the ${platforms.join(', ')} landsca
 
 ✨ **Key Takeaways:**
 - Automate tasks & save time!
-- Deliver hyper-personalized customer experiences.
-- Make smarter decisions with data-driven insights.
+- Deliver hyper-personalized customer experiences.\n- Make smarter decisions with data-driven insights.
 
 Read more about the power of ${topic.toLowerCase()} and how it can transform your business!
 #${topic.replace(/\s/g, '')} #Innovation #BusinessGrowth #AI #FounderOS
@@ -923,4 +922,4 @@ export async function clearAllSupabaseData() {
     }
   }
   console.log("All Supabase data cleared.");
-}
+}</pre>
