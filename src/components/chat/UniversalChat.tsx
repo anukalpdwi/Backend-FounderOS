@@ -1,4 +1,3 @@
-<pre>
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
@@ -1910,4 +1909,4 @@ Are you sure?`;
   );
 };
 
-export default UniversalChat;</pre>
+export default UniversalChat;
