@@ -17,7 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import MessageDisplay from './MessageDisplay';
 import { ChatMessage, UserMessage, AssistantMessage, Action, ChatQuickActionCard, LeadCriteria, Content, JobPosting, Report, CEOReport } from '@/types';
-import { format, formatDistanceToNow, parseISO, addMinutes, addHours, addDays, subDays } from 'date-fns'; // Added parseISO, addMinutes, addHours, addDays, subDays
+import { format, formatDistanceToNow, parseISO, addMinutes, addHours, addDays, subDays, setHours, setMinutes } from 'date-fns'; // Added parseISO, addMinutes, addHours, addDays, subDays, setHours, setMinutes
 import { showSuccess, showError } from '@/utils/toast';
 import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail, sendEmail, bookGoogleCalendarEvent, setGoogleCalendarReminder } from '@/lib/api'; // Import new API functions
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +50,7 @@ interface ConversationContext {
     actionLabel: string;
     details?: string;
     payload?: any;
+    retryAttempt?: number; // Added for retry logic
   } | null;
 }
 
@@ -268,7 +269,7 @@ const UniversalChat: React.FC = () => {
     }
     
     // Bulk email extraction (simplified, comma/space separated)
-    const bulkEmailMatch = lowerMessage.match(/emails\s*are\s*([\w\s,.-]+@[\w\s,.-]+\.\w+)/);
+    const bulkEmailMatch = lowerMessage.match(/(?:emails are|to|for)\s*([\w\s,.-]+@[\w\s,.-]+\.\w+(?:[\s,]+[\w\s,.-]+@[\w\s,.-]+\.\w+)*)/);
     if (bulkEmailMatch) {
         const emails = bulkEmailMatch[1].split(/[\s,]+/).filter(e => e.includes('@'));
         if (emails.length > 0) {
@@ -371,7 +372,7 @@ const UniversalChat: React.FC = () => {
   };
 
   // --- Jarvis Response Simulation ---
-  const simulateJarvisResponse = useCallback(async (userQuery: string): Promise<AssistantMessage> => {
+  const simulateJarvisResponse = useCallback(async (userQuery: string, retryAttempt: number = 0): Promise<AssistantMessage> => {
     setIsSending(true);
     await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate AI processing time
 
@@ -389,7 +390,7 @@ const UniversalChat: React.FC = () => {
     const intent = detectIntent(userQuery);
 
     // Handle confirmation first
-    if (newContext.awaitingConfirmation) {
+    if (newContext.awaitingConfirmation && newContext.confirmationDetails) {
       if (lowerQuery.includes('yes') || lowerQuery.includes('confirm')) {
         responseContent = `Confirmed! Proceeding with: ${newContext.confirmationDetails.actionLabel}`;
         
@@ -410,7 +411,7 @@ const UniversalChat: React.FC = () => {
           });
         } else if (newContext.confirmationDetails.action === 'book_meeting' && newContext.confirmationDetails.payload) {
           const payload = newContext.confirmationDetails.payload;
-          const apiResult = await bookGoogleCalendarEvent(payload.title, payload.date, payload.time, payload.durationMinutes, payload.attendees);
+          const apiResult = await bookGoogleCalendarEvent(payload.title, payload.date, payload.time, payload.durationMinutes, payload.attendees, retryAttempt > 0);
           
           if (apiResult.success) {
             responseContent = `${apiResult.message}
@@ -465,12 +466,17 @@ const UniversalChat: React.FC = () => {
             });
           } else {
             responseContent = `Failed to book meeting: ${apiResult.message}`;
-            status = 'failed';
+            status = 'error';
+            responseType = 'error';
+            responseActions = [
+              { label: "Retry", onClick: () => handleSendMessage("Yes, confirm", (newContext.confirmationDetails?.retryAttempt || 0) + 1), icon: RefreshCw },
+              { label: "Cancel", onClick: () => handleSendMessage("No, never mind"), variant: 'destructive' }
+            ];
             showError(responseContent);
           }
         } else if (newContext.confirmationDetails.action === 'set_reminder' && newContext.confirmationDetails.payload) {
           const payload = newContext.confirmationDetails.payload;
-          const apiResult = await setGoogleCalendarReminder(payload.text, payload.date, payload.time);
+          const apiResult = await setGoogleCalendarReminder(payload.text, payload.date, payload.time, retryAttempt > 0);
           
           if (apiResult.success) {
             responseContent = `${apiResult.message}
@@ -501,7 +507,12 @@ const UniversalChat: React.FC = () => {
             });
           } else {
             responseContent = `Failed to set reminder: ${apiResult.message}`;
-            status = 'failed';
+            status = 'error';
+            responseType = 'error';
+            responseActions = [
+              { label: "Retry", onClick: () => handleSendMessage("Yes, confirm", (newContext.confirmationDetails?.retryAttempt || 0) + 1), icon: RefreshCw },
+              { label: "Cancel", onClick: () => handleSendMessage("No, never mind"), variant: 'destructive' }
+            ];
             showError(responseContent);
           }
         } else if (newContext.confirmationDetails.action === 'send_email' && newContext.confirmationDetails.payload) {
@@ -522,7 +533,12 @@ const UniversalChat: React.FC = () => {
             });
           } else {
             responseContent = `Failed to send email to ${payload.recipient}: ${apiResult.message}`;
-            status = 'failed';
+            status = 'error';
+            responseType = 'error';
+            responseActions = [
+              { label: "Retry", onClick: () => handleSendMessage("Yes, confirm", (newContext.confirmationDetails?.retryAttempt || 0) + 1), icon: RefreshCw },
+              { label: "Cancel", onClick: () => handleSendMessage("No, never mind"), variant: 'destructive' }
+            ];
             showError(responseContent);
           }
         }
@@ -931,6 +947,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             attendees: attendeeNames,
             attendeeEmails: attendeeEmails,
           },
+          retryAttempt: 0,
         };
         responseContent = `I'm ready to book the meeting:
 **Title:** ${title}
@@ -965,6 +982,7 @@ Does this look correct?`;
                     attendees: attendeeNames,
                     attendeeEmails: bulkEmails,
                 },
+                retryAttempt: 0,
             };
             responseContent = `I'm ready to book the meeting:
 **Title:** ${title}
@@ -1014,6 +1032,7 @@ Does this look correct?`;
             actionLabel: `Set reminder "${text}"`,
             details: `**Reminder:** ${text}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}`,
             payload: { text, date: dateObj, time: timeStr },
+            retryAttempt: 0,
           };
           responseContent = `I'm ready to set the reminder:
 **Reminder:** ${text}
@@ -1059,6 +1078,7 @@ Does this look correct?`;
             actionLabel: `Send email to ${recipient}`,
             details: `**Recipient:** ${recipient}\n**Subject:** ${subject}\n**Body:** ${body.substring(0, 100)}${body.length > 100 ? '...' : ''}`,
             payload: { recipient, subject, body },
+            retryAttempt: 0,
           };
           responseContent = `I'm ready to send this email:
 **Recipient:** ${recipient}
@@ -1103,8 +1123,13 @@ Does this look correct?`;
             // If attendees/emails/spreadsheet link are provided in the initial query, skip the next step
             if (attendees || bulkEmails || spreadsheetLink) {
                 newContext.pendingTasks.push('book_meeting_attendees'); // Jump to processing attendees
-                handleSendMessage(userQuery); // Re-process the message to hit the next step immediately
-                return { id: `jarvis-${Date.now()}`, role: 'assistant', content: "Processing attendees...", timestamp: new Date(), type: 'progress', progress: 50, status: 'pending' };
+                // Re-process the message to hit the next step immediately
+                // This is a recursive call, ensure it doesn't lead to infinite loops
+                // For now, we'll just set the context and let the next turn handle it
+                responseContent = "Processing attendees...";
+                responseType = 'progress';
+                progress = 50;
+                status = 'pending';
             } else {
                 newContext.pendingTasks.push('book_meeting_attendees');
                 responseContent = `I have the title, date, and time. Now, who should be invited? Please provide names, emails, or a spreadsheet link.`;
@@ -1132,6 +1157,7 @@ Does this look correct?`;
               actionLabel: `Set reminder "${reminderText}"`,
               details: `**Reminder:** ${reminderText}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${reminderTime}`,
               payload: { text: reminderText, date: dateObj, time: reminderTime },
+              retryAttempt: 0,
             };
             responseContent = `I'm ready to set the reminder:
 **Reminder:** ${reminderText}
@@ -1161,6 +1187,7 @@ Does this look correct?`;
               actionLabel: `Send email to ${emailRecipient}`,
               details: `**Recipient:** ${emailRecipient}\n**Subject:** ${emailSubject}\n**Body:** ${emailBody.substring(0, 100)}${emailBody.length > 100 ? '...' : ''}`,
               payload: { recipient: emailRecipient, subject: emailSubject, body: emailBody },
+              retryAttempt: 0,
             };
             responseContent = `I'm ready to send this email:
 **Recipient:** ${emailRecipient}
@@ -1200,12 +1227,13 @@ Does this look correct?`;
 
 Total savings: $170/month
             `,
+            retryAttempt: 0,
           };
           responseContent = `⚠️ Hold on! You're about to cancel 8 subscriptions:
 ${newContext.confirmationDetails.details}
 Are you sure?`;
           responseActions = [
-            { label: "Yes, cancel all", onClick: () => handleSendMessage("Yes, confirm cancellation") },
+            { label: "Yes, cancel all", onClick: () => handleSendMessage("Yes, confirm") },
             { label: "Let me review", onClick: () => handleSendMessage("No, let me review") },
             { label: "Never mind", onClick: () => handleSendMessage("Never mind") },
           ];
@@ -1316,7 +1344,7 @@ Are you sure?`;
   }, [conversationContext, activities, metrics, addChatMessage, addActivity, clearChatMessages, navigate, setGeneratedLeads, setGeneratedContent, setPostedJobDetails, setGeneratedReport, setGeneratedCEOReport, addJobPosting, addContentToLibrary, addReport, addCEOReport, updateSalesAgentStatus, updateCMOAgentStatus, setSalesWizardStep, setCmoWizardStep, setHrWizardStep, setCfoWizardStep, setCeoWizardStep]);
 
 
-  const handleSendMessage = async (message: string, isUpdate = false) => {
+  const handleSendMessage = async (message: string, retryAttempt: number = 0, isUpdate = false) => {
     if (!message.trim() && !isUpdate) return;
 
     const userMessage: UserMessage = {
@@ -1332,7 +1360,7 @@ Are you sure?`;
     }
 
     // Simulate Jarvis's response
-    const jarvisResponse = await simulateJarvisResponse(message);
+    const jarvisResponse = await simulateJarvisResponse(message, retryAttempt);
     addChatMessage(jarvisResponse);
     speakText(jarvisResponse.content); // Speak Jarvis's response
     setIsSending(false);
@@ -1642,7 +1670,7 @@ Are you sure?`;
                   className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg"
                   onClick={() => {
                     setIsConfirmationModalOpen(false);
-                    handleSendMessage("Yes, confirm");
+                    handleSendMessage("Yes, confirm", (conversationContext.confirmationDetails?.retryAttempt || 0));
                   }}
                 >
                   Confirm
