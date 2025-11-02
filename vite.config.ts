@@ -22,6 +22,12 @@ export default defineConfig(() => ({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/send-email/, ''), // Remove /api/send-email prefix
       },
+      // New proxy for CEO Email Draft Generation
+      '/api/ceo/generate-email-draft': {
+        target: 'https://anukalpdwi.app.n8n.cloud/webhook/ceo/generate-email-draft',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/ceo\/generate-email-draft/, ''),
+      },
     },
   },
   plugins: [dyadComponentTagger(), react()],

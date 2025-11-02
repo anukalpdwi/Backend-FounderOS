@@ -1,18 +1,20 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalendarPlus, DollarSign, Users, LayoutDashboard } from 'lucide-react';
+import { CalendarPlus, DollarSign, Users, LayoutDashboard, Mail } from 'lucide-react'; // Added Mail icon
 import { useNavigate } from 'react-router-dom';
 import { showSuccess } from '@/utils/toast';
 
 interface CEOQuickActionsPanelProps {
   onOpenWeeklyPlanner: () => void;
   onOpenFinancialDeepDive: () => void;
+  onOpenCEOEmailComposer: () => void; // New prop for opening email composer
 }
 
 const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
   onOpenWeeklyPlanner,
   onOpenFinancialDeepDive,
+  onOpenCEOEmailComposer, // Destructure new prop
 }) => {
   const navigate = useNavigate();
 
@@ -35,6 +37,11 @@ const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
   const handlePlanThisWeek = () => {
     onOpenWeeklyPlanner();
     showSuccess("Opening weekly planner!");
+  };
+
+  const handleComposeEmail = () => { // New handler for composing email
+    onOpenCEOEmailComposer();
+    showSuccess("Opening email composer!");
   };
 
   return (
@@ -63,9 +70,9 @@ const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
         </Button>
         <Button
           className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg"
-          onClick={handlePlanThisWeek}
+          onClick={handleComposeEmail} // New button
         >
-          <LayoutDashboard className="h-6 w-6 text-purple-500" /> Plan This Week
+          <Mail className="h-6 w-6 text-purple-500" /> Compose Email
         </Button>
       </CardContent>
     </Card>

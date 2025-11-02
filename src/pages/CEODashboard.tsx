@@ -26,6 +26,7 @@ import {
   GoalSettingModal,
   WeeklyPlannerModal, // Imported the new component
   FinancialDeepDiveModal, // Imported the new component
+  CEOEmailComposerModal, // New: Imported the CEOEmailComposerModal
 } from '@/components/ceo';
 
 // Import mock data (only for initial structure, actual data from store)
@@ -44,6 +45,7 @@ const CEODashboard: React.FC = () => {
   const [isNewsArticleModalOpen, setIsNewsArticleModalOpen] = React.useState(false);
   const [selectedNewsArticle, setSelectedNewsArticle] = React.useState<NewsItem | null>(null);
   const [isGoalSettingModalOpen, setIsGoalSettingModalOpen] = React.useState(false);
+  const [isCEOEmailComposerModalOpen, setIsCEOEmailComposerModalOpen] = React.useState(false); // New state for email composer
 
   // Mock function for saving a new goal (now uses store action)
   const handleSaveNewGoal = (newGoal: Omit<Goal, 'id' | 'current' | 'status'>) => {
@@ -107,6 +109,7 @@ const CEODashboard: React.FC = () => {
           <CEOQuickActionsPanel
             onOpenWeeklyPlanner={() => setIsWeeklyPlannerModalOpen(true)}
             onOpenFinancialDeepDive={() => setIsFinancialDeepDiveModalOpen(true)}
+            onOpenCEOEmailComposer={() => setIsCEOEmailComposerModalOpen(true)} // New prop
           />
           <UpcomingEventsWidget />
         </div>
@@ -171,6 +174,10 @@ const CEODashboard: React.FC = () => {
         isOpen={isGoalSettingModalOpen}
         onClose={() => setIsGoalSettingModalOpen(false)}
         onSaveGoal={handleSaveNewGoal}
+      />
+      <CEOEmailComposerModal // New: Render the email composer modal
+        isOpen={isCEOEmailComposerModalOpen}
+        onClose={() => setIsCEOEmailComposerModalOpen(false)}
       />
     </div>
   );
