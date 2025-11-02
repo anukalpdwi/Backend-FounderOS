@@ -6,7 +6,7 @@ import {
   MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User,
   LayoutDashboard, Target, Briefcase, CalendarDays, Palette, DollarSign, Lightbulb, CheckCircle, Clock, FileText,
   Loader2, // Added Loader2 here
-  RefreshCw, AlertTriangle, Mail, CalendarPlus, // Added Mail icon for Telegram-to-Email, CalendarPlus for meetings/reminders
+  RefreshCw, AlertTriangle, Mail, CalendarPlus, VolumeX, Trash2 // Added Mail icon for Telegram-to-Email, CalendarPlus for meetings/reminders, VolumeX, Trash2
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
@@ -79,6 +79,7 @@ const UniversalChat: React.FC = () => {
     isVoiceOutputEnabled, // From store
     voiceSpeed, // From store
     selectedVoice, // From store
+    setVoiceOutputEnabled, // From store for mute button
     metrics, // For runway
     activities, // For history
     setSalesWizardStep, // Sales wizard
@@ -88,7 +89,7 @@ const UniversalChat: React.FC = () => {
     setCeoWizardStep, // CEO wizard
   } = useAppStore();
 
-  const [messageInput, setMessageInput] = useState('');
+  const [messageInput, useStateMessageInput] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [currentTranscription, setCurrentTranscription] = useState(''); // Kept for internal tracking if needed, but messageInput is primary
@@ -105,18 +106,28 @@ const UniversalChat: React.FC = () => {
   });
   const [isConfirmationModalOpen, setIsConfirmationModalOpen] = useState(false);
 
+  // Custom setter for messageInput to also update textarea height
+  const setMessageInput = (value: string) => {
+    useStateMessageInput(value);
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  };
+
   // Auto-scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages]);
 
-  // Auto-resize textarea
+  // Auto-resize textarea (initial load and chatOpen changes)
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
-  }, [messageInput]);
+  }, [chatOpen]);
+
 
   // Initialize Speech Recognition
   useEffect(() => {
@@ -1412,6 +1423,38 @@ Are you sure?`;
     clearChatMessages();
   };
 
+  const handleClearChat = () => {
+    clearChatMessages();
+    setConversationContext({
+      lastIntent: null,
+      entities: new Map(),
+      pendingTasks: [],
+      awaitingConfirmation: false,
+      confirmationDetails: null,
+    });
+    stopSpeaking();
+    showSuccess("Chat cleared!");
+  };
+
+  const handleRestartJarvis = () => {
+    clearChatMessages();
+    setConversationContext({
+      lastIntent: null,
+      entities: new Map(),
+      pendingTasks: [],
+      awaitingConfirmation: false,
+      confirmationDetails: null,
+    });
+    stopSpeaking();
+    showSuccess("Jarvis restarted!");
+  };
+
+  const handleMuteToggle = () => {
+    setVoiceOutputEnabled(!isVoiceOutputEnabled);
+    stopSpeaking();
+    showSuccess(isVoiceOutputEnabled ? "Voice output muted." : "Voice output unmuted.");
+  };
+
   // Dynamic Quick Reply Pills
   const dynamicQuickReplyPills = React.useMemo(() => {
     if (conversationContext.awaitingConfirmation) {
@@ -1528,7 +1571,7 @@ Are you sure?`;
           <div className="flex items-center justify-between p-4 border-b border-gray-700 bg-gradient-to-r from-purple-600/20 to-blue-600/20 backdrop-blur-sm rounded-t-xl">
             <div className="flex items-center space-x-3">
               <Avatar className="h-9 w-9">
-                <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" />
+                <AvatarImage src="/placeholder.svg" alt="Jarvis Avatar" /> {/* Placeholder for Jarvis logo */}
                 <AvatarFallback className="bg-purple-500 text-white"><Bot className="h-5 w-5" /></AvatarFallback>
               </Avatar>
               <div>
@@ -1540,6 +1583,15 @@ Are you sure?`;
               </div>
             </div>
             <div className="flex items-center space-x-2">
+              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={handleClearChat} aria-label="Clear chat">
+                <Trash2 className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={handleRestartJarvis} aria-label="Restart Jarvis">
+                <RefreshCw className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={handleMuteToggle} aria-label={isVoiceOutputEnabled ? "Mute voice" : "Unmute voice"}>
+                {isVoiceOutputEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </Button>
               <ChatSettingsDropdown /> {/* Integrated the new settings dropdown */}
               <Button variant="ghost" size="icon" className="text-gray-400 hover:text-white hover:bg-white/10" onClick={handleMinimize} aria-label="Minimize chat">
                 <Minimize2 className="h-4 w-4" />
