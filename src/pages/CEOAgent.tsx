@@ -156,6 +156,7 @@ const CEOAgent: React.FC = () => {
             <CEOReportSummary report={latestReportFromStore} />
           )}
           <CEOReportGenerationCTA onGenerateReportClick={handleStartReportGeneration} />
+          <CEOEmailComposerCard onComposeEmailClick={() => setIsCEOEmailComposerModalOpen(true)} /> {/* New: Render the email composer card */}
         </>
       )}
 
@@ -207,13 +208,7 @@ const CEOAgent: React.FC = () => {
             >
               <Lightbulb className="h-5 w-5" /> Review Strategic Plan
             </Button>
-            <Button
-              variant="outline"
-              className="w-full bg-white/5 border-gray-600 text-gray-300 hover:bg-white/15 hover:text-white rounded-lg flex items-center justify-center gap-2"
-              onClick={() => setIsCEOEmailComposerModalOpen(true)} // New: Open email composer modal
-            >
-              <Mail className="h-5 w-5" /> Compose Email
-            </Button>
+            {/* Removed the smaller 'Compose Email' button */}
           </div>
         </Card>
       )}
