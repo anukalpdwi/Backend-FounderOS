@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,11 +9,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Textarea } from '@/components/ui/textarea';
-import { Sparkles, Hash, Smile, Link, Users2, ChevronDown, ChevronUp, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Image as ImageIcon, Palette, PenTool, Lightbulb, SlidersHorizontal, Megaphone } from 'lucide-react'; // Added Megaphone
+import { Sparkles, Hash, Smile, Link, Users2, ChevronDown, ChevronUp, Twitter, Linkedin, Instagram, Facebook, MessageSquareText, Image as ImageIcon, Palette, PenTool, Lightbulb, SlidersHorizontal, Megaphone } from 'lucide-react';
 import { Content, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, SocialPostPlatform } from '@/types';
 import { cn } from '@/lib/utils';
 import { showSuccess, showError } from '@/utils/toast';
-import ImageOptions from './ImageOptions'; // Import the new ImageOptions component
+import ImageOptions from './ImageOptions';
 
 interface SocialPostCreatorFormProps {
   onSubmit: (
@@ -50,7 +50,7 @@ interface SocialPostCreatorFormProps {
   ) => void;
   initialData?: Partial<Content>;
   selectedContentType: Content['content_type'];
-  initialTopic?: string; // New prop for pre-filling topic
+  initialTopic?: string;
 }
 
 const contentStyles: { label: string; value: ContentStyle }[] = [
@@ -148,7 +148,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   onSaveTemplate,
   initialData,
   selectedContentType,
-  initialTopic = '', // Default to empty string
+  initialTopic = '',
 }) => {
   const [topic, setTopic] = React.useState(initialData?.title || initialTopic || '');
   const [contentStyle, setContentStyle] = React.useState<ContentStyle>(initialData?.contentStyle || "Educational");
@@ -159,12 +159,31 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
   const [imageStyle, setImageStyle] = React.useState<ImageStyle>(initialData?.imageStyle || "Modern");
   const [colorScheme, setColorScheme] = React.useState<ColorScheme>(initialData?.colorScheme || "Auto");
   const [hashtagOption, setHashtagOption] = React.useState<HashtagOption>(initialData?.hashtagOption || "Auto-generate");
-  const [customHashtags, setCustomHashtags] = React.useState('');
+  const [customHashtags, setCustomHashtags] = React.useState(initialData?.customHashtags || '');
   const [emojiOption, setEmojiOption] = React.useState<EmojiOption>(initialData?.emojiOption || "Moderate");
   const [callToAction, setCallToAction] = React.useState<CallToActionType>(initialData?.callToAction || "Comment");
-  const [customCallToActionLink, setCustomCallToActionLink] = React.useState('');
+  const [customCallToActionLink, setCustomCallToActionLink] = React.useState(initialData?.customCallToActionLink || '');
   const [audience, setAudience] = React.useState<AudienceType>(initialData?.audience || "General");
   const [isAdvancedOpen, setIsAdvancedOpen] = React.useState(false);
+
+  // Comprehensive useEffect to synchronize internal state with props
+  useEffect(() => {
+    setTopic(initialData?.title || initialTopic || '');
+    setContentStyle(initialData?.contentStyle || "Educational");
+    setTone(initialData?.tone || "Professional");
+    setToneSliderValue(tones.find(t => t.value === (initialData?.tone || "Professional"))?.position || 50);
+    setSelectedPlatforms(initialData?.platforms || []);
+    setIncludeImage(initialData?.generatedImageUrl ? 'ai' : 'none');
+    setImageStyle(initialData?.imageStyle || "Modern");
+    setColorScheme(initialData?.colorScheme || "Auto");
+    setHashtagOption(initialData?.hashtagOption || "Auto-generate");
+    setCustomHashtags(initialData?.customHashtags || '');
+    setEmojiOption(initialData?.emojiOption || "Moderate");
+    setCallToAction(initialData?.callToAction || "Comment");
+    setCustomCallToActionLink(initialData?.customCallToActionLink || '');
+    setAudience(initialData?.audience || "General");
+    setIsAdvancedOpen(false); // Reset advanced options state when initial data changes
+  }, [initialData, initialTopic, selectedContentType]); // Dependencies: props that can change and should reset the form
 
   const handleTopicSuggestion = (suggestedTopic: string) => {
     setTopic(suggestedTopic);
@@ -236,7 +255,7 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
     );
   };
 
-  const characterCount = topic.length; // Simple character count for topic input
+  const characterCount = topic.length;
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white p-6 max-w-3xl mx-auto my-8">
@@ -375,8 +394,6 @@ const SocialPostCreatorForm: React.FC<SocialPostCreatorFormProps> = ({
             setImageStyle={setImageStyle}
             colorScheme={colorScheme}
             setColorScheme={setColorScheme}
-            // onRegenerateImage={() => showSuccess("Simulating image regeneration!")} // Optional: add a handler
-            // generatedImageUrl={initialData?.generatedImageUrl} // Pass existing image if any
           />
 
           {/* Advanced Options */}
