@@ -1,4 +1,4 @@
-<pre>import { supabase } from './supabase'; // Import supabase client
+import { supabase } from './supabase'; // Import supabase client
 import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
@@ -664,7 +664,7 @@ export async function publishContent(
     console.error("Error publishing content:", error);
     return {
       success: false,
-      message: `Failed to publish content to ${platform} (simulated fallback). Error: ${error instanceof Error ? error.message : String(error)}`,
+      message: `Failed to publish content to ${platform} (simulated fallback). Error: ${error instanceof Error ? error.message : String(error)}` ,
       postUrl: `https://example.com/simulated_post/${contentId}` // Simulated URL
     };
   }
@@ -922,4 +922,4 @@ export async function clearAllSupabaseData() {
     }
   }
   console.log("All Supabase data cleared.");
-}</pre>
+}
