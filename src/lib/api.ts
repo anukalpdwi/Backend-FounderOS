@@ -2,6 +2,7 @@ import { supabase } from './supabase'; // Import supabase client
 import { useAppStore } from './store'; // Import useAppStore
 import { Tables } from './supabase'; // Import Tables type
 import { Activity, GeneratedLead, LeadCriteria, Content, CEOReport, ContentStyle, ContentTone, ImageStyle, ColorScheme, HashtagOption, EmojiOption, CallToActionType, AudienceType, Report } from '@/types'; // Import Activity and new sales types
+import { format } from 'date-fns'; // Import format
 
 // Helper to generate random data
 const getRandomInt = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -660,22 +661,40 @@ export async function bookGoogleCalendarEvent(title: string, date: Date, time: s
   console.log(`Simulating Google Calendar event booking: "${title}" on ${date.toDateString()} at ${time}`);
   await new Promise(resolve => setTimeout(resolve, 2000)); // Simulate API latency
 
-  const eventLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${date.toISOString().split('T')[0]}T${time.replace(':', '')}00/${date.toISOString().split('T')[0]}T${time.replace(':', '')}00&details=Simulated+event+details&add=${attendees.map(encodeURIComponent).join(',')}`;
+  // Generate a Google Calendar URL for manual saving (as direct API integration is complex)
+  const startTime = `${format(date, 'yyyyMMdd')}T${time.replace(':', '')}00`;
+  const endTime = `${format(date, 'yyyyMMdd')}T${format(addMinutes(date, durationMinutes), 'HHmm')}00`;
+  
+  const eventLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startTime}/${endTime}&details=Simulated+event+details&add=${attendees.map(encodeURIComponent).join(',')}`;
 
   if (Math.random() > 0.1) { // 90% success rate
-    return { success: true, message: `Meeting "${title}" booked for ${date.toDateString()} at ${time} with ${attendees.join(', ')}!`, eventLink };
+    return { 
+      success: true, 
+      message: `Meeting "${title}" is ready to be saved to your calendar. Click the link below to finalize the booking.`, 
+      eventLink 
+    };
   } else {
-    return { success: false, message: "Failed to book meeting. Google Calendar API error (simulated)." };
+    return { success: false, message: "Failed to connect to Google Calendar API (simulated error)." };
   }
 }
 
 // NEW: Simulated Google Calendar reminder setting
-export async function setGoogleCalendarReminder(text: string, date: Date, time: string): Promise<{ success: boolean; message: string }> {
+export async function setGoogleCalendarReminder(text: string, date: Date, time: string): Promise<{ success: boolean; message: string; eventLink?: string }> {
   console.log(`Simulating Google Calendar reminder: "${text}" on ${date.toDateString()} at ${time}`);
   await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API latency
 
+  // Generate a Google Calendar URL for manual saving (as direct API integration is complex)
+  const startTime = `${format(date, 'yyyyMMdd')}T${time.replace(':', '')}00`;
+  const endTime = `${format(date, 'yyyyMMdd')}T${time.replace(':', '')}00`; // Reminders are typically zero duration events
+
+  const eventLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`REMINDER: ${text}`)}&dates=${startTime}/${endTime}&details=Set+by+Jarvis&sf=true&output=xml`;
+
   if (Math.random() > 0.1) { // 90% success rate
-    return { success: true, message: `Reminder "${text}" set for ${date.toDateString()} at ${time}!` };
+    return { 
+      success: true, 
+      message: `Reminder "${text}" is ready to be saved to your calendar. Click the link below to finalize the reminder.`,
+      eventLink
+    };
   } else {
     return { success: false, message: "Failed to set reminder. Google Calendar API error (simulated)." };
   }

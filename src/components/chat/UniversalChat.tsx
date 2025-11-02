@@ -377,6 +377,7 @@ const UniversalChat: React.FC = () => {
     if (newContext.awaitingConfirmation) {
       if (lowerQuery.includes('yes') || lowerQuery.includes('confirm')) {
         responseContent = `Confirmed! Proceeding with: ${newContext.confirmationDetails.actionLabel}`;
+        
         // Execute the confirmed action
         if (newContext.confirmationDetails.action === 'cancel_subscriptions') {
           showSuccess("Simulating cancellation of subscriptions!");
@@ -395,14 +396,29 @@ const UniversalChat: React.FC = () => {
         } else if (newContext.confirmationDetails.action === 'book_meeting' && newContext.confirmationDetails.payload) {
           const payload = newContext.confirmationDetails.payload;
           const apiResult = await bookGoogleCalendarEvent(payload.title, payload.date, payload.time, payload.durationMinutes, payload.attendees);
+          
           if (apiResult.success) {
-            responseContent = `Successfully booked meeting "${payload.title}" for ${format(payload.date, 'MMM dd')} at ${payload.time}! ${apiResult.eventLink ? `[View Event](${apiResult.eventLink})` : ''}`;
+            responseContent = `${apiResult.message}
+            
+**Title:** ${payload.title}
+**Date:** ${format(payload.date, 'PPP')}
+**Time:** ${payload.time}`;
+            
+            responseActions = [
+              { 
+                label: "Finalize in Google Calendar", 
+                onClick: () => window.open(apiResult.eventLink, '_blank'), 
+                icon: CalendarPlus,
+                variant: 'default'
+              }
+            ];
+
             addActivity({
               id: `chat-book-meeting-${Date.now()}`,
               agent: 'Google Calendar Agent',
-              action: `Booked meeting: "${payload.title}"`,
+              action: `Prepared meeting: "${payload.title}"`,
               details: `Date: ${format(payload.date, 'MMM dd')} Time: ${payload.time}`,
-              status: 'success',
+              status: 'pending', // Set to pending until user clicks the link
               timestamp: new Date(),
               agentIcon: CalendarPlus,
               agentColor: 'bg-green-500',
@@ -416,14 +432,29 @@ const UniversalChat: React.FC = () => {
         } else if (newContext.confirmationDetails.action === 'set_reminder' && newContext.confirmationDetails.payload) {
           const payload = newContext.confirmationDetails.payload;
           const apiResult = await setGoogleCalendarReminder(payload.text, payload.date, payload.time);
+          
           if (apiResult.success) {
-            responseContent = `Successfully set reminder: "${payload.text}" for ${format(payload.date, 'PPP')} at ${payload.time}!`;
+            responseContent = `${apiResult.message}
+            
+**Reminder:** ${payload.text}
+**Date:** ${format(payload.date, 'PPP')}
+**Time:** ${payload.time}`;
+
+            responseActions = [
+              { 
+                label: "Finalize Reminder in Google Calendar", 
+                onClick: () => window.open(apiResult.eventLink, '_blank'), 
+                icon: CalendarDays,
+                variant: 'default'
+              }
+            ];
+
             addActivity({
               id: `chat-set-reminder-${Date.now()}`,
               agent: 'Google Calendar Agent',
-              action: `Set reminder: "${payload.text}"`,
+              action: `Prepared reminder: "${payload.text}"`,
               details: `Date: ${format(payload.date, 'PPP')} Time: ${payload.time}`,
-              status: 'success',
+              status: 'pending', // Set to pending until user clicks the link
               timestamp: new Date(),
               agentIcon: CalendarDays,
               agentColor: 'bg-green-500',
