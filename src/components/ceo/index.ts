@@ -17,9 +17,9 @@ export { default as NewsCard } from './NewsCard';
 export { default as PriorityAlert } from './PriorityAlert';
 export { default as WeeklyPlannerModal } from './WeeklyPlannerModal'; // Exporting the new component
 export { default as FinancialDeepDiveModal } from './FinancialDeepDiveModal'; // Exporting the new component
-export { default as CEOReportSummary } from './CEOReportSummary'; // Existing, but ensure it's here
-export { default as StrategicInsights } from './StrategicInsights'; // Existing, but ensure it's here
-export { default as CriticalActionItems } from './CriticalActionItems'; // Existing, but ensure it's here
+export { default as CEOReportSummary } from '../agents/ceo/CEOReportSummary'; // Corrected path
+export { default as StrategicInsights } from '../agents/ceo/StrategicInsights'; // Corrected path
+export { default as CriticalActionItems } from '../agents/ceo/CriticalActionItems'; // Corrected path
 export { default as CEOReportGenerationCTA } from './CEOReportGenerationCTA'; // New
 export { default as CEOReportCriteriaForm } from './CEOReportCriteriaForm'; // New
 export { default as CEOReportGenerationLoading } from './CEOReportGenerationLoading'; // New
