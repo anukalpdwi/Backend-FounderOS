@@ -77,7 +77,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const navigate = useNavigate();
   const { updateContentInLibrary, addActivity } = useAppStore(); // Get updateContentInLibrary and addActivity
   const [isEditing, setIsEditing] = React.useState(false);
-  const [editableContent, setEditableContent] = React.useState(content.fullContent || content.title);
+  const [editableContent, setEditableContent] = React.useState(content.fullcontent || content.title);
   const [scheduledDate, setScheduledDate] = React.useState<Date | undefined>(content.scheduled_date || new Date());
   const [scheduledTime, setScheduledTime] = React.useState<string>(format(content.scheduled_date || new Date(), 'HH:mm'));
   const [activePlatformTab, setActivePlatformTab] = React.useState(content.platforms?.[0] || content.platform || 'Twitter/X');
@@ -93,7 +93,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const [editCustomCallToActionLink, setEditCustomCallToActionLink] = React.useState('');
 
   React.useEffect(() => {
-    setEditableContent(content.fullContent || content.title);
+    setEditableContent(content.fullcontent || content.title);
     setScheduledDate(content.scheduled_date || new Date());
     setScheduledTime(format(content.scheduled_date || new Date(), 'HH:mm'));
     setActivePlatformTab(content.platforms?.[0] || content.platform || 'Twitter/X');
@@ -106,7 +106,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const handleSaveEdit = () => {
     onEditContent({
       ...content,
-      fullContent: editableContent,
+      fullcontent: editableContent,
       tone: editTone,
       emojiOption: editEmojiOption,
       hashtagOption: editHashtagOption,
@@ -170,7 +170,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
   const handleDownload = () => {
     const filename = `${content.title.replace(/\s/g, '_')}.${content.content_type === 'blog' ? 'md' : 'txt'}`;
     const element = document.createElement('a');
-    const file = new Blob([content.fullContent || content.title], { type: 'text/plain' });
+    const file = new Blob([content.fullcontent || content.title], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
     element.download = filename;
     document.body.appendChild(element);
@@ -290,7 +290,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
                       <span className="flex items-center gap-2">
                         <Sparkles className="h-4 w-4" /> Advanced AI Edit Options
                       </span>
-                      {isAdvancedEditOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      {isAdvancedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                     </Button>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="space-y-4 p-4 bg-white/5 border border-gray-600 rounded-lg">
@@ -322,7 +322,7 @@ const ContentPreviewAndSchedule: React.FC<ContentPreviewAndScheduleProps> = ({
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="edit-hashtags" className="text-gray-300">Hashtags</Label>
-                      <Select value={editHashtagOption} onValueChange={(value: HashtagOption) => setEditHashtagOption(value)}>
+                      <Select value={editHashtagOption} onValueChange={(value: HashtagOption) => setHashtagOption(value)}>
                         <SelectTrigger className="bg-white/5 border-gray-600 text-white">
                           <SelectValue placeholder="Select option" />
                         </SelectTrigger>

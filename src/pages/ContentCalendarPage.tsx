@@ -190,7 +190,7 @@ const ContentCalendarPage: React.FC = () => {
             )}
             <div className="prose prose-invert max-w-none custom-scrollbar max-h-[40vh] overflow-y-auto">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {selectedContentItem.fullContent || selectedContentItem.title}
+                {selectedContentItem.fullcontent || selectedContentItem.title}
               </ReactMarkdown>
             </div>
             <div className="flex justify-end gap-2 mt-4">

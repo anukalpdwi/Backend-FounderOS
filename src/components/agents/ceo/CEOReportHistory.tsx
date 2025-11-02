@@ -28,7 +28,7 @@ const CEOReportHistory: React.FC<CEOReportHistoryProps> = ({ onViewReport }) => 
     // Simulate PDF download
     const filename = `CEO_Report_${report.id}.pdf`;
     const element = document.createElement('a');
-    const file = new Blob([report.fullContent || report.summary], { type: 'application/pdf' });
+    const file = new Blob([report.fullcontent || report.summary], { type: 'application/pdf' });
     element.href = URL.createObjectURL(file);
     element.download = filename;
     document.body.appendChild(element);

@@ -1,7 +1,7 @@
--- Add fullContent column to content_queue table
+-- Add fullcontent column to content_queue table
 ALTER TABLE content_queue
-ADD COLUMN fullContent TEXT;
+ADD COLUMN fullcontent TEXT;
 
--- Add fullContent column to ceo_reports table
+-- Add fullcontent column to ceo_reports table
 ALTER TABLE ceo_reports
-ADD COLUMN fullContent TEXT;
+ADD COLUMN fullcontent TEXT;
