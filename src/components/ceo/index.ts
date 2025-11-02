@@ -27,3 +27,4 @@ export { default as CEOReportPreview } from '../agents/ceo/CEOReportPreview'; //
 export { default as CEOReportHistory } from '../agents/ceo/CEOReportHistory'; // Corrected path
 export { default as CEOAgentHeader } from '../agents/ceo/CEOAgentHeader'; // Corrected path
 export { default as CEOEmailComposerModal } from './CEOEmailComposerModal'; // New export
+export { default as CEOEmailComposerCard } from './CEOEmailComposerCard'; // New export

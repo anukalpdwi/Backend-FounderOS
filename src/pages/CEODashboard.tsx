@@ -27,6 +27,7 @@ import {
   WeeklyPlannerModal, // Imported the new component
   FinancialDeepDiveModal, // Imported the new component
   CEOEmailComposerModal, // New: Imported the CEOEmailComposerModal
+  CEOEmailComposerCard, // New: Imported the CEOEmailComposerCard
 } from '@/components/ceo';
 
 // Import mock data (only for initial structure, actual data from store)
@@ -106,10 +107,11 @@ const CEODashboard: React.FC = () => {
         {/* LEFT COLUMN (40%) */}
         <div className="lg:col-span-1 flex flex-col gap-6">
           <TodaysFocusPanel priorities={priorities} onDismiss={dismissPriority} />
+          <CEOEmailComposerCard onComposeEmailClick={() => setIsCEOEmailComposerModalOpen(true)} /> {/* New: Render the email composer card */}
           <CEOQuickActionsPanel
             onOpenWeeklyPlanner={() => setIsWeeklyPlannerModalOpen(true)}
             onOpenFinancialDeepDive={() => setIsFinancialDeepDiveModalOpen(true)}
-            onOpenCEOEmailComposer={() => setIsCEOEmailComposerModalOpen(true)} // New prop
+            onOpenCEOEmailComposer={() => setIsCEOEmailComposerModalOpen(true)}
           />
           <UpcomingEventsWidget />
         </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CalendarPlus, DollarSign, Users, LayoutDashboard, Mail } from 'lucide-react'; // Added Mail icon
+import { CalendarPlus, DollarSign, Users, LayoutDashboard } from 'lucide-react'; // Removed Mail icon
 import { useNavigate } from 'react-router-dom';
 import { showSuccess } from '@/utils/toast';
 
@@ -39,10 +39,7 @@ const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
     showSuccess("Opening weekly planner!");
   };
 
-  const handleComposeEmail = () => { // New handler for composing email
-    onOpenCEOEmailComposer();
-    showSuccess("Opening email composer!");
-  };
+  // Removed handleComposeEmail as it will now have its own card
 
   return (
     <Card className="bg-white/10 backdrop-blur-lg border border-gray-700 rounded-xl shadow-lg text-white h-full flex flex-col">
@@ -67,12 +64,6 @@ const CEOQuickActionsPanel: React.FC<CEOQuickActionsPanelProps> = ({
           onClick={handleCheckTeamProgress}
         >
           <Users className="h-6 w-6 text-fos-yellow" /> Check Team Progress
-        </Button>
-        <Button
-          className="w-full h-16 bg-white/5 border border-gray-600 text-white hover:bg-white/15 rounded-lg flex items-center justify-start gap-4 text-lg"
-          onClick={handleComposeEmail} // New button
-        >
-          <Mail className="h-6 w-6 text-purple-500" /> Compose Email
         </Button>
       </CardContent>
     </Card>
