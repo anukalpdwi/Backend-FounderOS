@@ -6,7 +6,7 @@ import {
   MessageSquare, Mic, Send, X, Minimize2, Volume2, Settings, Bot, User,
   LayoutDashboard, Target, Briefcase, CalendarDays, Palette, DollarSign, Lightbulb, CheckCircle, Clock, FileText,
   Loader2, // Added Loader2 here
-  RefreshCw, AlertTriangle, Mail, // Added Mail icon for Telegram-to-Email
+  RefreshCw, AlertTriangle, Mail, CalendarPlus, // Added Mail icon for Telegram-to-Email, CalendarPlus for meetings/reminders
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Button } from '@/components/ui/button';
@@ -17,9 +17,9 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import MessageDisplay from './MessageDisplay';
 import { ChatMessage, UserMessage, AssistantMessage, Action, ChatQuickActionCard, LeadCriteria, Content, JobPosting, Report, CEOReport } from '@/types';
-import { format, formatDistanceToNow } from 'date-fns'; // Added formatDistanceToNow
+import { format, formatDistanceToNow, parseISO, addMinutes, addHours, addDays, subDays } from 'date-fns'; // Added parseISO, addMinutes, addHours, addDays, subDays
 import { showSuccess, showError } from '@/utils/toast';
-import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail } from '@/lib/api'; // Import sendTelegramMessageToEmail
+import { generateLeads, generateContent, postJob, generateReport, generateCEOReport, sendTelegramMessageToEmail, sendEmail, bookGoogleCalendarEvent, setGoogleCalendarReminder } from '@/lib/api'; // Import new API functions
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
@@ -31,11 +31,25 @@ const welcomeQuickActions: ChatQuickActionCard[] = [
   { label: "Social Media", icon: Lightbulb, message: "Create a social media post" },
   { label: "Sales Leads", icon: Target, message: "Generate new sales leads" },
   { label: "Hiring", icon: Briefcase, message: "Post a new job opening" },
-  { label: "Schedule", icon: CalendarDays, message: "Schedule a meeting" },
-  { label: "Creative", icon: Palette, message: "Design an ad" },
+  { label: "Book Meeting", icon: CalendarPlus, message: "Book a meeting" }, // New quick action
+  { label: "Set Reminder", icon: CalendarDays, message: "Set a reminder" }, // New quick action
+  { label: "Send Email", icon: Mail, message: "Send an email" }, // New quick action
   { label: "Finance", icon: DollarSign, message: "What's my runway?" },
-  { label: "Telegram to Email", icon: Mail, message: "Send a Telegram message to an email" }, // New quick action
+  { label: "Telegram to Email", icon: Mail, message: "Send a Telegram message to an email" },
 ];
+
+interface ConversationContext {
+  lastIntent: string | null;
+  entities: Map<string, any>;
+  pendingTasks: string[];
+  awaitingConfirmation: boolean;
+  confirmationDetails: {
+    action: string;
+    actionLabel: string;
+    details?: string;
+    payload?: any;
+  } | null;
+}
 
 const UniversalChat: React.FC = () => {
   const navigate = useNavigate();
@@ -218,14 +232,16 @@ const UniversalChat: React.FC = () => {
     if (lowerMessage.includes('social media post') || lowerMessage.includes('create post') || lowerMessage.includes('tweet') || lowerMessage.includes('linkedin post') || lowerMessage.includes('content')) return 'content_creation';
     if (lowerMessage.includes('generate leads') || lowerMessage.includes('find leads') || lowerMessage.includes('prospects')) return 'lead_generation';
     if (lowerMessage.includes('post job') || lowerMessage.includes('hire') || lowerMessage.includes('recruit')) return 'hiring';
-    if (lowerMessage.includes('schedule meeting') || lowerMessage.includes('book meeting') || lowerMessage.includes('calendar')) return 'scheduling';
+    if (lowerMessage.includes('book meeting') || lowerMessage.includes('schedule meeting') || lowerMessage.includes('book a meeting')) return 'book_meeting'; // New intent
+    if (lowerMessage.includes('set reminder') || lowerMessage.includes('create reminder')) return 'set_reminder'; // New intent
+    if (lowerMessage.includes('send email') || lowerMessage.includes('compose email')) return 'send_email'; // New intent
     if (lowerMessage.includes('runway') || lowerMessage.includes('finances') || lowerMessage.includes('burn rate') || lowerMessage.includes('money')) return 'finance_query';
     if (lowerMessage.includes('design ad') || lowerMessage.includes('create ad') || lowerMessage.includes('visual')) return 'creative_design';
     if (lowerMessage.includes('status report') || lowerMessage.includes('daily summary')) return 'status_report';
     if (lowerMessage.includes('cancel subscriptions')) return 'cancel_subscriptions';
     if (lowerMessage.includes('generate report') || lowerMessage.includes('financial report')) return 'generate_financial_report';
     if (lowerMessage.includes('generate ceo report') || lowerMessage.includes('executive report')) return 'generate_ceo_report';
-    if (lowerMessage.includes('send telegram message') || lowerMessage.includes('telegram to email') || lowerMessage.includes('send telegram to')) return 'send_telegram_email'; // New intent
+    if (lowerMessage.includes('send telegram message') || lowerMessage.includes('telegram to email') || lowerMessage.includes('send telegram to')) return 'send_telegram_email';
     return 'general';
   };
 
@@ -249,9 +265,38 @@ const UniversalChat: React.FC = () => {
       entities.set('email', emailMatch[0]);
     }
 
-    const dateMatch = lowerMessage.match(/(today|tomorrow|next week|monday|tuesday|wednesday|thursday|friday|saturday|sunday)/);
-    if (dateMatch) {
-      entities.set('date', dateMatch[0]);
+    // Date extraction (simplified)
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const tomorrow = format(addDays(new Date(), 1), 'yyyy-MM-dd');
+    const dayAfterTomorrow = format(addDays(new Date(), 2), 'yyyy-MM-dd');
+
+    if (lowerMessage.includes('today')) entities.set('date', today);
+    else if (lowerMessage.includes('tomorrow')) entities.set('date', tomorrow);
+    else if (lowerMessage.includes('day after tomorrow')) entities.set('date', dayAfterTomorrow);
+    else {
+      const specificDateMatch = lowerMessage.match(/on\s*(january|february|march|april|may|june|july|august|september|october|november|december)\s*(\d{1,2})(?:st|nd|rd|th)?/);
+      if (specificDateMatch) {
+        const month = specificDateMatch[1];
+        const day = specificDateMatch[2];
+        // Basic year assumption for current year
+        const year = new Date().getFullYear();
+        try {
+          const parsedDate = parseISO(`${year}-${month.substring(0, 3)}-${day}`);
+          if (!isNaN(parsedDate.getTime())) {
+            entities.set('date', format(parsedDate, 'yyyy-MM-dd'));
+          }
+        } catch (e) { /* ignore parsing errors */ }
+      }
+    }
+
+    // Time extraction (simplified)
+    const timeMatch = lowerMessage.match(/at\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/);
+    if (timeMatch) {
+      let timeString = timeMatch[1].replace(/\s/g, '').toLowerCase();
+      if (!timeString.includes(':')) { // If no minutes, assume :00
+        timeString = timeString.replace('am', ':00am').replace('pm', ':00pm');
+      }
+      entities.set('time', timeString);
     }
 
     const jobTitleMatch = lowerMessage.match(/(?:post a new job for |post a job for |job title is |looking for a )([\w\s]+?)(?: position| role| job|$)/);
@@ -284,6 +329,25 @@ const UniversalChat: React.FC = () => {
       if (genericMessageMatch && !lowerMessage.includes('send a telegram message to')) { // Avoid capturing the whole phrase if it's just initiating
          entities.set('telegram_message_content', genericMessageMatch[1].trim());
       }
+    }
+
+    // Meeting/Reminder/Email specific entities
+    const meetingTitleMatch = lowerMessage.match(/(?:book a meeting for |meeting about |meeting titled )"([^"]+)"/);
+    if (meetingTitleMatch) entities.set('meeting_title', meetingTitleMatch[1]);
+
+    const reminderTextMatch = lowerMessage.match(/(?:set a reminder to |remind me to )"([^"]+)"/);
+    if (reminderTextMatch) entities.set('reminder_text', reminderTextMatch[1]);
+
+    const emailSubjectMatch = lowerMessage.match(/(?:subject is |with subject )"([^"]+)"/);
+    if (emailSubjectMatch) entities.set('email_subject', emailSubjectMatch[1]);
+
+    const emailBodyMatch = lowerMessage.match(/(?:body is |with body )"([^"]+)"/);
+    if (emailBodyMatch) entities.set('email_body', emailBodyMatch[1]);
+
+    const attendeesMatch = lowerMessage.match(/(?:with|and)\s*([\w\s,]+?)(?:\s*at|\s*on|\s*for|$)/);
+    if (attendeesMatch) {
+      const attendeesString = attendeesMatch[1].replace(' and ', ',').trim();
+      entities.set('attendees', attendeesString.split(',').map((s: string) => s.trim()));
     }
 
     return entities;
@@ -326,6 +390,69 @@ const UniversalChat: React.FC = () => {
             agentColor: 'bg-teal-500',
             actionType: 'finance',
           });
+        } else if (newContext.confirmationDetails.action === 'book_meeting' && newContext.confirmationDetails.payload) {
+          const payload = newContext.confirmationDetails.payload;
+          const apiResult = await bookGoogleCalendarEvent(payload.title, payload.date, payload.time, payload.durationMinutes, payload.attendees);
+          if (apiResult.success) {
+            responseContent = `Successfully booked meeting "${payload.title}" for ${format(payload.date, 'MMM dd')} at ${payload.time}! ${apiResult.eventLink ? `[View Event](${apiResult.eventLink})` : ''}`;
+            addActivity({
+              id: `chat-book-meeting-${Date.now()}`,
+              agent: 'Google Calendar Agent',
+              action: `Booked meeting: "${payload.title}"`,
+              details: `Date: ${format(payload.date, 'MMM dd')} Time: ${payload.time}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: CalendarPlus,
+              agentColor: 'bg-green-500',
+              actionType: 'meeting',
+            });
+          } else {
+            responseContent = `Failed to book meeting: ${apiResult.message}`;
+            status = 'failed';
+            showError(responseContent);
+          }
+        } else if (newContext.confirmationDetails.action === 'set_reminder' && newContext.confirmationDetails.payload) {
+          const payload = newContext.confirmationDetails.payload;
+          const apiResult = await setGoogleCalendarReminder(payload.text, payload.date, payload.time);
+          if (apiResult.success) {
+            responseContent = `Successfully set reminder: "${payload.text}" for ${format(payload.date, 'MMM dd')} at ${payload.time}!`;
+            addActivity({
+              id: `chat-set-reminder-${Date.now()}`,
+              agent: 'Google Calendar Agent',
+              action: `Set reminder: "${payload.text}"`,
+              details: `Date: ${format(payload.date, 'MMM dd')} Time: ${payload.time}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: CalendarDays,
+              agentColor: 'bg-green-500',
+              actionType: 'meeting',
+            });
+          } else {
+            responseContent = `Failed to set reminder: ${apiResult.message}`;
+            status = 'failed';
+            showError(responseContent);
+          }
+        } else if (newContext.confirmationDetails.action === 'send_email' && newContext.confirmationDetails.payload) {
+          const payload = newContext.confirmationDetails.payload;
+          const apiResult = await sendEmail(payload.recipient, payload.subject, payload.body);
+          if (apiResult.success) {
+            responseContent = `Successfully sent email to ${payload.recipient} with subject "${payload.subject}"!`;
+            addActivity({
+              id: `chat-send-email-${Date.now()}`,
+              agent: 'Email Agent',
+              action: `Sent email to ${payload.recipient}`,
+              details: `Subject: "${payload.subject}"`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: Mail,
+              agentColor: 'bg-blue-500',
+              actionType: 'email',
+            });
+          } else {
+            responseContent = `Failed to send email to ${payload.recipient}: ${apiResult.message}`;
+            status = 'failed';
+            showError(responseContent);
+          }
         }
         newContext.awaitingConfirmation = false;
         newContext.confirmationDetails = null;
@@ -619,7 +746,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
               progress = 100;
               addActivity({
                 id: `chat-telegram-email-${Date.now()}`,
-                agent: 'Telegram Agent',
+                agent: 'Email Agent',
                 action: `Sent Telegram message to ${emailToSendTo}`,
                 details: `Content: "${messageToSend.substring(0, 50)}..."`,
                 status: 'success',
@@ -649,6 +776,159 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
         } else {
           responseContent = "I couldn't find a valid email address. Please provide the recipient's email.";
         }
+      } else if (currentPendingTask === 'book_meeting_title') {
+        const title = entities.get('meeting_title');
+        if (title) {
+          newContext.entities.set('meeting_title_value', title);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('book_meeting_date');
+          responseContent = `Okay, a meeting titled "${title}". What date should it be on? (e.g., "today", "tomorrow", "on November 15th")`;
+        } else {
+          responseContent = "What is the title of the meeting?";
+        }
+      } else if (currentPendingTask === 'book_meeting_date') {
+        const date = entities.get('date');
+        if (date) {
+          newContext.entities.set('meeting_date_value', date);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('book_meeting_time');
+          responseContent = `Got it, on ${date}. What time should the meeting start? (e.g., "at 10am", "at 2:30pm")`;
+        } else {
+          responseContent = "I couldn't understand the date. Please specify a date (e.g., 'today', 'tomorrow', 'on November 15th').";
+        }
+      } else if (currentPendingTask === 'book_meeting_time') {
+        const time = entities.get('time');
+        if (time) {
+          newContext.entities.set('meeting_time_value', time);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('book_meeting_attendees');
+          responseContent = `And who should be invited to this meeting? (e.g., "John Doe and Jane Smith")`;
+        } else {
+          responseContent = "Please specify a time (e.g., 'at 10am', 'at 2:30pm').";
+        }
+      } else if (currentPendingTask === 'book_meeting_attendees') {
+        const attendees = entities.get('attendees');
+        const attendeesString = attendees ? attendees.join(', ') : 'no one else';
+        newContext.entities.set('meeting_attendees_value', attendees || []);
+        newContext.pendingTasks.shift();
+
+        const title = newContext.entities.get('meeting_title_value');
+        const dateStr = newContext.entities.get('meeting_date_value');
+        const timeStr = newContext.entities.get('meeting_time_value');
+        const dateObj = parseISO(dateStr); // Convert string date to Date object
+
+        newContext.awaitingConfirmation = true;
+        newContext.confirmationDetails = {
+          action: 'book_meeting',
+          actionLabel: `Book meeting "${title}"`,
+          details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeesString}`,
+          payload: {
+            title,
+            date: dateObj,
+            time: timeStr,
+            durationMinutes: 60, // Default duration
+            attendees: attendees || [],
+          },
+        };
+        responseContent = `I'm ready to book the meeting:
+**Title:** ${title}
+**Date:** ${format(dateObj, 'PPP')}
+**Time:** ${timeStr}
+**Attendees:** ${attendeesString}
+Does this look correct?`;
+        setIsConfirmationModalOpen(true);
+      } else if (currentPendingTask === 'set_reminder_text') {
+        const text = entities.get('reminder_text');
+        if (text) {
+          newContext.entities.set('reminder_text_value', text);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('set_reminder_date');
+          responseContent = `Okay, I'll remind you to "${text}". What date should the reminder be for?`;
+        } else {
+          responseContent = "What should the reminder say?";
+        }
+      } else if (currentPendingTask === 'set_reminder_date') {
+        const date = entities.get('date');
+        if (date) {
+          newContext.entities.set('reminder_date_value', date);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('set_reminder_time');
+          responseContent = `Got it, on ${date}. What time should I remind you?`;
+        } else {
+          responseContent = "I couldn't understand the date. Please specify a date.";
+        }
+      } else if (currentPendingTask === 'set_reminder_time') {
+        const time = entities.get('time');
+        if (time) {
+          newContext.entities.set('reminder_time_value', time);
+          newContext.pendingTasks.shift();
+
+          const text = newContext.entities.get('reminder_text_value');
+          const dateStr = newContext.entities.get('reminder_date_value');
+          const timeStr = newContext.entities.get('reminder_time_value');
+          const dateObj = parseISO(dateStr);
+
+          newContext.awaitingConfirmation = true;
+          newContext.confirmationDetails = {
+            action: 'set_reminder',
+            actionLabel: `Set reminder "${text}"`,
+            details: `**Reminder:** ${text}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}`,
+            payload: { text, date: dateObj, time: timeStr },
+          };
+          responseContent = `I'm ready to set the reminder:
+**Reminder:** ${text}
+**Date:** ${format(dateObj, 'PPP')}
+**Time:** ${timeStr}
+Does this look correct?`;
+          setIsConfirmationModalOpen(true);
+        } else {
+          responseContent = "Please specify a time.";
+        }
+      } else if (currentPendingTask === 'send_email_recipient') {
+        const recipient = entities.get('email');
+        if (recipient) {
+          newContext.entities.set('email_recipient_value', recipient);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('send_email_subject');
+          responseContent = `Okay, sending to ${recipient}. What should be the subject of the email?`;
+        } else {
+          responseContent = "To whom should I send this email? Please provide an email address.";
+        }
+      } else if (currentPendingTask === 'send_email_subject') {
+        const subject = entities.get('email_subject') || userQuery;
+        if (subject) {
+          newContext.entities.set('email_subject_value', subject);
+          newContext.pendingTasks.shift();
+          newContext.pendingTasks.unshift('send_email_body');
+          responseContent = `Subject: "${subject}". And what message would you like to send in the body?`;
+        } else {
+          responseContent = "What should be the subject of the email?";
+        }
+      } else if (currentPendingTask === 'send_email_body') {
+        const body = entities.get('email_body') || userQuery;
+        if (body) {
+          newContext.entities.set('email_body_value', body);
+          newContext.pendingTasks.shift();
+
+          const recipient = newContext.entities.get('email_recipient_value');
+          const subject = newContext.entities.get('email_subject_value');
+
+          newContext.awaitingConfirmation = true;
+          newContext.confirmationDetails = {
+            action: 'send_email',
+            actionLabel: `Send email to ${recipient}`,
+            details: `**Recipient:** ${recipient}\n**Subject:** ${subject}\n**Body:** ${body.substring(0, 100)}${body.length > 100 ? '...' : ''}`,
+            payload: { recipient, subject, body },
+          };
+          responseContent = `I'm ready to send this email:
+**Recipient:** ${recipient}
+**Subject:** ${subject}
+**Body:** ${body.substring(0, 100)}${body.length > 100 ? '...' : ''}
+Does this look correct?`;
+          setIsConfirmationModalOpen(true);
+        } else {
+          responseContent = "What message would you like to send?";
+        }
       }
     } else { // No pending tasks, process new intent
       switch (intent) {
@@ -667,10 +947,101 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           newContext.pendingTasks.push('hiring_job_title');
           break;
 
-        case 'scheduling':
-          responseContent = "I can schedule a meeting for you. Who should I schedule it with?";
-          newContext.entities.set('meeting_recipient', entities.get('email') || 'john@example.com'); // Pre-fill if email found
-          newContext.pendingTasks.push('scheduling_recipient'); // Simplified for now
+        case 'book_meeting':
+          const meetingTitle = entities.get('meeting_title');
+          const meetingDate = entities.get('date');
+          const meetingTime = entities.get('time');
+          const attendees = entities.get('attendees');
+
+          if (meetingTitle && meetingDate && meetingTime && attendees) {
+            const dateObj = parseISO(meetingDate);
+            newContext.awaitingConfirmation = true;
+            newContext.confirmationDetails = {
+              action: 'book_meeting',
+              actionLabel: `Book meeting "${meetingTitle}"`,
+              details: `**Title:** ${meetingTitle}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${meetingTime}\n**Attendees:** ${attendees.join(', ')}`,
+              payload: {
+                title: meetingTitle,
+                date: dateObj,
+                time: meetingTime,
+                durationMinutes: 60,
+                attendees: attendees,
+              },
+            };
+            responseContent = `I'm ready to book the meeting:
+**Title:** ${meetingTitle}
+**Date:** ${format(dateObj, 'PPP')}
+**Time:** ${meetingTime}
+**Attendees:** ${attendees.join(', ')}
+Does this look correct?`;
+            setIsConfirmationModalOpen(true);
+          } else if (meetingTitle) {
+            newContext.entities.set('meeting_title_value', meetingTitle);
+            newContext.pendingTasks.push('book_meeting_date');
+            responseContent = `Okay, a meeting titled "${meetingTitle}". What date should it be on?`;
+          } else {
+            newContext.pendingTasks.push('book_meeting_title');
+            responseContent = "I can book a meeting for you. What should be the title of the meeting?";
+          }
+          break;
+
+        case 'set_reminder':
+          const reminderText = entities.get('reminder_text');
+          const reminderDate = entities.get('date');
+          const reminderTime = entities.get('time');
+
+          if (reminderText && reminderDate && reminderTime) {
+            const dateObj = parseISO(reminderDate);
+            newContext.awaitingConfirmation = true;
+            newContext.confirmationDetails = {
+              action: 'set_reminder',
+              actionLabel: `Set reminder "${reminderText}"`,
+              details: `**Reminder:** ${reminderText}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${reminderTime}`,
+              payload: { text: reminderText, date: dateObj, time: reminderTime },
+            };
+            responseContent = `I'm ready to set the reminder:
+**Reminder:** ${reminderText}
+**Date:** ${format(dateObj, 'PPP')}
+**Time:** ${reminderTime}
+Does this look correct?`;
+            setIsConfirmationModalOpen(true);
+          } else if (reminderText) {
+            newContext.entities.set('reminder_text_value', reminderText);
+            newContext.pendingTasks.push('set_reminder_date');
+            responseContent = `Okay, I'll remind you to "${reminderText}". What date should the reminder be for?`;
+          } else {
+            newContext.pendingTasks.push('set_reminder_text');
+            responseContent = "I can set a reminder for you. What should the reminder say?";
+          }
+          break;
+
+        case 'send_email':
+          const emailRecipient = entities.get('email');
+          const emailSubject = entities.get('email_subject');
+          const emailBody = entities.get('email_body');
+
+          if (emailRecipient && emailSubject && emailBody) {
+            newContext.awaitingConfirmation = true;
+            newContext.confirmationDetails = {
+              action: 'send_email',
+              actionLabel: `Send email to ${emailRecipient}`,
+              details: `**Recipient:** ${emailRecipient}\n**Subject:** ${emailSubject}\n**Body:** ${emailBody.substring(0, 100)}${emailBody.length > 100 ? '...' : ''}`,
+              payload: { recipient: emailRecipient, subject: emailSubject, body: emailBody },
+            };
+            responseContent = `I'm ready to send this email:
+**Recipient:** ${emailRecipient}
+**Subject:** ${emailSubject}
+**Body:** ${emailBody.substring(0, 100)}${emailBody.length > 100 ? '...' : ''}
+Does this look correct?`;
+            setIsConfirmationModalOpen(true);
+          } else if (emailRecipient) {
+            newContext.entities.set('email_recipient_value', emailRecipient);
+            newContext.pendingTasks.push('send_email_subject');
+            responseContent = `Okay, sending to ${emailRecipient}. What should be the subject of the email?`;
+          } else {
+            newContext.pendingTasks.push('send_email_recipient');
+            responseContent = "I can send an email for you. To whom should I send it?";
+          }
           break;
 
         case 'creative_design':
@@ -736,7 +1107,7 @@ Are you sure?`;
                 progress = 100;
                 addActivity({
                   id: `chat-telegram-email-${Date.now()}`,
-                  agent: 'Telegram Agent',
+                  agent: 'Email Agent',
                   action: `Sent Telegram message to ${telegramEmail}`,
                   details: `Content: "${telegramMessage.substring(0, 50)}..."`,
                   status: 'success',
@@ -795,7 +1166,10 @@ Are you sure?`;
               { label: "Create Content", icon: Megaphone, onClick: () => handleSendMessage("Create a social media post") },
               { label: "Post a Job", icon: Briefcase, onClick: () => handleSendMessage("Post a new job opening") },
               { label: "Generate Report", icon: FileText, onClick: () => handleSendMessage("Generate a financial report") },
-              { label: "Send Telegram Message", icon: Mail, onClick: () => handleSendMessage("Send a Telegram message to an email") }, // New quick action
+              { label: "Send Telegram Message", icon: Mail, onClick: () => handleSendMessage("Send a Telegram message to an email") }, // Added new quick action
+              { label: "Book Meeting", icon: CalendarPlus, onClick: () => handleSendMessage("Book a meeting") },
+              { label: "Set Reminder", icon: CalendarDays, onClick: () => handleSendMessage("Set a reminder") },
+              { label: "Send Email", icon: Mail, onClick: () => handleSendMessage("Send an email") },
               { label: "Get Help", icon: Lightbulb, onClick: () => handleSendMessage("/help") },
             ];
           }
@@ -866,14 +1240,24 @@ Are you sure?`;
       if (currentTask === 'generate_financial_report_focus') return ["Overall Performance", "Expense Breakdown", "Revenue Analysis"];
       if (currentTask === 'generate_ceo_report_period') return ["Quarterly", "Annual"];
       if (currentTask === 'generate_ceo_report_focus') return ["Overall Performance", "Growth Opportunities", "Market Position"];
-      if (currentTask === 'send_telegram_email_message') return ["Hello from Jarvis!", "Meeting reminder", "Project update"]; // New quick replies
-      if (currentTask === 'send_telegram_email_recipient') return ["myemail@example.com", "team@company.com"]; // New quick replies
+      if (currentTask === 'send_telegram_email_message') return ["Hello from Jarvis!", "Meeting reminder", "Project update"];
+      if (currentTask === 'send_telegram_email_recipient') return ["myemail@example.com", "team@company.com"];
+      if (currentTask === 'book_meeting_title') return ["Team Sync", "Client Demo", "Investor Update"];
+      if (currentTask === 'book_meeting_date') return ["Today", "Tomorrow", "Day after tomorrow"];
+      if (currentTask === 'book_meeting_time') return ["10am", "2pm", "4:30pm"];
+      if (currentTask === 'book_meeting_attendees') return ["John Doe", "Jane Smith", "Team"];
+      if (currentTask === 'set_reminder_text') return ["Follow up on leads", "Review Q4 budget", "Prepare for investor call"];
+      if (currentTask === 'set_reminder_date') return ["Today", "Tomorrow", "Next Monday"];
+      if (currentTask === 'set_reminder_time') return ["9am", "1pm", "5pm"];
+      if (currentTask === 'send_email_recipient') return ["support@example.com", "sales@example.com"];
+      if (currentTask === 'send_email_subject') return ["Quick Question", "Follow-up", "Meeting Request"];
+      if (currentTask === 'send_email_body') return ["Hi, just a quick question...", "Following up on our last conversation...", "I'd like to request a meeting to discuss..."];
       return ["Cancel task", "What's next?"];
     }
     // Default quick replies
     return [
       "What's my runway?", "Generate leads", "Create content",
-      "Post a job", "Daily summary", "Send Telegram message", "Help", // Added new quick action
+      "Post a job", "Daily summary", "Send Telegram message", "Book a meeting", "Set a reminder", "Send an email", "Help",
     ];
   }, [conversationContext]);
 

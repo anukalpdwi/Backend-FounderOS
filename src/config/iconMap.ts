@@ -1,4 +1,4 @@
-import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare, Building, Globe, SlidersHorizontal, UserCog, Linkedin, Download, ExternalLink, CircleDot, SquareArrowOutUpRight, ArrowLeft, Twitter, Facebook, Instagram, Youtube, MessageSquareText, Hash, Smile, Link, Users2, PenLine, Film, Send, BarChart2, CalendarCheck, TrendingUp, PenTool, MapPin, Award, Bot } from "lucide-react"; // Added Bot
+import { Briefcase, DollarSign, Home, Megaphone, Target, Users, UserCheck, FileText, CalendarDays, LineChart, Wallet, Settings, Sparkles, Rocket, Mail, Phone, CheckCircle, Clock, XCircle, ChevronRight, AlertTriangle, Book, Podcast, Wrench, MessageSquare, Building, Globe, SlidersHorizontal, UserCog, Linkedin, Download, ExternalLink, CircleDot, SquareArrowOutUpRight, ArrowLeft, Twitter, Facebook, Instagram, Youtube, MessageSquareText, Hash, Smile, Link, Users2, PenLine, Film, Send, BarChart2, CalendarCheck, TrendingUp, PenTool, MapPin, Award, Bot, CalendarPlus } from "lucide-react"; // Added Bot, CalendarPlus
 
 // Map icon_name string to LucideIcon component
 export const iconMap: { [key: string]: React.ElementType } = {
@@ -56,4 +56,5 @@ export const iconMap: { [key: string]: React.ElementType } = {
   MapPin, // New: For job location
   Award, // New: For experience level
   Bot, // Added Bot icon
+  CalendarPlus, // Added CalendarPlus icon
 };
