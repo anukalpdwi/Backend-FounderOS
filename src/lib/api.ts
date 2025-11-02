@@ -731,6 +731,45 @@ export async function sendEmail(recipient: string, subject: string, body: string
   }
 }
 
+// NEW: Function to ask someone for reports via n8n webhook
+export async function askForReports(recipientEmail: string, reportType: string, timeframe: string): Promise<{ success: boolean; message: string }> {
+  console.log(`Asking ${recipientEmail} for ${reportType} reports for ${timeframe}.`);
+
+  const subject = `Request for ${reportType} Reports (${timeframe})`;
+  const body = `Hi,
+
+Could you please provide the ${reportType} reports for ${timeframe}?
+
+Thanks,
+Jarvis (Your AI Assistant)`;
+
+  try {
+    const response = await fetch(`/api/ask-for-reports`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recipientEmail, subject, body })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(`API error: ${response.statusText} - ${errorData.message || 'Unknown error'}`);
+    }
+
+    const n8nResponse = await response.json();
+
+    if (n8nResponse.success) {
+      return { success: true, message: n8nResponse.message || `Request for ${reportType} reports sent to ${recipientEmail} successfully!` };
+    } else {
+      return { success: false, message: n8nResponse.message || `Failed to send request for ${reportType} reports to ${recipientEmail}.` };
+    }
+
+  } catch (error) {
+    console.error("Error asking for reports via proxy:", error);
+    return { success: false, message: `Failed to send request for reports. Error: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+
 // NEW: Simulated Google Calendar event booking
 export async function bookGoogleCalendarEvent(title: string, date: Date, time: string, durationMinutes: number, attendees: string[], retry: boolean = false): Promise<{ success: boolean; message: string; eventLink?: string }> {
   console.log(`Simulating Google Calendar event booking: "${title}" on ${date.toDateString()} at ${time}. Retry: ${retry}`);

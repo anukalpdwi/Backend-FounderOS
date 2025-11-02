@@ -12,7 +12,7 @@ export default defineConfig(() => ({
       // Removed '/api' proxy for CMO content generation as it's now simulated directly
       // New proxy for the Telegram-to-Email workflow
       '/api/telegram-email': {
-        target: 'https://sourabhmajhee.app.n8n.cloud/webhook/861859ea-b934-4b3e-9fb0-2138d2ae65d2/webhook',
+        target: 'https://sourabhmajhee.app.n8n.cloud/webhook/861859ea-b934-4b3e-9fb0-2138d2ae65d2',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/telegram-email/, ''), // Remove /api/telegram-email prefix
       },
@@ -33,6 +33,12 @@ export default defineConfig(() => ({
         target: 'https://anukalpdwi.app.n8n.cloud/webhook/ceo/generate-report', // IMPORTANT: Replace with your n8n webhook base URL
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/ceo\/generate-report/, ''),
+      },
+      // NEW: Proxy for Ask For Reports workflow
+      '/api/ask-for-reports': {
+        target: 'https://sourabhmajhee.app.n8n.cloud/webhook/1a0a2ed1-a1aa-40a0-9a18-114be51a0e7b',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/ask-for-reports/, ''),
       },
     },
   },
