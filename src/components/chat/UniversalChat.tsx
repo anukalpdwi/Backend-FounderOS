@@ -25,6 +25,8 @@ import { useLocation } from 'react-router-dom';
 import ChatSettingsDropdown from './ChatSettingsDropdown'; // Import the new settings dropdown
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'; // Import Avatar components
 import Modal from '@/components/common/Modal'; // Import generic Modal for confirmations
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 // Mock data for welcome quick actions
 const welcomeQuickActions: ChatQuickActionCard[] = [
@@ -415,12 +417,12 @@ const UniversalChat: React.FC = () => {
           const payload = newContext.confirmationDetails.payload;
           const apiResult = await setGoogleCalendarReminder(payload.text, payload.date, payload.time);
           if (apiResult.success) {
-            responseContent = `Successfully set reminder: "${payload.text}" for ${format(payload.date, 'MMM dd')} at ${payload.time}!`;
+            responseContent = `Successfully set reminder: "${payload.text}" for ${format(payload.date, 'PPP')} at ${payload.time}!`;
             addActivity({
               id: `chat-set-reminder-${Date.now()}`,
               agent: 'Google Calendar Agent',
               action: `Set reminder: "${payload.text}"`,
-              details: `Date: ${format(payload.date, 'MMM dd')} Time: ${payload.time}`,
+              details: `Date: ${format(payload.date, 'PPP')} Time: ${payload.time}`,
               status: 'success',
               timestamp: new Date(),
               agentIcon: CalendarDays,
@@ -777,7 +779,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           responseContent = "I couldn't find a valid email address. Please provide the recipient's email.";
         }
       } else if (currentPendingTask === 'book_meeting_title') {
-        const title = entities.get('meeting_title');
+        const title = entities.get('meeting_title') || userQuery;
         if (title) {
           newContext.entities.set('meeting_title_value', title);
           newContext.pendingTasks.shift();
@@ -838,7 +840,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
 Does this look correct?`;
         setIsConfirmationModalOpen(true);
       } else if (currentPendingTask === 'set_reminder_text') {
-        const text = entities.get('reminder_text');
+        const text = entities.get('reminder_text') || userQuery;
         if (text) {
           newContext.entities.set('reminder_text_value', text);
           newContext.pendingTasks.shift();
@@ -1504,7 +1506,7 @@ Are you sure?`;
                   Never mind
                 </Button>
                 <Button
-                  className="bg-red-600 hover:bg-red-700 text-white rounded-lg"
+                  className="bg-fos-blue hover:bg-blue-700 text-white rounded-lg"
                   onClick={() => {
                     setIsConfirmationModalOpen(false);
                     handleSendMessage("Yes, confirm");
