@@ -8,6 +8,7 @@ export type Tables = {
     summary: string;
     key_insights: string[];
     action_items: string[];
+    fullContent?: string; // Added fullContent to CEO reports
   };
   sales_leads: {
     id: string;
@@ -32,7 +33,7 @@ export type Tables = {
       clicks?: number;
       engagement?: number;
     };
-    fullContent?: string; // The full markdown content generated
+    fullContent?: string; // Added fullContent
     generatedImageUrl?: string; // URL for AI-generated image
     contentStyle?: 'Educational' | 'Inspirational' | 'Entertaining' | 'Promotional' | 'Story';
     tone?: 'Formal' | 'Professional' | 'Casual' | 'Witty' | 'Informative' | 'Technical' | 'Empathetic';

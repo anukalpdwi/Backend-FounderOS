@@ -1,12 +1,12 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Loader2, CheckCircle, XCircle, Clock, Megaphone } from 'lucide-react';
 import { Activity } from '@/types';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
+import ColoredProgress from '@/components/common/ColoredProgress'; // Import the new ColoredProgress component
 
 interface ContentGenerationLoadingProps {
   topic: string;
@@ -122,7 +122,7 @@ const ContentGenerationLoading: React.FC<ContentGenerationLoadingProps> = ({
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Progress value={progress} className="h-3" indicatorColor={isGenerating ? "bg-purple-500" : "bg-fos-green"} />
+          <ColoredProgress value={progress} className="h-3" indicatorColor={isGenerating ? "bg-purple-500" : "bg-fos-green"} />
           <p className="text-sm text-gray-400 text-right">{progress.toFixed(0)}% Complete</p>
         </div>
 
