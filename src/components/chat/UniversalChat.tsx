@@ -639,18 +639,16 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
     if (newContext.pendingTasks.length > 0) {
       const currentPendingTask = newContext.pendingTasks[0];
 
-      if (currentPendingTask === 'content_creation_topic') {
-        newContext.entities.set('content_creation_topic_value', userQuery);
-        newContext.pendingTasks.shift(); // Remove topic request
-        newContext.pendingTasks.unshift('content_creation_type'); // Next, ask for type
-        responseContent = `Got it! So, "${userQuery}". What type of content are you looking for? (e.g., "social media post", "blog post", "email campaign")`;
-      } else if (currentPendingTask === 'content_creation_type') {
+      if (currentPendingTask === 'content_creation_topic_type') {
+        const topic = entities.get('content_creation_topic_value') || userQuery;
         const contentTypeMatch = lowerQuery.match(/(social media post|blog post|email campaign|video script|twitter thread)/);
-        if (contentTypeMatch) {
-          const contentType = contentTypeMatch[1].replace(/\s/g, '_') as Content['content_type'];
+        const contentType = contentTypeMatch ? contentTypeMatch[1].replace(/\s/g, '_') as Content['content_type'] : null;
+
+        if (topic && contentType) {
+          newContext.entities.set('content_creation_topic_value', topic);
           newContext.entities.set('content_creation_type_value', contentType);
-          newContext.pendingTasks.shift(); // Remove type request
-          responseContent = `Okay, a ${contentType.replace(/_/g, ' ')}. I'll take you to the CMO Agent to finalize the details and generate the draft.`;
+          newContext.pendingTasks.shift(); // Task complete
+          responseContent = `Okay, a ${contentType.replace(/_/g, ' ')} about "${topic}". I'll take you to the CMO Agent to finalize the details and generate the draft.`;
           responseActions = [{ label: "Go to CMO Agent", onClick: () => { setCmoWizardStep(2); setChatOpen(false); navigate('/cmoagent'); } }];
           setChatOpen(false); // Close chat when navigating to agent page
           setCmoWizardStep(2); // Set CMO wizard to form step
@@ -659,32 +657,31 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             id: `chat-cmo-init-${Date.now()}`,
             agent: 'CMO Agent',
             action: `Initiated ${contentType.replace(/_/g, ' ')} creation`,
-            details: `Topic: ${newContext.entities.get('content_creation_topic_value')}`,
+            details: `Topic: ${topic}`,
             status: 'success',
             timestamp: new Date(),
             agentIcon: Megaphone,
             agentColor: 'bg-purple-500',
             actionType: 'post',
           });
+        } else if (topic && !contentType) {
+          newContext.entities.set('content_creation_topic_value', topic);
+          responseContent = `Got it! So, "${topic}". What type of content are you looking for? (e.g., "social media post", "blog post", "email campaign")`;
+        } else if (!topic && contentType) {
+          newContext.entities.set('content_creation_type_value', contentType);
+          responseContent = `Okay, a ${contentType.replace(/_/g, ' ')}. What topic should we cover for it?`;
         } else {
-          responseContent = "I didn't quite catch the content type. Please specify: 'social media post', 'blog post', 'email campaign', 'video script', or 'twitter thread'.";
+          responseContent = "I didn't quite catch both the topic and content type. Please tell me both, for example: 'a social media post about AI in marketing'.";
         }
-      } else if (currentPendingTask === 'lead_generation_industry') {
-        const industry = entities.get('industry');
-        if (industry) {
+      } else if (currentPendingTask === 'lead_generation_industry_count') {
+        const industry = entities.get('industry') || newContext.entities.get('lead_generation_industry_value');
+        const count = entities.get('count') || newContext.entities.get('lead_generation_count_value');
+
+        if (industry && count) {
           newContext.entities.set('lead_generation_industry_value', industry);
-          newContext.pendingTasks.shift(); // Remove industry request
-          newContext.pendingTasks.unshift('lead_generation_count'); // Next, ask for count
-          responseContent = `Great! You're targeting the ${industry} industry. How many leads should I generate? (e.g., "20 leads")`;
-        } else {
-          responseContent = "I couldn't identify the industry. Please tell me which industry you're targeting (e.g., 'SaaS', 'Healthcare').";
-        }
-      } else if (currentPendingTask === 'lead_generation_count') {
-        const count = entities.get('count');
-        if (count) {
           newContext.entities.set('lead_generation_count_value', count);
-          newContext.pendingTasks.shift(); // Remove count request
-          responseContent = `Understood! I'll generate ${count} leads for the ${newContext.entities.get('lead_generation_industry_value')} industry. I'll take you to the Sales Agent to start the process.`;
+          newContext.pendingTasks.shift(); // Task complete
+          responseContent = `Understood! I'll generate ${count} leads for the ${industry} industry. I'll take you to the Sales Agent to start the process.`;
           responseActions = [{ label: "Go to Sales Agent", onClick: () => { setSalesWizardStep(1); setChatOpen(false); navigate('/salesagent'); } }];
           setChatOpen(false); // Close chat when navigating to agent page
           setSalesWizardStep(1); // Set Sales wizard to form step
@@ -692,7 +689,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           addActivity({
             id: `chat-sales-init-${Date.now()}`,
             agent: 'Sales Agent',
-            action: `Initiated lead generation for ${newContext.entities.get('lead_generation_industry_value')}`,
+            action: `Initiated lead generation for ${industry}`,
             details: `Target: ${count} leads`,
             status: 'success',
             timestamp: new Date(),
@@ -700,25 +697,24 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             agentColor: 'bg-fos-blue',
             actionType: 'lead_gen',
           });
+        } else if (industry && !count) {
+          newContext.entities.set('lead_generation_industry_value', industry);
+          responseContent = `Great! You're targeting the ${industry} industry. How many leads should I generate?`;
+        } else if (!industry && count) {
+          newContext.entities.set('lead_generation_count_value', count);
+          responseContent = `Okay, ${count} leads. What industry are you targeting?`;
         } else {
-          responseContent = "Please specify the number of leads you'd like to generate.";
+          responseContent = "I couldn't identify both the industry and the number of leads. Please tell me both, for example: '20 leads for SaaS'.";
         }
-      } else if (currentPendingTask === 'hiring_job_title') {
-        const jobTitle = entities.get('job_title');
-        if (jobTitle) {
+      } else if (currentPendingTask === 'hiring_job_title_experience') {
+        const jobTitle = entities.get('job_title') || newContext.entities.get('hiring_job_title_value');
+        const experienceLevel = entities.get('experience_level') || newContext.entities.get('hiring_experience_level_value');
+
+        if (jobTitle && experienceLevel) {
           newContext.entities.set('hiring_job_title_value', jobTitle);
-          newContext.pendingTasks.shift(); // Remove job title request
-          newContext.pendingTasks.unshift('hiring_experience_level'); // Next, ask for experience level
-          responseContent = `Okay, a "${jobTitle}" position. What experience level are you looking for? (e.g., "junior", "mid-level", "senior")`;
-        } else {
-          responseContent = "What is the exact job title you want to post?";
-        }
-      } else if (currentPendingTask === 'hiring_experience_level') {
-        const experienceLevel = entities.get('experience_level');
-        if (experienceLevel) {
           newContext.entities.set('hiring_experience_level_value', experienceLevel);
-          newContext.pendingTasks.shift(); // Remove experience level request
-          responseContent = `Got it, a ${experienceLevel} ${newContext.entities.get('hiring_job_title_value')} position. I'll take you to the HR Agent to finalize the job posting details.`;
+          newContext.pendingTasks.shift(); // Task complete
+          responseContent = `Got it, a ${experienceLevel} ${jobTitle} position. I'll take you to the HR Agent to finalize the job posting details.`;
           responseActions = [{ label: "Go to HR Agent", onClick: () => { setHrWizardStep(1); setChatOpen(false); navigate('/hragent'); } }];
           setChatOpen(false); // Close chat when navigating to agent page
           setHrWizardStep(1); // Set HR wizard to form step
@@ -726,7 +722,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           addActivity({
             id: `chat-hr-init-${Date.now()}`,
             agent: 'HR Agent',
-            action: `Initiated job posting for ${newContext.entities.get('hiring_job_title_value')}`,
+            action: `Initiated job posting for ${jobTitle}`,
             details: `Experience: ${experienceLevel}`,
             status: 'success',
             timestamp: new Date(),
@@ -734,25 +730,24 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             agentColor: 'bg-orange-500',
             actionType: 'job_post',
           });
+        } else if (jobTitle && !experienceLevel) {
+          newContext.entities.set('hiring_job_title_value', jobTitle);
+          responseContent = `Okay, a "${jobTitle}" position. What experience level are you looking for? (e.g., "junior", "mid-level", "senior")`;
+        } else if (!jobTitle && experienceLevel) {
+          newContext.entities.set('hiring_experience_level_value', experienceLevel);
+          responseContent = `Understood, a ${experienceLevel} role. What is the exact job title you want to post?`;
         } else {
-          responseContent = "Please specify the experience level: 'junior', 'mid-level', or 'senior'.";
+          responseContent = "I didn't catch both the job title and experience level. Please tell me both, for example: 'a Senior Software Engineer'.";
         }
-      } else if (currentPendingTask === 'generate_financial_report_period') {
-        const reportPeriod = entities.get('report_period');
-        if (reportPeriod) {
+      } else if (currentPendingTask === 'generate_financial_report_period_focus') {
+        const reportPeriod = entities.get('report_period') || newContext.entities.get('generate_financial_report_period_value');
+        const reportFocus = entities.get('report_focus') || newContext.entities.get('generate_financial_report_focus_value');
+
+        if (reportPeriod && reportFocus) {
           newContext.entities.set('generate_financial_report_period_value', reportPeriod);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('generate_financial_report_focus');
-          responseContent = `Okay, a ${reportPeriod} report. What should be the main focus? (e.g., 'Overall Performance', 'Expense Breakdown')`;
-        } else {
-          responseContent = "Please specify the report period (e.g., 'Monthly', 'Quarterly').";
-        }
-      } else if (currentPendingTask === 'generate_financial_report_focus') {
-        const reportFocus = entities.get('report_focus');
-        if (reportFocus) {
           newContext.entities.set('generate_financial_report_focus_value', reportFocus);
-          newContext.pendingTasks.shift();
-          responseContent = `Understood! I'll generate a ${newContext.entities.get('generate_financial_report_period_value')} financial report focusing on ${reportFocus}. I'll take you to the CFO Agent to view it.`;
+          newContext.pendingTasks.shift(); // Task complete
+          responseContent = `Understood! I'll generate a ${reportPeriod} financial report focusing on ${reportFocus}. I'll take you to the CFO Agent to view it.`;
           responseActions = [{ label: "Go to CFO Agent", onClick: () => { setCfoWizardStep(1); setChatOpen(false); navigate('/cfoagent'); } }];
           setChatOpen(false);
           setCfoWizardStep(1);
@@ -761,32 +756,31 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             id: `chat-cfo-init-${Date.now()}`,
             agent: 'CFO Agent',
             action: `Initiated financial report generation`,
-            details: `Period: ${newContext.entities.get('generate_financial_report_period_value')} • Focus: ${reportFocus}`,
+            details: `Period: ${reportPeriod} • Focus: ${reportFocus}`,
             status: 'success',
             timestamp: new Date(),
             agentIcon: FileText,
             agentColor: 'bg-fos-green',
             actionType: 'finance',
           });
+        } else if (reportPeriod && !reportFocus) {
+          newContext.entities.set('generate_financial_report_period_value', reportPeriod);
+          responseContent = `Okay, a ${reportPeriod} report. What should be the main focus? (e.g., 'Overall Performance', 'Expense Breakdown')`;
+        } else if (!reportPeriod && reportFocus) {
+          newContext.entities.set('generate_financial_report_focus_value', reportFocus);
+          responseContent = `Understood, focusing on ${reportFocus}. What period should the report cover? (e.g., 'Monthly', 'Quarterly')`;
         } else {
-          responseContent = "What should be the main focus of the report? (e.g., 'Overall Performance', 'Expense Breakdown')";
+          responseContent = "I didn't catch both the report period and focus. Please tell me both, for example: 'a monthly report on overall performance'.";
         }
-      } else if (currentPendingTask === 'generate_ceo_report_period') {
-        const reportPeriod = entities.get('report_period');
-        if (reportPeriod) {
+      } else if (currentPendingTask === 'generate_ceo_report_period_focus') {
+        const reportPeriod = entities.get('report_period') || newContext.entities.get('generate_ceo_report_period_value');
+        const reportFocus = entities.get('report_focus') || newContext.entities.get('generate_ceo_report_focus_value');
+
+        if (reportPeriod && reportFocus) {
           newContext.entities.set('generate_ceo_report_period_value', reportPeriod);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('generate_ceo_report_focus');
-          responseContent = `Okay, a ${reportPeriod} CEO report. What should be the main focus? (e.g., 'Overall Performance', 'Growth Opportunities')`;
-        } else {
-          responseContent = "Please specify the report period (e.g., 'Quarterly', 'Annual').";
-        }
-      } else if (currentPendingTask === 'generate_ceo_report_focus') {
-        const reportFocus = entities.get('report_focus');
-        if (reportFocus) {
           newContext.entities.set('generate_ceo_report_focus_value', reportFocus);
-          newContext.pendingTasks.shift();
-          responseContent = `Understood! I'll generate a ${newContext.entities.get('generate_ceo_report_period_value')} CEO report focusing on ${reportFocus}. I'll take you to the CEO Agent to view it.`;
+          newContext.pendingTasks.shift(); // Task complete
+          responseContent = `Understood! I'll generate a ${reportPeriod} CEO report focusing on ${reportFocus}. I'll take you to the CEO Agent to view it.`;
           responseActions = [{ label: "Go to CEO Agent", onClick: () => { setCeoWizardStep(1); setChatOpen(false); navigate('/ceoagent'); } }];
           setChatOpen(false);
           setCeoWizardStep(1);
@@ -795,48 +789,48 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
             id: `chat-ceo-report-init-${Date.now()}`,
             agent: 'CEO Agent',
             action: `Initiated CEO report generation`,
-            details: `Period: ${newContext.entities.get('generate_ceo_report_period_value')} • Focus: ${reportFocus}`,
+            details: `Period: ${reportPeriod} • Focus: ${reportFocus}`,
             status: 'success',
             timestamp: new Date(),
             agentIcon: FileText,
             agentColor: 'bg-fos-blue',
             actionType: 'other',
           });
+        } else if (reportPeriod && !reportFocus) {
+          newContext.entities.set('generate_ceo_report_period_value', reportPeriod);
+          responseContent = `Okay, a ${reportPeriod} CEO report. What should be the main focus? (e.g., 'Overall Performance', 'Growth Opportunities')`;
+        } else if (!reportPeriod && reportFocus) {
+          newContext.entities.set('generate_ceo_report_focus_value', reportFocus);
+          responseContent = `Understood, focusing on ${reportFocus}. What period should the CEO report cover? (e.g., 'Quarterly', 'Annual')`;
         } else {
-          responseContent = "What should be the main focus of the CEO report? (e.g., 'Overall Performance', 'Growth Opportunities')";
+          responseContent = "I didn't catch both the report period and focus. Please tell me both, for example: 'a quarterly CEO report on growth opportunities'.";
         }
-      } else if (currentPendingTask === 'send_telegram_email_message') {
-        const messageContent = userQuery; // User's input is the message
-        newContext.entities.set('telegram_message_content_value', messageContent);
-        newContext.pendingTasks.shift(); // Remove message request
-        newContext.pendingTasks.unshift('send_telegram_email_recipient'); // Next, ask for recipient
-        responseContent = `Got it. The message is: "${messageContent}". Now, to which email address should I send this Telegram message?`;
-      } else if (currentPendingTask === 'send_telegram_email_recipient') {
-        const recipientEmail = entities.get('email');
-        if (recipientEmail) {
+      } else if (currentPendingTask === 'send_telegram_email_message_recipient') {
+        const messageContent = entities.get('telegram_message_content') || userQuery;
+        const recipientEmail = entities.get('email') || newContext.entities.get('telegram_recipient_email_value');
+
+        if (messageContent && recipientEmail) {
+          newContext.entities.set('telegram_message_content_value', messageContent);
           newContext.entities.set('telegram_recipient_email_value', recipientEmail);
-          newContext.pendingTasks.shift(); // Remove recipient request
+          newContext.pendingTasks.shift(); // Task complete
 
-          const messageToSend = newContext.entities.get('telegram_message_content_value');
-          const emailToSendTo = newContext.entities.get('telegram_recipient_email_value');
-
-          responseContent = `Sending "${messageToSend}" to ${emailToSendTo} via Telegram. Please wait...`;
+          responseContent = `Sending "${messageContent}" to ${recipientEmail} via Telegram. Please wait...`;
           responseType = 'progress';
           progress = 0;
           status = 'pending';
 
           // Execute the API call
           try {
-            const apiResult = await sendTelegramMessageToEmail(messageToSend, emailToSendTo);
+            const apiResult = await sendTelegramMessageToEmail(messageContent, recipientEmail);
             if (apiResult.success) {
-              responseContent = `Successfully sent the Telegram message to ${emailToSendTo}!`;
+              responseContent = `Successfully sent the Telegram message to ${recipientEmail}!`;
               status = 'success';
               progress = 100;
               addActivity({
                 id: `chat-telegram-email-${Date.now()}`,
                 agent: 'Email Agent',
-                action: `Sent Telegram message to ${emailToSendTo}`,
-                details: `Content: "${messageToSend.substring(0, 50)}..."`,
+                action: `Sent Telegram message to ${recipientEmail}`,
+                details: `Content: "${messageContent.substring(0, 50)}..."`,
                 status: 'success',
                 timestamp: new Date(),
                 agentIcon: Mail,
@@ -844,7 +838,7 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
                 actionType: 'email',
               });
             } else {
-              responseContent = `Failed to send Telegram message to ${emailToSendTo}. Error: ${apiResult.message}`;
+              responseContent = `Failed to send Telegram message to ${recipientEmail}. Error: ${apiResult.message}`;
               status = 'failed';
               progress = 100;
               showError(responseContent);
@@ -861,102 +855,85 @@ You have **${get().priorities.filter(p => !p.isDismissed).length} active priorit
           setConversationContext(newContext);
           return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
 
+        } else if (messageContent && !recipientEmail) {
+          newContext.entities.set('telegram_message_content_value', messageContent);
+          responseContent = `Got it. The message is: "${messageContent}". Now, to which email address should I send this Telegram message?`;
+        } else if (!messageContent && recipientEmail) {
+          newContext.entities.set('telegram_recipient_email_value', recipientEmail);
+          responseContent = `Okay, sending to ${recipientEmail}. What message do you want to send?`;
         } else {
-          responseContent = "I couldn't find a valid email address. Please provide the recipient's email.";
+          responseContent = "I didn't catch both the message and recipient. Please tell me both, for example: 'send a Telegram message saying 'Hello' to user@example.com'.";
         }
-      } else if (currentPendingTask === 'book_meeting_title') {
-        const title = entities.get('meeting_title') || userQuery;
-        if (title) {
+      } else if (currentPendingTask === 'book_meeting_all_details') {
+        const title = entities.get('meeting_title') || newContext.entities.get('meeting_title_value');
+        const dateStr = entities.get('date') || newContext.entities.get('meeting_date_value');
+        const timeStr = entities.get('time') || newContext.entities.get('meeting_time_value');
+        const attendees = entities.get('attendees') || newContext.entities.get('meeting_attendee_names_value');
+        const bulkEmails = entities.get('bulk_emails') || newContext.entities.get('meeting_attendee_emails_value');
+        const spreadsheetLink = entities.get('spreadsheet_link') || newContext.entities.get('spreadsheet_link_value');
+
+        if (title && dateStr && timeStr) {
           newContext.entities.set('meeting_title_value', title);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('book_meeting_date');
-          responseContent = `Okay, a meeting titled "${title}". What date should it be on? (e.g., "today", "tomorrow", "on November 15th")`;
-        } else {
-          responseContent = "What is the title of the meeting?";
-        }
-      } else if (currentPendingTask === 'book_meeting_date') {
-        const date = entities.get('date');
-        if (date) {
-          newContext.entities.set('meeting_date_value', date);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('book_meeting_time');
-          responseContent = `Got it, on ${date}. What time should the meeting start? (e.g., "at 10am", "at 2:30pm")`;
-        } else {
-          responseContent = "I couldn't understand the date. Please specify a date (e.g., 'today', 'tomorrow', 'on November 15th').";
-        }
-      } else if (currentPendingTask === 'book_meeting_time') {
-        const time = entities.get('time');
-        if (time) {
-          newContext.entities.set('meeting_time_value', time);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('book_meeting_attendees');
-          responseContent = `And who should be invited to this meeting? Please provide names or emails, or a spreadsheet link. (e.g., "John Doe and Jane Smith", "john@example.com, jane@example.com", or "spreadsheet link")`;
-        } else {
-          responseContent = "Please specify a time (e.g., 'at 10am', 'at 2:30pm').";
-        }
-      } else if (currentPendingTask === 'book_meeting_attendees') {
-        const attendees = entities.get('attendees');
-        const bulkEmails = entities.get('bulk_emails');
-        const spreadsheetLink = entities.get('spreadsheet_link');
-        
-        let attendeeEmails: string[] = [];
-        let attendeeNames: string[] = [];
-        let attendeeDetails = '';
+          newContext.entities.set('meeting_date_value', dateStr);
+          newContext.entities.set('meeting_time_value', timeStr);
 
-        if (spreadsheetLink) {
-            // Simulate fetching data from spreadsheet
-            attendeeEmails = ['simulated1@example.com', 'simulated2@example.com'];
-            attendeeNames = ['Simulated Attendee 1', 'Simulated Attendee 2'];
-            attendeeDetails = `2 attendees imported from spreadsheet link: ${spreadsheetLink}`;
-        } else if (bulkEmails) {
-            attendeeEmails = bulkEmails;
-            attendeeNames = bulkEmails; // Use emails as names if names aren't provided
-            attendeeDetails = `${attendeeEmails.length} emails provided: ${attendeeEmails.join(', ')}`;
-        } else if (attendees) {
-            // Assume attendees are names, and we need to ask for emails next
-            newContext.entities.set('meeting_attendee_names_value', attendees);
-            newContext.pendingTasks.shift();
-            newContext.pendingTasks.unshift('book_meeting_attendee_emails');
-            responseContent = `I have the names: ${attendees.join(', ')}. Now, please provide their email addresses (comma-separated) so I can send the calendar invite and confirmation email.`;
-            setConversationContext(newContext);
-            return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
-        } else {
-            attendeeDetails = 'No attendees specified.';
-        }
+          let attendeeEmails: string[] = [];
+          let attendeeNames: string[] = [];
 
-        // If we reached here, we have emails (either bulk or from spreadsheet) or no attendees.
-        newContext.entities.set('meeting_attendee_emails_value', attendeeEmails);
-        newContext.entities.set('meeting_attendee_names_value', attendeeNames);
-        newContext.pendingTasks.shift();
+          if (spreadsheetLink) {
+              attendeeEmails = ['simulated1@example.com', 'simulated2@example.com'];
+              attendeeNames = ['Simulated Attendee 1', 'Simulated Attendee 2'];
+              newContext.entities.set('spreadsheet_link_value', spreadsheetLink);
+          } else if (bulkEmails) {
+              attendeeEmails = bulkEmails;
+              attendeeNames = bulkEmails;
+          } else if (attendees) {
+              attendeeNames = attendees;
+              // If names are provided but no emails, we need to ask for emails
+              if (!newContext.entities.has('meeting_attendee_emails_value')) {
+                  newContext.pendingTasks.shift();
+                  newContext.pendingTasks.unshift('book_meeting_attendee_emails');
+                  responseContent = `I have the names: ${attendees.join(', ')}. Now, please provide their email addresses (comma-separated) so I can send the calendar invite and confirmation email.`;
+                  setConversationContext(newContext);
+                  return { id: `jarvis-${Date.now()}`, role: 'assistant', content: responseContent, timestamp: new Date(), type: responseType, data: responseData, actions: responseActions, imageUrl, progress, status };
+              }
+          }
 
-        const title = newContext.entities.get('meeting_title_value');
-        const dateStr = newContext.entities.get('meeting_date_value');
-        const timeStr = newContext.entities.get('meeting_time_value');
-        const dateObj = parseISO(dateStr);
+          newContext.entities.set('meeting_attendee_emails_value', attendeeEmails);
+          newContext.entities.set('meeting_attendee_names_value', attendeeNames);
+          newContext.pendingTasks.shift(); // Task complete
 
-        newContext.awaitingConfirmation = true;
-        newContext.confirmationDetails = {
-          action: 'book_meeting',
-          actionLabel: `Book meeting "${title}"`,
-          details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ') || 'None'}\n**Emails:** ${attendeeEmails.join(', ') || 'None'}`,
-          payload: {
-            title,
-            date: dateObj,
-            time: timeStr,
-            durationMinutes: 60, // Default duration
-            attendees: attendeeNames,
-            attendeeEmails: attendeeEmails,
-          },
-          retryAttempt: 0,
-        };
-        responseContent = `I'm ready to book the meeting:
+          const dateObj = parseISO(dateStr);
+          newContext.awaitingConfirmation = true;
+          newContext.confirmationDetails = {
+            action: 'book_meeting',
+            actionLabel: `Book meeting "${title}"`,
+            details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ') || 'None'}\n**Emails:** ${attendeeEmails.join(', ') || 'None'}`,
+            payload: {
+              title,
+              date: dateObj,
+              time: timeStr,
+              durationMinutes: 60, // Default duration
+              attendees: attendeeNames,
+              attendeeEmails: attendeeEmails,
+            },
+            retryAttempt: 0,
+          };
+          responseContent = `I'm ready to book the meeting:
 **Title:** ${title}
 **Date:** ${format(dateObj, 'PPP')}
 **Time:** ${timeStr}
 **Attendees:** ${attendeeNames.join(', ') || 'None'}
 **Emails:** ${attendeeEmails.join(', ') || 'None'}
 Does this look correct?`;
-        setIsConfirmationModalOpen(true);
+          setIsConfirmationModalOpen(true);
+        } else {
+          const missing = [];
+          if (!title) missing.push('title');
+          if (!dateStr) missing.push('date');
+          if (!timeStr) missing.push('time');
+          responseContent = `I need more information to book the meeting. Please tell me the ${missing.join(', ')} for the meeting.`;
+        }
       } else if (currentPendingTask === 'book_meeting_attendee_emails') {
         const bulkEmails = entities.get('bulk_emails');
         if (bulkEmails && bulkEmails.length > 0) {
@@ -968,19 +945,20 @@ Does this look correct?`;
             const timeStr = newContext.entities.get('meeting_time_value');
             const dateObj = parseISO(dateStr);
             const attendeeNames = newContext.entities.get('meeting_attendee_names_value');
+            const attendeeEmails = newContext.entities.get('meeting_attendee_emails_value');
 
             newContext.awaitingConfirmation = true;
             newContext.confirmationDetails = {
                 action: 'book_meeting',
                 actionLabel: `Book meeting "${title}"`,
-                details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ')}\n**Emails:** ${bulkEmails.join(', ')}`,
+                details: `**Title:** ${title}\n**Date:** ${format(dateObj, 'PPP')}\n**Time:** ${timeStr}\n**Attendees:** ${attendeeNames.join(', ')}\n**Emails:** ${attendeeEmails.join(', ')}`,
                 payload: {
                     title,
                     date: dateObj,
                     time: timeStr,
                     durationMinutes: 60,
                     attendees: attendeeNames,
-                    attendeeEmails: bulkEmails,
+                    attendeeEmails: attendeeEmails,
                 },
                 retryAttempt: 0,
             };
@@ -989,43 +967,24 @@ Does this look correct?`;
 **Date:** ${format(dateObj, 'PPP')}
 **Time:** ${timeStr}
 **Attendees:** ${attendeeNames.join(', ')}
-**Emails:** ${bulkEmails.join(', ')}
+**Emails:** ${attendeeEmails.join(', ')}
 Does this look correct?`;
             setIsConfirmationModalOpen(true);
         } else {
             responseContent = "I couldn't find valid email addresses. Please provide them comma-separated.";
         }
-      } else if (currentPendingTask === 'set_reminder_text') {
-        const text = entities.get('reminder_text') || userQuery;
-        if (text) {
+      } else if (currentPendingTask === 'set_reminder_all_details') {
+        const text = entities.get('reminder_text') || newContext.entities.get('reminder_text_value');
+        const dateStr = entities.get('date') || newContext.entities.get('reminder_date_value');
+        const timeStr = entities.get('time') || newContext.entities.get('reminder_time_value');
+
+        if (text && dateStr && timeStr) {
           newContext.entities.set('reminder_text_value', text);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('set_reminder_date');
-          responseContent = `Okay, I'll remind you to "${text}". What date should the reminder be for?`;
-        } else {
-          responseContent = "What should the reminder say?";
-        }
-      } else if (currentPendingTask === 'set_reminder_date') {
-        const date = entities.get('date');
-        if (date) {
-          newContext.entities.set('reminder_date_value', date);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('set_reminder_time');
-          responseContent = `Got it, on ${date}. What time should I remind you?`;
-        } else {
-          responseContent = "I couldn't understand the date. Please specify a date.";
-        }
-      } else if (currentPendingTask === 'set_reminder_time') {
-        const time = entities.get('time');
-        if (time) {
-          newContext.entities.set('reminder_time_value', time);
-          newContext.pendingTasks.shift();
+          newContext.entities.set('reminder_date_value', dateStr);
+          newContext.entities.set('reminder_time_value', timeStr);
+          newContext.pendingTasks.shift(); // Task complete
 
-          const text = newContext.entities.get('reminder_text_value');
-          const dateStr = newContext.entities.get('reminder_date_value');
-          const timeStr = newContext.entities.get('reminder_time_value');
           const dateObj = parseISO(dateStr);
-
           newContext.awaitingConfirmation = true;
           newContext.confirmationDetails = {
             action: 'set_reminder',
@@ -1041,36 +1000,22 @@ Does this look correct?`;
 Does this look correct?`;
           setIsConfirmationModalOpen(true);
         } else {
-          responseContent = "Please specify a time.";
+          const missing = [];
+          if (!text) missing.push('text');
+          if (!dateStr) missing.push('date');
+          if (!timeStr) missing.push('time');
+          responseContent = `I need more information to set the reminder. Please tell me the ${missing.join(', ')} for the reminder.`;
         }
-      } else if (currentPendingTask === 'send_email_recipient') {
-        const recipient = entities.get('email');
-        if (recipient) {
-          newContext.entities.set('email_recipient_value', recipient);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('send_email_subject');
-          responseContent = `Okay, sending to ${recipient}. What should be the subject of the email?`;
-        } else {
-          responseContent = "To whom should I send this email? Please provide an email address.";
-        }
-      } else if (currentPendingTask === 'send_email_subject') {
-        const subject = entities.get('email_subject') || userQuery;
-        if (subject) {
-          newContext.entities.set('email_subject_value', subject);
-          newContext.pendingTasks.shift();
-          newContext.pendingTasks.unshift('send_email_body');
-          responseContent = `Subject: "${subject}". And what message would you like to send in the body?`;
-        } else {
-          responseContent = "What should be the subject of the email?";
-        }
-      } else if (currentPendingTask === 'send_email_body') {
-        const body = entities.get('email_body') || userQuery;
-        if (body) {
-          newContext.entities.set('email_body_value', body);
-          newContext.pendingTasks.shift();
+      } else if (currentPendingTask === 'send_email_all_details') {
+        const recipient = entities.get('email') || newContext.entities.get('email_recipient_value');
+        const subject = entities.get('email_subject') || newContext.entities.get('email_subject_value');
+        const body = entities.get('email_body') || newContext.entities.get('email_body_value');
 
-          const recipient = newContext.entities.get('email_recipient_value');
-          const subject = newContext.entities.get('email_subject_value');
+        if (recipient && subject && body) {
+          newContext.entities.set('email_recipient_value', recipient);
+          newContext.entities.set('email_subject_value', subject);
+          newContext.entities.set('email_body_value', body);
+          newContext.pendingTasks.shift(); // Task complete
 
           newContext.awaitingConfirmation = true;
           newContext.confirmationDetails = {
@@ -1087,24 +1032,91 @@ Does this look correct?`;
 Does this look correct?`;
           setIsConfirmationModalOpen(true);
         } else {
-          responseContent = "What message would you like to send?";
+          const missing = [];
+          if (!recipient) missing.push('recipient');
+          if (!subject) missing.push('subject');
+          if (!body) missing.push('body');
+          responseContent = `I need more information to send the email. Please tell me the ${missing.join(', ')} for the email.`;
         }
       }
     } else { // No pending tasks, process new intent
       switch (intent) {
         case 'content_creation':
-          responseContent = "Great! What topic should we cover for your content?";
-          newContext.pendingTasks.push('content_creation_topic');
+          const contentTopic = entities.get('content_creation_topic_value');
+          const contentType = entities.get('content_creation_type_value');
+          if (contentTopic && contentType) {
+            responseContent = `Okay, a ${contentType.replace(/_/g, ' ')} about "${contentTopic}". I'll take you to the CMO Agent to finalize the details and generate the draft.`;
+            responseActions = [{ label: "Go to CMO Agent", onClick: () => { setCmoWizardStep(2); setChatOpen(false); navigate('/cmoagent'); } }];
+            setChatOpen(false);
+            setCmoWizardStep(2);
+            navigate('/cmoagent');
+            addActivity({
+              id: `chat-cmo-init-${Date.now()}`,
+              agent: 'CMO Agent',
+              action: `Initiated ${contentType.replace(/_/g, ' ')} creation`,
+              details: `Topic: ${contentTopic}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: Megaphone,
+              agentColor: 'bg-purple-500',
+              actionType: 'post',
+            });
+          } else {
+            newContext.pendingTasks.push('content_creation_topic_type');
+            responseContent = "Great! What topic and type of content are you looking for? (e.g., 'a social media post about AI in marketing')";
+          }
           break;
 
         case 'lead_generation':
-          responseContent = "I'll find new leads for you! What industry are you targeting?";
-          newContext.pendingTasks.push('lead_generation_industry');
+          const leadIndustry = entities.get('industry');
+          const leadCount = entities.get('count');
+          if (leadIndustry && leadCount) {
+            responseContent = `Understood! I'll generate ${leadCount} leads for the ${leadIndustry} industry. I'll take you to the Sales Agent to start the process.`;
+            responseActions = [{ label: "Go to Sales Agent", onClick: () => { setSalesWizardStep(1); setChatOpen(false); navigate('/salesagent'); } }];
+            setChatOpen(false);
+            setSalesWizardStep(1);
+            navigate('/salesagent');
+            addActivity({
+              id: `chat-sales-init-${Date.now()}`,
+              agent: 'Sales Agent',
+              action: `Initiated lead generation for ${leadIndustry}`,
+              details: `Target: ${leadCount} leads`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: Target,
+              agentColor: 'bg-fos-blue',
+              actionType: 'lead_gen',
+            });
+          } else {
+            newContext.pendingTasks.push('lead_generation_industry_count');
+            responseContent = "I'll find new leads for you! What industry are you targeting and how many leads should I generate? (e.g., '20 leads for SaaS')";
+          }
           break;
 
         case 'hiring':
-          responseContent = "I can help you post a new job! What's the job title?";
-          newContext.pendingTasks.push('hiring_job_title');
+          const jobTitle = entities.get('job_title');
+          const experienceLevel = entities.get('experience_level');
+          if (jobTitle && experienceLevel) {
+            responseContent = `Got it, a ${experienceLevel} ${jobTitle} position. I'll take you to the HR Agent to finalize the job posting details.`;
+            responseActions = [{ label: "Go to HR Agent", onClick: () => { setHrWizardStep(1); setChatOpen(false); navigate('/hragent'); } }];
+            setChatOpen(false);
+            setHrWizardStep(1);
+            navigate('/hragent');
+            addActivity({
+              id: `chat-hr-init-${Date.now()}`,
+              agent: 'HR Agent',
+              action: `Initiated job posting for ${jobTitle}`,
+              details: `Experience: ${experienceLevel}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: Briefcase,
+              agentColor: 'bg-orange-500',
+              actionType: 'job_post',
+            });
+          } else {
+            newContext.pendingTasks.push('hiring_job_title_experience');
+            responseContent = "I can help you post a new job! What's the job title and experience level? (e.g., 'a Senior Software Engineer')";
+          }
           break;
 
         case 'book_meeting':
@@ -1115,32 +1127,21 @@ Does this look correct?`;
           const bulkEmails = entities.get('bulk_emails');
           const spreadsheetLink = entities.get('spreadsheet_link');
 
-          if (meetingTitle && meetingDate && meetingTime) {
+          if (meetingTitle && meetingDate && meetingTime && (attendees || bulkEmails || spreadsheetLink)) {
             newContext.entities.set('meeting_title_value', meetingTitle);
             newContext.entities.set('meeting_date_value', meetingDate);
             newContext.entities.set('meeting_time_value', meetingTime);
-            
-            // If attendees/emails/spreadsheet link are provided in the initial query, skip the next step
-            if (attendees || bulkEmails || spreadsheetLink) {
-                newContext.pendingTasks.push('book_meeting_attendees'); // Jump to processing attendees
-                // Re-process the message to hit the next step immediately
-                // This is a recursive call, ensure it doesn't lead to infinite loops
-                // For now, we'll just set the context and let the next turn handle it
-                responseContent = "Processing attendees...";
-                responseType = 'progress';
-                progress = 50;
-                status = 'pending';
-            } else {
-                newContext.pendingTasks.push('book_meeting_attendees');
-                responseContent = `I have the title, date, and time. Now, who should be invited? Please provide names, emails, or a spreadsheet link.`;
-            }
-          } else if (meetingTitle) {
-            newContext.entities.set('meeting_title_value', meetingTitle);
-            newContext.pendingTasks.push('book_meeting_date');
-            responseContent = `Okay, a meeting titled "${meetingTitle}". What date should it be on?`;
+            newContext.entities.set('meeting_attendee_names_value', attendees);
+            newContext.entities.set('meeting_attendee_emails_value', bulkEmails);
+            newContext.entities.set('spreadsheet_link_value', spreadsheetLink);
+            newContext.pendingTasks.push('book_meeting_all_details'); // Jump to confirmation logic
+            responseContent = "Processing meeting details...";
+            responseType = 'progress';
+            progress = 50;
+            status = 'pending';
           } else {
-            newContext.pendingTasks.push('book_meeting_title');
-            responseContent = "I can book a meeting for you. What should be the title of the meeting?";
+            newContext.pendingTasks.push('book_meeting_all_details');
+            responseContent = "I can book a meeting for you. What's the title, date, time, and who should be invited? (e.g., 'Team Sync tomorrow at 10am with John and Jane')";
           }
           break;
 
@@ -1165,13 +1166,9 @@ Does this look correct?`;
 **Time:** ${reminderTime}
 Does this look correct?`;
             setIsConfirmationModalOpen(true);
-          } else if (reminderText) {
-            newContext.entities.set('reminder_text_value', reminderText);
-            newContext.pendingTasks.push('set_reminder_date');
-            responseContent = `Okay, I'll remind you to "${reminderText}". What date should the reminder be for?`;
           } else {
-            newContext.pendingTasks.push('set_reminder_text');
-            responseContent = "I can set a reminder for you. What should the reminder say?";
+            newContext.pendingTasks.push('set_reminder_all_details');
+            responseContent = "I can set a reminder for you. What should the reminder say, and for what date and time? (e.g., 'remind me to follow up on leads tomorrow at 9am')";
           }
           break;
 
@@ -1195,13 +1192,9 @@ Does this look correct?`;
 **Body:** ${emailBody.substring(0, 100)}${emailBody.length > 100 ? '...' : ''}
 Does this look correct?`;
             setIsConfirmationModalOpen(true);
-          } else if (emailRecipient) {
-            newContext.entities.set('email_recipient_value', emailRecipient);
-            newContext.pendingTasks.push('send_email_subject');
-            responseContent = `Okay, sending to ${emailRecipient}. What should be the subject of the email?`;
           } else {
-            newContext.pendingTasks.push('send_email_recipient');
-            responseContent = "I can send an email for you. To whom should I send it?";
+            newContext.pendingTasks.push('send_email_all_details');
+            responseContent = "I can send an email for you. What's the recipient, subject, and body? (e.g., 'send an email to john@example.com with subject 'Meeting' and body 'Hi John, ...')";
           }
           break;
 
@@ -1241,13 +1234,55 @@ Are you sure?`;
           break;
 
         case 'generate_financial_report':
-          responseContent = "I can generate a financial report for you. What period should it cover (e.g., 'Monthly', 'Quarterly')?";
-          newContext.pendingTasks.push('generate_financial_report_period');
+          const financialReportPeriod = entities.get('report_period');
+          const financialReportFocus = entities.get('report_focus');
+          if (financialReportPeriod && financialReportFocus) {
+            responseContent = `Understood! I'll generate a ${financialReportPeriod} financial report focusing on ${financialReportFocus}. I'll take you to the CFO Agent to view it.`;
+            responseActions = [{ label: "Go to CFO Agent", onClick: () => { setCfoWizardStep(1); setChatOpen(false); navigate('/cfoagent'); } }];
+            setChatOpen(false);
+            setCfoWizardStep(1);
+            navigate('/cfoagent');
+            addActivity({
+              id: `chat-cfo-init-${Date.now()}`,
+              agent: 'CFO Agent',
+              action: `Initiated financial report generation`,
+              details: `Period: ${financialReportPeriod} • Focus: ${financialReportFocus}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: FileText,
+              agentColor: 'bg-fos-green',
+              actionType: 'finance',
+            });
+          } else {
+            newContext.pendingTasks.push('generate_financial_report_period_focus');
+            responseContent = "I can generate a financial report for you. What period should it cover and what should be the main focus? (e.g., 'a monthly report on overall performance')";
+          }
           break;
 
         case 'generate_ceo_report':
-          responseContent = "I can generate a CEO report for you. What period should it cover (e.g., 'Quarterly', 'Annual')?";
-          newContext.pendingTasks.push('generate_ceo_report_period');
+          const ceoReportPeriod = entities.get('report_period');
+          const ceoReportFocus = entities.get('report_focus');
+          if (ceoReportPeriod && ceoReportFocus) {
+            responseContent = `Understood! I'll generate a ${ceoReportPeriod} CEO report focusing on ${ceoReportFocus}. I'll take you to the CEO Agent to view it.`;
+            responseActions = [{ label: "Go to CEO Agent", onClick: () => { setCeoWizardStep(1); setChatOpen(false); navigate('/ceoagent'); } }];
+            setChatOpen(false);
+            setCeoWizardStep(1);
+            navigate('/ceoagent');
+            addActivity({
+              id: `chat-ceo-report-init-${Date.now()}`,
+              agent: 'CEO Agent',
+              action: `Initiated CEO report generation`,
+              details: `Period: ${ceoReportPeriod} • Focus: ${ceoReportFocus}`,
+              status: 'success',
+              timestamp: new Date(),
+              agentIcon: FileText,
+              agentColor: 'bg-fos-blue',
+              actionType: 'other',
+            });
+          } else {
+            newContext.pendingTasks.push('generate_ceo_report_period_focus');
+            responseContent = "I can generate a CEO report for you. What period should it cover and what should be the main focus? (e.g., 'a quarterly CEO report on growth opportunities')";
+          }
           break;
 
         case 'send_telegram_email':
@@ -1291,13 +1326,9 @@ Are you sure?`;
               showError(responseContent);
               console.error("Telegram to Email API call failed:", apiError);
             }
-          } else if (telegramMessage) {
-            newContext.entities.set('telegram_message_content_value', telegramMessage);
-            newContext.pendingTasks.push('send_telegram_email_recipient');
-            responseContent = `Got it. The message is: "${telegramMessage}". Now, to which email address should I send this Telegram message?`;
           } else {
-            newContext.pendingTasks.push('send_telegram_email_message');
-            responseContent = "Okay, I can send a Telegram message to an email. What message do you want to send?";
+            newContext.pendingTasks.push('send_telegram_email_message_recipient');
+            responseContent = "Okay, I can send a Telegram message to an email. What message do you want to send and to which email address? (e.g., 'send a Telegram message saying 'Hello' to user@example.com')";
           }
           break;
 
@@ -1392,29 +1423,16 @@ Are you sure?`;
     }
     if (conversationContext.pendingTasks.length > 0) {
       const currentTask = conversationContext.pendingTasks[0];
-      if (currentTask === 'content_creation_topic') return ["AI in marketing", "Startup growth", "Productivity hacks"];
-      if (currentTask === 'content_creation_type') return ["Social media post", "Blog post", "Email campaign"];
-      if (currentTask === 'lead_generation_industry') return ["SaaS leads", "Healthcare leads", "E-commerce leads"];
-      if (currentTask === 'lead_generation_count') return ["20 leads", "50 leads", "100 leads"];
-      if (currentTask === 'hiring_job_title') return ["Software Engineer", "Product Manager", "UI/UX Designer"];
-      if (currentTask === 'hiring_experience_level') return ["Junior", "Mid-level", "Senior"];
-      if (currentTask === 'generate_financial_report_period') return ["Monthly", "Quarterly", "Annual"];
-      if (currentTask === 'generate_financial_report_focus') return ["Overall Performance", "Expense Breakdown", "Revenue Analysis"];
-      if (currentTask === 'generate_ceo_report_period') return ["Quarterly", "Annual"];
-      if (currentTask === 'generate_ceo_report_focus') return ["Overall Performance", "Growth Opportunities", "Market Position"];
-      if (currentTask === 'send_telegram_email_message') return ["Hello from Jarvis!", "Meeting reminder", "Project update"];
-      if (currentTask === 'send_telegram_email_recipient') return ["myemail@example.com", "team@company.com"];
-      if (currentTask === 'book_meeting_title') return ["Team Sync", "Client Demo", "Investor Update"];
-      if (currentTask === 'book_meeting_date') return ["Today", "Tomorrow", "Day after tomorrow"];
-      if (currentTask === 'book_meeting_time') return ["10am", "2pm", "4:30pm"];
-      if (currentTask === 'book_meeting_attendees') return ["John Doe", "Jane Smith", "spreadsheet link"];
+      if (currentTask === 'content_creation_topic_type') return ["AI in marketing", "Startup growth", "Social media post", "Blog post"];
+      if (currentTask === 'lead_generation_industry_count') return ["SaaS leads", "Healthcare leads", "20 leads", "50 leads"];
+      if (currentTask === 'hiring_job_title_experience') return ["Software Engineer", "Product Manager", "Senior", "Mid-level"];
+      if (currentTask === 'generate_financial_report_period_focus') return ["Monthly", "Quarterly", "Overall Performance", "Expense Breakdown"];
+      if (currentTask === 'generate_ceo_report_period_focus') return ["Quarterly", "Annual", "Growth Opportunities", "Market Position"];
+      if (currentTask === 'send_telegram_email_message_recipient') return ["Hello from Jarvis!", "Meeting reminder", "myemail@example.com", "team@company.com"];
+      if (currentTask === 'book_meeting_all_details') return ["Team Sync", "Client Demo", "Today at 10am", "with John Doe"];
       if (currentTask === 'book_meeting_attendee_emails') return ["john@example.com, jane@example.com", "bulk_emails@list.com"];
-      if (currentTask === 'set_reminder_text') return ["Follow up on leads", "Review Q4 budget", "Prepare for investor call"];
-      if (currentTask === 'set_reminder_date') return ["Today", "Tomorrow", "Next Monday"];
-      if (currentTask === 'set_reminder_time') return ["9am", "1pm", "5pm"];
-      if (currentTask === 'send_email_recipient') return ["support@example.com", "sales@example.com"];
-      if (currentTask === 'send_email_subject') return ["Quick Question", "Follow-up", "Meeting Request"];
-      if (currentTask === 'send_email_body') return ["Hi, just a quick question...", "Following up on our last conversation...", "I'd like to request a meeting to discuss..."];
+      if (currentTask === 'set_reminder_all_details') return ["Follow up on leads", "Review Q4 budget", "Tomorrow at 9am"];
+      if (currentTask === 'send_email_all_details') return ["support@example.com", "Quick Question", "Hi, just a quick question..."];
       return ["Cancel task", "What's next?"];
     }
     // Default quick replies
